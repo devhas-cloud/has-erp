@@ -223,11 +223,14 @@
         </div>
         <div class="card-body-custom">
             <div class="row g-3">
-                <div class="col-md-4" style="display: none">
+                <div class="col-md-4">
                     <label class="form-label">Our Ref (Nomor Quotation)</label>
-                    <input type="text" class="form-control" id="qt-number" value="{{ $quotation?->quotation_number }}"
-                        placeholder="Otomatis (cth: 087/HAS/QT-ZM/II/2026)" readonly>
-                    <small style="color:var(--text-muted)">Nomor dibuat otomatis saat disimpan.</small>
+                    <input type="text" class="form-control" id="qt-number" name="quotation_number" maxlength="50"
+                        value="{{ $quotation?->quotation_number }}" data-auto="{{ $quotation ? 0 : 1 }}"
+                        placeholder="cth: 087/HAS/QT-ZM/II/2026">
+                    <div class="invalid-feedback" id="qt-number-error"></div>
+                    <small style="color:var(--text-muted)">Terisi nomor terkini, boleh diubah. Nomor tidak boleh sama dengan quotation lain.
+                        <a href="#" id="qt-number-reset">Pakai nomor terkini</a></small>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Currency</label>
@@ -1232,6 +1235,31 @@ function qtFillForm(data) {
     qtSetSales(data.sales || []);
     $('#qt-contact-phone').val(data.contact_phone || '');
     if (data.date) $('#qt-date').val(data.date);
+    // Sales / tanggal dari task ikut menentukan nomor terkini (selama belum diubah user).
+    qtSuggestNumber(false);
+}
+
+// ── Our Ref: nomor terkini (bisa diubah user) ──
+const qtNextNumberUrl = '{{ route("quotation.next-number") }}';
+let qtNumberXhr = null;
+
+// force = true: timpa isian user (tombol "Pakai nomor terkini").
+function qtSuggestNumber(force) {
+    var $num = $('#qt-number');
+    if (!force && String($num.data('auto')) !== '1') return;
+    if (qtNumberXhr) qtNumberXhr.abort();
+    qtNumberXhr = $.get(qtNextNumberUrl, { date: $('#qt-date').val(), from_name: $('#qt-from').val() })
+        .done(function(res) {
+            if (!force && String($num.data('auto')) !== '1') return;
+            $num.val(res.number || '').data('auto', 1).removeClass('is-invalid');
+        });
+}
+
+function qtNumberError(message) {
+    $('#qt-number').addClass('is-invalid').data('auto', 0);
+    $('#qt-number-error').text(message);
+    var el = document.getElementById('qt-number');
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
 }
 
 // ── List Configuration (Tab 2) ──
@@ -2445,6 +2473,12 @@ $(document).ready(function() {
         qcRecalcBlock($(this).closest('.qt-config-block'));
     });
 
+    // Our Ref: diketik user = nomor manual (tidak ditimpa saran otomatis).
+    $('#qt-number').on('input', function() { $(this).data('auto', 0).removeClass('is-invalid'); });
+    $('#qt-number-reset').on('click', function(e) { e.preventDefault(); qtSuggestNumber(true); });
+    $('#qt-date').on('change', function() { qtSuggestNumber(false); });
+    if (String($('#qt-number').data('auto')) === '1') qtSuggestNumber(false);
+
     $('#qt-form').on('submit', function(e) {
         e.preventDefault();
 
@@ -2497,6 +2531,7 @@ $(document).ready(function() {
                     currency: $('#qt-currency').val(),
                     your_ref: $('#qt-your-ref').val(),
                     no_of_pages: $('#qt-pages').val(),
+                    quotation_number: $('#qt-number').val(),
                     is_portable: $('#qt-is-portable').val(),
                     requires_dp: $('#qt-requires-dp').val(),
                     to_name: $('#qt-to').val(),
@@ -2535,6 +2570,8 @@ $(document).ready(function() {
                     if (keys.length) {
                         msg = errors[keys[0]][0];
                     }
+                    // Nomor Our Ref sudah dipakai: tandai field agar user menyesuaikan nomornya.
+                    if (errors.quotation_number) qtNumberError(errors.quotation_number[0]);
                 }
                 toastr.error(msg);
             }).always(function() {

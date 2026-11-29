@@ -305,6 +305,7 @@ Route::middleware(['auth', 'access.control'])->group(function () {
 
     Route::get('quotation/data', [QuotationController::class, 'data'])->name('quotation.data');
     Route::get('quotation/fetch-task', [QuotationController::class, 'fetchTask'])->name('quotation.fetch-task');
+    Route::get('quotation/next-number', [QuotationController::class, 'nextNumber'])->name('quotation.next-number');
     Route::get('quotation/search-products', [QuotationController::class, 'searchProducts'])->name('quotation.search-products');
     Route::get('quotation/fetch-template', [QuotationController::class, 'fetchTemplate'])->name('quotation.fetch-template');
     Route::get('quotation/fetch-cost-template', [QuotationController::class, 'fetchCostTemplate'])->name('quotation.fetch-cost-template');

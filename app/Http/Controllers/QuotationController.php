@@ -895,9 +895,54 @@ class QuotationController extends Controller
         ]);
     }
 
+    /**
+     * Nomor Our Ref terkini untuk form (tetap boleh diubah user). Mengikuti
+     * tanggal (urut per bulan) dan inisial sales seperti saat simpan.
+     */
+    public function nextNumber(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'date' => 'nullable|date',
+            'from_name' => 'nullable|string|max:150',
+        ]);
+
+        $draft = new Quotation(['date' => $validated['date'] ?? now()->toDateString(), 'from_name' => $validated['from_name'] ?? null]);
+
+        return response()->json(['success' => true, 'number' => $draft->generateQuotationNumber()]);
+    }
+
+    /**
+     * 422 bila nomor sudah dipakai quotation lain. Revisi dalam satu grup versi
+     * memang bernomor sama dengan sumbernya, jadi grup sendiri dikecualikan.
+     */
+    private function duplicateNumberError(?string $number, ?int $groupId): ?JsonResponse
+    {
+        $number = trim((string) $number);
+        if ($number === '') {
+            return null;
+        }
+
+        $other = Quotation::where('quotation_number', $number)
+            ->when($groupId, fn ($q) => $q->whereRaw('COALESCE(group_id, id) <> ?', [$groupId]))
+            ->orderByDesc('id')
+            ->first();
+        if (! $other) {
+            return null;
+        }
+
+        $message = 'Nomor quotation '.$number.' sudah dipakai quotation lain ('
+            .($other->to_name ? $other->to_name.', ' : '')
+            .(Quotation::STATUS_LABELS[$other->status] ?? $other->status).'). Sesuaikan nomornya terlebih dahulu.';
+
+        return response()->json(['success' => false, 'message' => $message, 'errors' => ['quotation_number' => [$message]]], 422);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $validated = $this->validateQuotation($request);
+        if ($error = $this->duplicateNumberError($validated['quotation_number'] ?? null, null)) {
+            return $error;
+        }
 
         $task = Task::find($validated['task_id']);
 
@@ -991,7 +1036,9 @@ class QuotationController extends Controller
                 $quotation->update($totals);
 
                 $quotation->update([
-                    'quotation_number' => $quotation->generateQuotationNumber(),
+                    'quotation_number' => trim((string) ($validated['quotation_number'] ?? '')) !== ''
+                        ? trim($validated['quotation_number'])
+                        : $quotation->generateQuotationNumber(),
                 ]);
 
                 return $quotation;
@@ -1138,6 +1185,9 @@ class QuotationController extends Controller
         }
 
         $validated = $this->validateQuotation($request);
+        if ($error = $this->duplicateNumberError($validated['quotation_number'] ?? null, (int) ($quotation->group_id ?: $quotation->id))) {
+            return $error;
+        }
 
         $task = Task::find($validated['task_id']);
 
@@ -1215,7 +1265,11 @@ class QuotationController extends Controller
                 );
                 $quotation->update($totals);
 
-                if (! $quotation->quotation_number) {
+                $manualNumber = trim((string) ($validated['quotation_number'] ?? ''));
+
+                if ($manualNumber !== '' && $manualNumber !== $quotation->quotation_number) {
+                    $quotation->update(['quotation_number' => $manualNumber]);
+                } elseif (! $quotation->quotation_number) {
                     $quotation->update([
                         'quotation_number' => $quotation->generateQuotationNumber(),
                     ]);
@@ -1845,6 +1899,7 @@ class QuotationController extends Controller
             'is_portable' => 'nullable|boolean',
             'requires_dp' => 'nullable|boolean',
             'to_name' => 'nullable|string|max:200',
+            'quotation_number' => 'nullable|string|max:50',
             'address' => 'nullable|string',
             'attn_name' => 'nullable|string|max:150',
             'attn_phone' => 'nullable|string|max:50',
