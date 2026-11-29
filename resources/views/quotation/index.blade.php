@@ -133,10 +133,10 @@
                         <span class="qt-toolbar-label"><i class="fa fa-calendar-days"></i>Tanggal</span>
                         <div class="qt-toolbar-controls">
                             <div class="qt-chips" role="group" aria-label="Rentang tanggal quotation">
-                                <button type="button" class="qt-chip" data-preset="q1" title="Januari – Maret">Kuartal 1</button>
-                                <button type="button" class="qt-chip" data-preset="q2" title="April – Juni">Kuartal 2</button>
-                                <button type="button" class="qt-chip" data-preset="q3" title="Juli – September">Kuartal 3</button>
-                                <button type="button" class="qt-chip" data-preset="q4" title="Oktober – Desember">Kuartal 4</button>
+                                <button type="button" class="qt-chip" data-preset="q1" title="Januari – Maret">Q1</button>
+                                <button type="button" class="qt-chip" data-preset="q2" title="April – Juni">Q2</button>
+                                <button type="button" class="qt-chip" data-preset="q3" title="Juli – September">Q3</button>
+                                <button type="button" class="qt-chip" data-preset="q4" title="Oktober – Desember">Q4</button>
                                 <button type="button" class="qt-chip" data-preset="year" title="Januari – Desember">Setahun</button>
                                 <button type="button" class="qt-chip" data-preset="all" title="Tanpa filter tanggal">Semua</button>
                             </div>
