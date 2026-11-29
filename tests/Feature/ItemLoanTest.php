@@ -93,7 +93,7 @@ class ItemLoanTest extends TestCase
         $id = $this->lend([$a->id])->assertOk()->json('id');
         $loan = ItemLoan::findOrFail($id);
         $this->assertSame(ItemLoan::STATUS_ON_LOAN, $loan->status);
-        $this->assertStringStartsWith('LN-', $loan->loan_number);
+        $this->assertStringStartsWith('IL-', $loan->loan_number);
 
         // Stok & nilai tetap; unit ditahan.
         $this->assertEquals(2, $this->stockBalance($this->warehouse->id, $this->logger->id));

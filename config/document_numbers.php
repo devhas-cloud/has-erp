@@ -32,7 +32,7 @@ return [
     'stock_entries' => 'SE',       // Stock Entry (masuk stok lain-lain)
     'stock_opnames' => 'SC',       // Stock Count (stock opname)
     'branch_transfers' => 'BT',    // Branch Transfer (pengiriman antar branch + surat jalan)
-    'item_loans' => 'LN',          // Item Loan (peminjaman unit ber-SN)
+    'item_loans' => 'IL',          // Item Loan (peminjaman unit ber-SN); LN- dipakai pinjaman karyawan (HR)
 
     // Produksi
     'material_requests' => 'MR',   // Material Request (kebutuhan material project)
