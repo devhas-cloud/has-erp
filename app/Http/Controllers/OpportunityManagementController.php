@@ -65,7 +65,7 @@ class OpportunityManagementController extends Controller
     {
         $query = Opportunity::with(['accountCompany', 'stage', 'owner', 'division']);
         $user = Auth::user();
-        $isSales = strtolower($user->division?->division_name) === 'sales' && strtolower($user->hierarchyRole?->role_name) !== 'manager';
+        $isSales = strtolower($user->division?->division_name) === 'sales' && !str_contains(strtolower($user->hierarchyRole?->role_name ?? ''), 'manager');
 
         // Sama seperti Leads: divisi Sales non-Manager hanya melihat opportunity miliknya sendiri
         if ($isSales) {

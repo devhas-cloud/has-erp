@@ -89,7 +89,7 @@ class LeadsManagementController extends Controller
         $query = Lead::with(['accountContact', 'accountCompany', 'leadOwner', 'assignedTo']);
 
         $user = Auth::user();
-        $isSales = strtolower($user->division?->division_name) === 'sales' && strtolower($user->hierarchyRole?->role_name) !== 'manager';
+        $isSales = strtolower($user->division?->division_name) === 'sales' && !str_contains(strtolower($user->hierarchyRole?->role_name ?? ''), 'manager');
         if ($isSales) {
             // Aturan akses lead khusus divisi Sales:
             // - Status != Unqualified → lihat jika lead_owner_id ATAU assigned_to = user login
