@@ -273,7 +273,7 @@ class DashboardVisitPlannerController extends Controller
      * hanya task yang punya assignee salesperson; per orang/divisi hanya salesperson.
      * Default Senin–Jumat minggu ini; bisa per kuartal atau rentang tanggal bebas.
      */
-    private function visitDone(Request $request, ?int $detailUserId = null): array
+    public function visitDone(Request $request, ?int $detailUserId = null): array
     {
         $period = in_array($request->input('done_period'), ['week', 'quarter', 'custom'], true) ? $request->input('done_period') : 'week';
         $year = (int) $request->input('done_year', now()->year);

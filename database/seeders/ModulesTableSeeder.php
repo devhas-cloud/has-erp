@@ -153,11 +153,27 @@ class ModulesTableSeeder extends Seeder
                 'group' => 'CRM',
             ],
             [
+                'module_code' => 'MOD_SALES_TARGET',
+                'module_name' => 'Sales Target',
+                'description' => 'Target tahunan per kuartal: visit per salesperson, achievement per divisi pilihan, achievement per salesperson divisi Sales',
+                'route_name' => 'sales-target',
+                'icon' => 'fa fa-bullseye',
+                'group' => 'CRM',
+            ],
+            [
                 'module_code' => 'MOD_DASHBOARD_VISIT_PLANNER',
                 'module_name' => 'Visit Planner',
                 'description' => 'Dashboard monitoring visit planner',
                 'route_name' => 'dashboard-visit-planner',
                 'icon' => 'fa fa-chart-pie',
+                'group' => 'Dashboard',
+            ],
+            [
+                'module_code' => 'MOD_DASHBOARD_VISIT_TARGET',
+                'module_name' => 'Visit Target',
+                'description' => 'Pencapaian target visit salesperson per divisi & personal: target, aktual, sisa per kuartal',
+                'route_name' => 'dashboard-visit-target',
+                'icon' => 'fa fa-person-walking',
                 'group' => 'Dashboard',
             ],
             [

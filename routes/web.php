@@ -18,6 +18,7 @@ use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\CustomerReceiptController;
 use App\Http\Controllers\DashboardAchievementController;
 use App\Http\Controllers\DashboardVisitPlannerController;
+use App\Http\Controllers\DashboardVisitTargetController;
 use App\Http\Controllers\DeliveryOrderController;
 use App\Http\Controllers\DirectPurchaseController;
 use App\Http\Controllers\EmployeeManagementController;
@@ -46,6 +47,7 @@ use App\Http\Controllers\ProfitEstimateController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\QuotationController;
+use App\Http\Controllers\SalesTargetController;
 use App\Http\Controllers\ReceivableReportController;
 use App\Http\Controllers\StockDetailController;
 use App\Http\Controllers\StockEntryController;
@@ -654,8 +656,11 @@ Route::middleware(['auth', 'access.control'])->group(function () {
     Route::put('employee-management/{employee}/salary-components/{employeeSalaryComponentId}', [EmployeeManagementController::class, 'updateSalaryComponent'])->name('employee-management.salary-components.update');
     Route::delete('employee-management/{employee}/salary-components/{employeeSalaryComponentId}', [EmployeeManagementController::class, 'destroySalaryComponent'])->name('employee-management.salary-components.destroy');
 
+    Route::resource('sales-target', SalesTargetController::class)->except(['show']);
     Route::get('dashboard-visit-planner', [DashboardVisitPlannerController::class, 'index'])
         ->name('dashboard-visit-planner.index');
+    Route::get('dashboard-visit-target', [DashboardVisitTargetController::class, 'index'])->name('dashboard-visit-target.index');
+    Route::get('dashboard-visit-target/detail', [DashboardVisitTargetController::class, 'detail'])->name('dashboard-visit-target.detail');
     Route::get('dashboard-visit-planner/schedule-pdf', [DashboardVisitPlannerController::class, 'schedulePdf'])
         ->name('dashboard-visit-planner.schedule-pdf');
     Route::get('dashboard-visit-planner/visit-detail', [DashboardVisitPlannerController::class, 'visitDetail'])
