@@ -61,7 +61,7 @@ class ContactManagementController extends Controller
     private function isRestrictedSales(): bool
     {
         return strtolower((string) Auth::user()->division?->division_name) === 'sales'
-            && strtolower((string) Auth::user()->taskRole?->role_name) !== 'manager';
+             && !str_contains(strtolower(Auth::user()->hierarchyRole?->role_name ?? ''), 'manager');
     }
 
     /** Kontak aktif yang boleh dilihat user (dipakai daftar & export). */
