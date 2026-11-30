@@ -180,7 +180,7 @@
                 <tr>
                     <th style="width:50px">#</th>
                     <th>Account Name</th>
-                    <th>Phone</th>
+                    {{-- <th>Phone</th> --}}
                     <th>Owner</th>
                     <th class="text-center">Last Activity</th>
                     <th class="text-center" style="width:120px">Action</th>
@@ -272,6 +272,9 @@
                                         @endforeach
                                     </select>
                                 </div>
+
+                            </div>
+                            <div class="account-form-row">
                                 <div class="form-group">
                                     <label>Account Source <span class="text-danger">*</span></label>
                                     <select name="sources_id" id="account-source">
@@ -281,13 +284,11 @@
                                         @endforeach
                                     </select>
                                 </div>
-                            </div>
-                            <div class="account-form-row">
                                 <div class="form-group">
                                     <label>Website</label>
                                     <input type="text" name="website" id="account-website" placeholder="https://">
                                 </div>
-                                <div class="form-group">
+                                <div class="form-group" style="display: none">
                                     <label>Phone</label>
                                     <input type="text" name="phone" id="account-phone">
                                 </div>
@@ -895,7 +896,7 @@ function initAccountsTable() {
                         '</div>';
                 }
             },
-            { data: 'phone' },
+            // { data: 'phone' },
             { data: 'owner_name', orderable: false },
             {
                 data: 'last_activity_at',

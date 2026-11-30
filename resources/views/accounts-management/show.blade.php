@@ -561,9 +561,9 @@
         </div>
 
         <div class="account-header__meta">
-            @if ($account->phone)
+            {{-- @if ($account->phone)
                 <a class="account-meta-chip" href="tel:{{ $account->phone }}">Phone: {{ $account->phone }}</a>
-            @endif
+            @endif --}}
             @if ($account->website)
                 <a class="account-meta-chip" href="{{ $account->website }}" target="_blank" rel="noopener">{{ $account->website }}</a>
             @endif
@@ -638,10 +638,10 @@
                                             <td>Website</td>
                                             <td>{{ $account->website ?? '—' }}</td>
                                         </tr>
-                                        <tr>
+                                        {{-- <tr>
                                             <td>Phone</td>
                                             <td>{{ $account->phone ?? '—' }}</td>
-                                        </tr>
+                                        </tr> --}}
                                         <tr>
                                             <td>Description</td>
                                             <td>{{ $account->description ?? '—' }}</td>
@@ -802,12 +802,12 @@
                                                             <a href="mailto:{{ $c->email }}">{{ $c->email }}</a>
                                                         </div>
                                                     @endif
-                                                    @if ($c->phone)
+                                                    {{-- @if ($c->phone)
                                                         <div class="contact-card__row">
                                                             <span class="contact-card__label">Phone</span>
                                                             <a href="tel:{{ $c->phone }}">{{ $c->phone }}</a>
                                                         </div>
-                                                    @endif
+                                                    @endif --}}
                                                     @if ($c->mobile)
                                                         <div class="contact-card__row">
                                                             <span class="contact-card__label">Mobile</span>
