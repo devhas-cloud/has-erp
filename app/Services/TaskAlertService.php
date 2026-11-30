@@ -6,8 +6,9 @@ use App\Models\Task;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Pengingat tenggat task (cron 08:00): task yang sudah lewat tenggat, tenggat
- * hari ini, dan besok — dikirim setiap hari sampai Done / Cancelled. Hanya task
+ * Pengingat tenggat task (cron 08:00): tenggat hari ini dan besok. Task yang
+ * sudah lewat tenggat sementara tidak dikirim (lihat kondisi due_date); judul
+ * "TUGAS MELEWATI TENGGAT" di buildMessage() disiapkan untuk saat diaktifkan. Hanya task
  * dengan alert_type selain none; Waiting Approval dilewati (creator sudah
  * mendapat reminder approval). Terpisah dari notifikasi langsung
  * (TaskWhatsAppNotifier).
@@ -18,7 +19,10 @@ class TaskAlertService
     {
         $tasks = Task::with(['creator', 'category', 'assignees', 'whatsappGroup', 'handlingGroup'])
             // whereDate, bukan perbandingan langsung: due_date bertipe datetime.
-            // Sudah lewat tenggat (tanpa batas) + hari ini + besok.
+            // Pengingat lewat tenggat DINONAKTIFKAN sementara (belum digunakan).
+            // Aktifkan kembali dengan mengganti dua baris di bawah menjadi:
+            // ->whereDate('due_date', '<=', today()->addDay())
+            ->whereDate('due_date', '>=', today())
             ->whereDate('due_date', '<=', today()->addDay())
             ->whereNotIn('status', ['done', 'cancelled', 'waiting_approval'])
             ->where('alert_type', '!=', 'none')

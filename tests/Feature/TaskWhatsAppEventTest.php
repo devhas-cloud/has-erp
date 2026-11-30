@@ -82,7 +82,7 @@ class TaskWhatsAppEventTest extends TestCase
 
     // ---- Cron 08:00 ----
 
-    public function test_cron_sends_overdue_today_tomorrow_and_skips_waiting_approval_and_none(): void
+    public function test_cron_sends_today_tomorrow_skips_overdue_waiting_approval_and_none(): void
     {
         $overdue = $this->task(['title' => 'Lama', 'due_date' => '2026-10-01', 'alert_type' => 'whatsapp']);
         $today = $this->task(['title' => 'Hari ini', 'due_date' => '2026-11-30', 'alert_type' => 'whatsapp']);
@@ -94,11 +94,14 @@ class TaskWhatsAppEventTest extends TestCase
 
         $result = app(TaskAlertService::class)->sendAlerts();
 
-        $this->assertSame(3, $result['total']);
+        // Lewat tenggat sementara dinonaktifkan: hanya hari ini + besok.
+        $this->assertSame(2, $result['total']);
         $messages = collect($this->sent())->pluck('message');
         $byTitle = fn (string $title) => $messages->first(fn ($m) => str_contains($m, 'Judul: '.$title));
-        $this->assertStringStartsWith('TUGAS MELEWATI TENGGAT', $byTitle('Lama'));
-        $this->assertStringContainsString('sudah melewati tenggat 60 hari', $byTitle('Lama'));
+        $this->assertNull($byTitle('Lama'));
+        // Bila diaktifkan kembali:
+        // $this->assertStringStartsWith('TUGAS MELEWATI TENGGAT', $byTitle('Lama'));
+        // $this->assertStringContainsString('sudah melewati tenggat 60 hari', $byTitle('Lama'));
         $this->assertStringStartsWith('REMINDER TUGAS – TENGGAT HARI INI', $byTitle('Hari ini'));
         $this->assertStringStartsWith('REMINDER TUGAS – TENGGAT BESOK', $byTitle('Besok'));
         $this->assertNull($byTitle('Lusa'));
