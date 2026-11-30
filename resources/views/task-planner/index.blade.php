@@ -962,9 +962,34 @@ function kbMove(id, from, to) {
         data.status = to;
     }
 
-    $.post(url, data)
-        .done(function(res) { toastr.success(res.message || 'Status diupdate.'); kbLoad(); })
-        .fail(function(xhr) { fail(xhr.responseJSON?.message || 'Failed to change the status.'); });
+    var send = function() {
+        $.post(url, data)
+            .done(function(res) { toastr.success(res.message || 'Status diupdate.'); kbLoad(); })
+            .fail(function(xhr) { fail(xhr.responseJSON?.message || 'Failed to change the status.'); });
+    };
+
+    // Reject wajib alasan; batal dialog -> kartu kembali ke posisi semula.
+    if (from === 'waiting_approval' && to === 'in_progress') {
+        return Swal.fire({
+            title: 'Reject Task?',
+            text: 'The task will go back to In Progress. Write the reason so the assignee knows what to fix.',
+            icon: 'question',
+            input: 'textarea',
+            inputPlaceholder: 'Reason for rejecting...',
+            inputValidator: function(v) { if (!v || !v.trim()) return 'A reason is required.'; },
+            showCancelButton: true,
+            confirmButtonText: 'Yes, reject',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#f51f0b',
+            cancelButtonColor: '#64748b',
+            reverseButtons: true,
+        }).then(function(result) {
+            if (!result.isConfirmed) return kbLoad();
+            data.reason = result.value.trim();
+            send();
+        });
+    }
+    send();
 }
 
 $(document).on('click', '.kb-card', function() {

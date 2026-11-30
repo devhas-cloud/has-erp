@@ -847,7 +847,7 @@
                                     Start Progress
                                 </button>
                             @endif
-                            @if ($task->status === 'in_progress')
+                            @if (in_array($task->status, ['in_progress', 'waiting_approval'], true))
                                 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
                                     <button type="button" class="btn btn-sm btn-accent btn-complete-task"
                                         data-id="{{ $task->id }}" data-status="done" style="font-size:10px">
@@ -881,7 +881,8 @@
 
 
                     <!-- Untuk task yang membutuhkan approval, tampilkan tombol Approve/Reject jika viewer adalah creator -->
-                    @if ($task->status === 'waiting_approval' && $isCreator && strtolower($task->category?->name) !== 'proposal' && strtolower($task->category?->name) !== 'quote')
+                    {{-- Task Visit tidak memakai Approve/Reject: selesai lewat Complete Task. --}}
+                    @if ($task->status === 'waiting_approval' && $isCreator && ! $task->category?->visit && strtolower($task->category?->name) !== 'proposal' && strtolower($task->category?->name) !== 'quote')
                         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
                             <button type="button" class="btn btn-sm btn-accent btn-approve-task"
                                 data-id="{{ $task->id }}" data-status="done" style="font-size:10px">
@@ -893,7 +894,7 @@
                                 Reject
                             </button>
                         </div>
-                    @elseif($task->status === 'waiting_approval' && $isCreator)
+                    @elseif($task->status === 'waiting_approval' && $isCreator && ! $task->category?->visit)
                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
                             <button type="button" class="btn btn-sm btn-accent btn-complete-task"
                                 data-id="{{ $task->id }}" data-status="done" style="font-size:10px">
@@ -1367,8 +1368,13 @@
             var $btn = $(this);
             Swal.fire({
                 title: 'Reject Task?',
-                text: 'Status akan kembali menjadi In Progress.',
+                text: 'The task will go back to In Progress. Write the reason so the assignee knows what to fix.',
                 icon: 'question',
+                input: 'textarea',
+                inputPlaceholder: 'Reason for rejecting...',
+                inputValidator: function(v) {
+                    if (!v || !v.trim()) return 'A reason is required.';
+                },
                 showCancelButton: true,
                 confirmButtonText: 'Yes, reject',
                 cancelButtonText: 'Cancel',
@@ -1382,7 +1388,8 @@
                     url: '{{ route('task-planner.index') }}/' + id + '/reject',
                     method: 'POST',
                     data: {
-                        _token: '{{ csrf_token() }}'
+                        _token: '{{ csrf_token() }}',
+                        reason: result.value.trim()
                     },
                     success: function(res) {
                         toastr.success(res.message);
@@ -2221,6 +2228,13 @@
         function scrollToMentionedActivity() {
             if (window.location.hash && window.location.hash.startsWith('#activity-')) {
                 scrollToTarget(window.location.hash.replace('#activity-', ''));
+                return;
+            }
+            // Link WhatsApp mention: ?activity=ID tetap terbawa walau harus login dulu
+            // (bagian #activity- hilang saat redirect login).
+            var fromQuery = new URLSearchParams(window.location.search).get('activity');
+            if (fromQuery && /^\d+$/.test(fromQuery)) {
+                scrollToTarget(fromQuery);
                 return;
             }
             var targetId = sessionStorage.getItem('mention_target');

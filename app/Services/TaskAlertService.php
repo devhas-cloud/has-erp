@@ -5,18 +5,22 @@ namespace App\Services;
 use App\Models\Task;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Pengingat tenggat task (cron 08:00): task yang sudah lewat tenggat, tenggat
+ * hari ini, dan besok — dikirim setiap hari sampai Done / Cancelled. Hanya task
+ * dengan alert_type selain none; Waiting Approval dilewati (creator sudah
+ * mendapat reminder approval). Terpisah dari notifikasi langsung
+ * (TaskWhatsAppNotifier).
+ */
 class TaskAlertService
 {
     public function sendAlerts(): array
     {
         $tasks = Task::with(['creator', 'category', 'assignees', 'whatsappGroup', 'handlingGroup'])
-            // whereDate, bukan whereIn: due_date bertipe datetime, jadi whereIn
-            // dengan 'Y-m-d' cuma cocok kalau jamnya persis 00:00:00.
-            ->where(function ($q) {
-                $q->whereDate('due_date', today())
-                    ->orWhereDate('due_date', today()->addDay());
-            })
-            ->whereNotIn('status', ['done', 'cancelled'])
+            // whereDate, bukan perbandingan langsung: due_date bertipe datetime.
+            // Sudah lewat tenggat (tanpa batas) + hari ini + besok.
+            ->whereDate('due_date', '<=', today()->addDay())
+            ->whereNotIn('status', ['done', 'cancelled', 'waiting_approval'])
             ->where('alert_type', '!=', 'none')
             // ->where('is_alert_sent', false)
             ->get();
@@ -159,10 +163,19 @@ class TaskAlertService
 
     private function buildMessage(Task $task): string
     {
+        $due = $task->due_date->copy()->startOfDay();
+        $lateDays = (int) $due->diffInDays(today(), false);
+
+        [$title, $intro] = match (true) {
+            $lateDays > 0 => ['TUGAS MELEWATI TENGGAT', 'Tugas anda sudah melewati tenggat '.$lateDays.' hari.'],
+            $lateDays === 0 => ['REMINDER TUGAS – TENGGAT HARI INI', 'Tugas anda mendekati deadline.'],
+            default => ['REMINDER TUGAS – TENGGAT BESOK', 'Tugas anda mendekati deadline.'],
+        };
+
         return implode("\n", [
-            'REMINDER TUGAS',
+            $title,
             '',
-            'Tugas anda mendekati deadline.',
+            $intro,
             '',
             'Judul: '.trim((string) $task->title),
             'Perusahaan: '.($task->accountCompanyName() ?? '-'),

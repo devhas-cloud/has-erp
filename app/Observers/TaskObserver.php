@@ -38,6 +38,8 @@ class TaskObserver
 
         $oldLabel = $statusLabels[$oldStatus] ?? $oldStatus;
         $newLabel = $statusLabels[$newStatus] ?? $newStatus;
+        $actor = Auth::user();
+        $whatsapp = app(TaskWhatsAppNotifier::class);
 
         if ($newStatus === 'waiting_approval') {
             $task->notify(
@@ -69,6 +71,8 @@ class TaskObserver
                     ['task_id' => $task->id, 'approver' => $creator->display_name]
                 );
             }
+
+            $whatsapp->notifyDone($task, $actor, true);
 
             return;
         }
@@ -102,5 +106,14 @@ class TaskObserver
                 ['task_id' => $task->id]
             );
         }
+
+        // WhatsApp langsung (terpisah dari pengingat cron 08:00). Reject dikirim
+        // dari TaskPlannerController::reject (membawa alasan). Buka kembali task
+        // Quote (Done -> In Progress) & To Do <-> In Progress tidak dikirim.
+        match (true) {
+            $newStatus === 'done' => $whatsapp->notifyDone($task, $actor, false),
+            $newStatus === Task::STATUS_CANCELLED => $whatsapp->notifyCancelled($task, $actor),
+            default => null,
+        };
     }
 }

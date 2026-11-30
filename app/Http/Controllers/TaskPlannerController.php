@@ -632,11 +632,34 @@ class TaskPlannerController extends Controller
         $whatsappGroups = WhatsAppGroup::with('division')->where('status', 'Active')->get();
         $categories = TaskCategory::all();
         $users = User::all();
-        $statuses = ['todo', 'in_progress', 'waiting_approval', 'done'];
+        $statuses = self::editableStatuses($task, Auth::id());
 
         return view('task-planner.edit', compact(
             'task', 'whatsappGroups', 'categories', 'users', 'statuses'
         ));
+    }
+
+    /**
+     * Pilihan status di form Edit. Waiting Approval tidak bisa dipilih manual
+     * (otomatis saat assignee menandai Done); task Visit diselesaikan hanya
+     * lewat Complete Task (check-in lokasi); Waiting Approval dikembalikan hanya
+     * lewat tombol Reject. Status saat ini selalu ada agar tidak berubah diam-diam.
+     */
+    public static function editableStatuses(Task $task, ?int $userId): array
+    {
+        $statuses = $task->category?->visit ? ['todo', 'in_progress'] : ['todo', 'in_progress', 'done'];
+
+        if ($task->status === 'waiting_approval' && $task->creator_id !== $userId) {
+            $statuses = $task->category?->visit ? [] : ['done'];
+        }
+
+        if (! in_array($task->status, $statuses, true)) {
+            array_unshift($statuses, $task->status);
+        }
+
+        $order = ['todo', 'in_progress', 'waiting_approval', 'done'];
+
+        return array_values(array_filter($order, fn ($s) => in_array($s, $statuses, true)));
     }
 
     public function update(Request $request, $id): JsonResponse
@@ -680,7 +703,30 @@ class TaskPlannerController extends Controller
         $isCreator = $task->creator_id === $userId;
         $newStatus = $validated['status'];
 
-        if ($isCreator && $task->status === 'waiting_approval') {
+        // Penolakan hasil kerja hanya lewat tombol Reject (wajib alasan), bukan form Edit.
+        if (! $isCreator && $task->status === 'waiting_approval' && in_array($newStatus, ['todo', 'in_progress'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Task Waiting Approval hanya bisa dikembalikan lewat tombol Reject oleh pembuat task.',
+            ], 422);
+        }
+        // Waiting Approval terjadi otomatis, tidak dipilih manual.
+        if ($newStatus === 'waiting_approval' && $task->status !== 'waiting_approval') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Status Waiting Approval terjadi otomatis saat assignee menandai Done, tidak bisa dipilih manual.',
+            ], 422);
+        }
+        // Task Visit selesai hanya lewat tombol Complete Task (wajib check-in lokasi).
+        $isVisit = (bool) TaskCategory::find($validated['category_id'])?->visit;
+        if ($isVisit && in_array($newStatus, ['done', 'waiting_approval'], true) && $newStatus !== $task->status) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Task Visit diselesaikan lewat tombol Complete Task di halaman detail (check-in lokasi).',
+            ], 422);
+        }
+
+        if ($isCreator && $task->status === 'waiting_approval' && ! $isVisit) {
             $validated['status'] = 'done';
         } elseif ($task->requires_approval && ! $isCreator && $newStatus === 'done') {
             $validated['status'] = 'waiting_approval';
@@ -697,9 +743,14 @@ class TaskPlannerController extends Controller
         $validated['requires_approval'] = ! empty($otherAssignees);
 
         $oldAssigneeIds = $task->assignees()->pluck('user_id')->all();
+        $oldDue = $task->due_date?->toDateString();
+        $oldTime = $task->time;
 
-        $task->update($validated);
+        // Assignee disinkronkan dulu: notifikasi perubahan status di Observer
+        // memakai daftar assignee terbaru (yang dihapus tidak ikut menerima).
         $task->assignees()->sync($assigneeIds);
+        $task->unsetRelation('assignees');
+        $task->update($validated);
 
         // Assignee yang baru ditambahkan saat edit: notif in-app + WhatsApp personal.
         $addedIds = array_values(array_diff($assigneeIds, $oldAssigneeIds, [$task->creator_id]));
@@ -720,6 +771,14 @@ class TaskPlannerController extends Controller
             }
 
             app(TaskWhatsAppNotifier::class)->notifyAssigneesAdded($task, $addedAssignees->all());
+        }
+
+        // Tenggat / jam diubah: WA ke assignee lama (assignee baru sudah menerima
+        // pesan tugas baru), tidak untuk task yang Done / Cancelled.
+        $dueChanged = $oldDue !== $task->due_date?->toDateString() || ($oldTime ?? null) !== ($task->time ?? null);
+        if ($dueChanged && ! in_array($task->status, ['done', Task::STATUS_CANCELLED], true)) {
+            $recipients = User::whereIn('id', array_diff($assigneeIds, $addedIds, [$userId]))->get()->all();
+            app(TaskWhatsAppNotifier::class)->notifyDueChanged($task, Auth::user(), $oldDue, $oldTime, $recipients);
         }
 
         Log::record('update_task', " {$task->title}", 'MOD_TASK_PLANNER', $task);
@@ -857,7 +916,7 @@ class TaskPlannerController extends Controller
         // cek apakah task terikat dengan lead
         $lead = $task->lead;
         // jika status lead adalah "New", dan Task diubah menjadi "done", maka ubah status lead menjadi "approach"
-        if ($lead && $task->status='done' && $lead->lead_status === 'New') {
+        if ($lead && $task->status === 'done' && $lead->lead_status === 'New') {
             $lead->update(['lead_status' => 'Approach']);
         }
 
@@ -885,7 +944,7 @@ class TaskPlannerController extends Controller
         ]);
     }
 
-    public function reject($id): JsonResponse
+    public function reject(Request $request, $id): JsonResponse
     {
         $task = Task::findOrFail($id);
 
@@ -897,9 +956,25 @@ class TaskPlannerController extends Controller
             return response()->json(['success' => false, 'message' => 'Task tidak dalam status waiting approval.'], 422);
         }
 
+        $validated = $request->validate([
+            'reason' => 'required|string|max:1000',
+        ], [
+            'reason.required' => 'Alasan penolakan wajib diisi.',
+        ]);
+        $reason = trim($validated['reason']);
+
         $task->update(['status' => 'in_progress']);
 
-        Log::record('reject_task', " {$task->title} ditolak", 'MOD_TASK_PLANNER', $task);
+        TaskActivity::create([
+            'task_id' => $task->id,
+            'user_id' => Auth::id(),
+            'content' => '↩️ Task ditolak: '.$reason,
+        ]);
+
+        // WA reject dikirim di sini (bukan Observer) agar alasan ikut terkirim.
+        app(TaskWhatsAppNotifier::class)->notifyRejected($task, Auth::user(), $reason);
+
+        Log::record('reject_task', " {$task->title} ditolak: {$reason}", 'MOD_TASK_PLANNER', $task);
         return response()->json(['success' => true, 'message' => 'Task ditolak, status kembali ke In Progress.']);
     }
 
@@ -926,6 +1001,14 @@ class TaskPlannerController extends Controller
         ]);
 
         $taskCategory = $task->category;
+
+        // Task Visit selesai hanya lewat Complete Task (check-in lokasi), tanpa Waiting Approval.
+        if ($taskCategory?->visit && $validated['status'] === 'done') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Task Visit diselesaikan lewat tombol Complete Task di halaman detail (check-in lokasi).',
+            ], 422);
+        }
 
         // jika task category = "proposal" maka wajib upload proposal PDF sebelum mark as done
         if ($taskCategory && strtolower($taskCategory->name) === 'proposal' && $validated['status'] === 'done') {
@@ -1244,6 +1327,9 @@ class TaskPlannerController extends Controller
 
         // Mention notifications
         $mentionedIds = MentionParser::extractMentionedIds($activity->content ?? '');
+        if ($mentionedIds) {
+            app(TaskWhatsAppNotifier::class)->notifyMentioned($task, $activity, Auth::user(), User::whereIn('id', $mentionedIds)->get()->all());
+        }
         foreach ($mentionedIds as $uid) {
             if ((int) $uid !== Auth::id()) {
                 Notification::create([
