@@ -13,6 +13,7 @@ use App\Models\QuotationCostItem;
 use App\Models\QuotationItem;
 use App\Models\QuoteConfiguration;
 use App\Models\Task;
+use App\Services\QuoteWorkflowNotifier;
 use App\Support\ProductPricing;
 use App\Support\TaskWorkflowLogger;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -1438,6 +1439,8 @@ class QuotationController extends Controller
                 : $quotation->sales_ids,
         ]);
 
+        app(QuoteWorkflowNotifier::class)->quotationSubmitted($quotation);
+
         Log::record(
             'submit_quotation',
             "Quotation #{$quotation->id} ({$quotation->quotation_number}) dikirim untuk approval",
@@ -1495,6 +1498,8 @@ class QuotationController extends Controller
             }
         });
 
+        app(QuoteWorkflowNotifier::class)->quotationApproved($quotation);
+
         Log::record(
             'approve_quotation',
             "Quotation #{$quotation->id} ({$quotation->quotation_number}) disetujui oleh ".Auth::user()->display_name,
@@ -1537,6 +1542,8 @@ class QuotationController extends Controller
             'approval_note' => $validated['approval_note'],
             'rejected_at' => now(),
         ]);
+
+        app(QuoteWorkflowNotifier::class)->quotationRejected($quotation, $validated['approval_note']);
 
         Log::record(
             'reject_quotation',
@@ -1585,6 +1592,8 @@ class QuotationController extends Controller
             'unlocked_by' => Auth::id(),
             'unlocked_at' => now(),
         ]);
+
+        app(QuoteWorkflowNotifier::class)->quotationUnlocked($quotation);
 
         Log::record(
             'unlock_quotation',

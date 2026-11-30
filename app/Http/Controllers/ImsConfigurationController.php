@@ -10,6 +10,7 @@ use App\Models\QuoteConfiguration;
 use App\Models\QuoteConfigurationItem;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\QuoteWorkflowNotifier;
 use App\Support\ConfigurationTemplateHandling;
 use App\Support\ModuleAccess;
 use App\Support\TaskWorkflowLogger;
@@ -589,7 +590,7 @@ class ImsConfigurationController extends Controller
 
         $quotation->update(['status' => QuoteConfiguration::STATUS_WAITING_APPROVAL]);
 
-        $this->notifyApprovers($quotation);
+        app(QuoteWorkflowNotifier::class)->configSubmitted($quotation, self::MODULE_CODE, 'ims-configuration');
 
         Log::record(
             'submit_ims_configuration',
@@ -659,12 +660,7 @@ class ImsConfigurationController extends Controller
             }
         });
 
-        $this->notifyCreator(
-            $quotation,
-            'quotation_approved',
-            'Quote Configuration Disetujui',
-            "Quote Configuration #{$quotation->name} telah disetujui oleh ".Auth::user()->display_name.'.'
-        );
+        app(QuoteWorkflowNotifier::class)->configApproved($quotation, 'ims-configuration');
 
         Log::record(
             'approve_ims_configuration',
@@ -717,12 +713,7 @@ class ImsConfigurationController extends Controller
             'rejected_at' => now(),
         ]);
 
-        $this->notifyCreator(
-            $quotation,
-            'quotation_rejected',
-            'Quote Configuration Ditolak',
-            "Quote Configuration #{$quotation->name} ditolak oleh ".Auth::user()->display_name.'. Alasan: '.$validated['approval_note']
-        );
+        app(QuoteWorkflowNotifier::class)->configRejected($quotation, 'ims-configuration', $validated['approval_note']);
 
         Log::record(
             'reject_ims_configuration',
@@ -779,6 +770,8 @@ class ImsConfigurationController extends Controller
             'unlocked_by' => Auth::id(),
             'unlocked_at' => now(),
         ]);
+
+        app(QuoteWorkflowNotifier::class)->configUnlocked($quotation, 'ims-configuration');
 
         Log::record(
             'unlock_ims_configuration',
@@ -964,50 +957,6 @@ class ImsConfigurationController extends Controller
         return $user->division_id === $quotation->creator?->division_id;
     }
 
-    /**
-     * Kirim notifikasi ke semua user satu divisi dengan pembuat (selain pembuat)
-     * yang memiliki hak approve modul ini.
-     */
-    private function notifyApprovers(QuoteConfiguration $quotation): void
-    {
-        $creator = $quotation->creator;
-        if (! $creator || ! $creator->division_id) {
-            return;
-        }
-
-        $uacUserIds = ModuleAccess::approverUserIds(self::MODULE_CODE);
-
-        $approvers = User::where('division_id', $creator->division_id)
-            ->where('id', '!=', $creator->id)
-            ->whereIn('id', $uacUserIds)
-            ->get();
-
-        foreach ($approvers as $approver) {
-            $quotation->notify(
-                $approver,
-                'quotation_approval_required',
-                'Quote Configuration Menunggu Approval',
-                "Quote Configuration #{$quotation->name} dari {$creator->display_name} menunggu approval Anda.",
-                [
-                    'quote_configuration_id' => $quotation->id,
-                    'task_id' => $quotation->task_id,
-                ]
-            );
-        }
-    }
-
-    private function notifyCreator(QuoteConfiguration $quotation, string $type, string $title, string $body): void
-    {
-        $creator = $quotation->creator;
-        if (! $creator) {
-            return;
-        }
-
-        $quotation->notify($creator, $type, $title, $body, [
-            'quote_configuration_id' => $quotation->id,
-            'task_id' => $quotation->task_id,
-        ]);
-    }
 
     private function syncItems(QuoteConfiguration $quotation, array $items): void
     {

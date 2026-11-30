@@ -106,6 +106,24 @@ class ModuleAccess
             ->toArray();
     }
 
+    /**
+     * Daftar user_id yang punya can_create pada modul — target notifikasi
+     * (mis. "quotation bisa dibuat"). Bukan gerbang akses.
+     */
+    public static function creatorUserIds(string $moduleCode): array
+    {
+        $module = Module::where('module_code', $moduleCode)->first();
+
+        if (! $module) {
+            return [];
+        }
+
+        return UserAccessControl::where('module_id', $module->id)
+            ->where('can_create', true)
+            ->pluck('user_id')
+            ->toArray();
+    }
+
     private function has(string $field): bool
     {
         if (! $this->user) {
