@@ -1171,7 +1171,7 @@
                                             @endif
                                         @endif
 
-                                        @if($q->status !=='approved')
+                                        @if($q->status !=='draft')
                                             <a href="{{ route('quotation.pdf', ['id' => $q->id, 'back' => 'task-'.$task->id]) }}" class="btn-icon" target="_blank" title="PDF"><i class="fa fa-file-pdf"></i></a>
                                         @endif
                                     </td>
