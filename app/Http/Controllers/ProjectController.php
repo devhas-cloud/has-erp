@@ -18,6 +18,7 @@ use App\Models\StockLog;
 use App\Models\User;
 use App\Models\UserAccessControl;
 use App\Models\Warehouse;
+use App\Services\ProjectNotifier;
 use App\Support\Number;
 use App\Support\PayableReport;
 use App\Support\StockCost;
@@ -400,15 +401,19 @@ class ProjectController extends Controller
             $project
         );
 
-        if (! $lock) {
-            $this->notifyTermUnlocked($project, $term, $actor);
-        }
+        $notified = $lock ? 0 : app(ProjectNotifier::class)->termUnlocked($project, $term);
 
         return response()->json([
             'success' => true,
-            'message' => $lock
-                ? '"'.$term->name.'" dikunci kembali.'
-                : '"'.$term->name.'" dibuka untuk ditagih. Tim invoice sudah diberi notifikasi.',
+            'message' => match (true) {
+                $lock => '"'.$term->name.'" dikunci kembali.',
+                $notified > 0 => '"'.$term->name.'" dibuka untuk ditagih. Tim invoice sudah diberi notifikasi.',
+                default => '"'.$term->name.'" dibuka untuk ditagih.',
+            },
+            // Peringatan bila tidak ada pembuat invoice yang menerima notifikasi.
+            'warning' => ! $lock && $notified === 0
+                ? 'Belum ada pembuat invoice (hak Create modul Invoice) yang menerima notifikasi. Atur hak aksesnya atau kabari tim invoice secara langsung.'
+                : null,
         ]);
     }
 
@@ -1163,30 +1168,6 @@ class ProjectController extends Controller
         }
     }
 
-    /**
-     * Notifikasi ke pembuat invoice (can_create modul Invoice), kecuali pelaku.
-     */
-    private function notifyTermUnlocked(Project $project, ProjectBillingTerm $term, string $actor): void
-    {
-        $recipientIds = UserAccessControl::where('can_create', true)
-            ->whereHas('module', fn ($q) => $q->where('route_name', 'invoice'))
-            ->where('user_id', '!=', Auth::id())
-            ->pluck('user_id')
-            ->unique();
-
-        User::whereIn('id', $recipientIds)->get()->each(fn (User $user) => $project->notify(
-            $user,
-            'billing_term_unlocked',
-            'Termin siap ditagih',
-            'Termin '.$term->name.' ('.Project::formatNumber($term->percent).'%) project '.$project->project_number.' — '.$project->project_name.' sudah dibuka untuk ditagih oleh '.$actor.'.',
-            [
-                'project_id' => $project->id,
-                'billing_term_id' => $term->id,
-                'group_title' => $project->project_number.' — '.$project->project_name,
-                'url' => route('project.show', $project->id).'#timeline-penagihan',
-            ]
-        ));
-    }
 
     private function documentItem(Project $project, Document $document, ?ProjectBillingTerm $term = null): array
     {

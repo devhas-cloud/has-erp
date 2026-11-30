@@ -609,6 +609,45 @@ class ProjectBillingTimelineTest extends TestCase
         $this->assertSame(1, Invoice::count());
     }
 
+    public function test_open_billing_notifies_invoice_creators_by_app_and_whatsapp(): void
+    {
+        config([
+            'services.wabaileys.url' => 'https://wa.test',
+            'services.wabaileys.api_key' => 'key',
+            'services.wabaileys.sender_phone' => '628111',
+        ]);
+        \Illuminate\Support\Facades\Http::fake();
+        $this->staff->update(['phone_number' => '081100000001']);
+
+        // Hanya pelaku (staff) yang punya can_create Invoice -> tidak ada penerima, ada peringatan.
+        $project = $this->createProjectWithTerms(false);
+        [$dp, $termin1] = $project->billingTerms->all();
+        $this->setTermAccess($project, $dp, false)->assertOk()
+            ->assertJsonPath('warning', 'Belum ada pembuat invoice (hak Create modul Invoice) yang menerima notifikasi. Atur hak aksesnya atau kabari tim invoice secara langsung.');
+        \Illuminate\Support\Facades\Http::assertNothingSent();
+
+        // Tim invoice: notif aplikasi + WA personal dengan link ke form invoice termin.
+        $invoicer = User::create(['username' => 'invoicer', 'full_name' => 'Iin', 'email' => 'inv@has.com', 'password' => bcrypt('secret'), 'role' => 'User', 'phone_number' => '081100000002']);
+        UserAccessControl::create(['user_id' => $invoicer->id, 'module_id' => Module::where('route_name', 'invoice')->value('id'), 'can_read' => true, 'can_create' => true]);
+
+        $this->setTermAccess($project, $termin1, false)->assertOk()->assertJsonPath('warning', null);
+
+        $createUrl = route('invoice.create', ['project_id' => $project->id, 'billing_term_id' => $termin1->id]);
+        $this->assertSame($createUrl, $invoicer->notifications()->firstOrFail()->data['url']);
+        $sent = \Illuminate\Support\Facades\Http::recorded();
+        $this->assertCount(1, $sent);
+        $this->assertSame('6281100000002', $sent[0][0]['to']);
+        $message = $sent[0][0]['message'];
+        $this->assertStringStartsWith('TERMIN SIAP DITAGIH', $message);
+        $this->assertStringContainsString('Customer: PT Maju Bersama', $message);
+        $this->assertStringContainsString('Termin: '.$termin1->name, $message);
+        $this->assertStringContainsString($createUrl, $message);
+
+        // Mengunci kembali tidak mengirim notifikasi.
+        $this->setTermAccess($project, $termin1, true)->assertOk();
+        $this->assertCount(1, \Illuminate\Support\Facades\Http::recorded());
+    }
+
     public function test_terms_start_locked_and_unlock_requires_update_permission(): void
     {
         $projectModule = Module::where('route_name', 'project')->firstOrFail();
@@ -646,11 +685,11 @@ class ProjectBillingTimelineTest extends TestCase
         $this->assertSame($this->staff->id, $dp->unlocked_by);
         $this->assertTrue($dp->isOpen());
 
-        // Notifikasi ke tim invoice (bukan ke pelaku), dengan link ke timeline project.
+        // Notifikasi ke tim invoice (bukan ke pelaku), dengan link ke form invoice termin itu.
         $notification = $invoicer->notifications()->firstOrFail();
         $this->assertSame('billing_term_unlocked', $notification->type);
         $this->assertStringContainsString('DP', $notification->body);
-        $this->assertSame(route('project.show', $project->id).'#timeline-penagihan', $notification->data['url']);
+        $this->assertSame(route('invoice.create', ['project_id' => $project->id, 'billing_term_id' => $dp->id]), $notification->data['url']);
         $this->assertSame(0, Notification::where('user_id', $this->staff->id)->count());
         $this->actingAs($invoicer)->getJson(route('notifications.index'))
             ->assertOk()->assertJsonPath('data.0.notifications.0.url', $notification->data['url']);

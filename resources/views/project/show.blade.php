@@ -928,7 +928,7 @@ function pjSetTermAccess(termId, lock) {
         title: lock ? 'Lock this term again?' : 'Open term for billing?',
         html: lock
             ? '<b>' + pjEsc(term.name) + '</b> cannot have an invoice created until opened again.'
-            : '<b>' + pjEsc(term.name) + ' (' + term.percent + '%)</b> will become Open and can have an invoice created. The invoice team will receive a notification.',
+            : '<b>' + pjEsc(term.name) + ' (' + term.percent + '%)</b> will become Open and can have an invoice created. The invoice team will be notified (app &amp; WhatsApp).',
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: lock ? 'Yes, Lock' : 'Yes, Open Billing',
@@ -941,6 +941,13 @@ function pjSetTermAccess(termId, lock) {
             data: { _token: '{{ csrf_token() }}', _method: 'PATCH', locked: lock ? 1 : 0 }
         }).done(function(res) {
             toastr.success(res.message || 'Saved.');
+            if (res.warning) {
+                // Tidak ada penerima notifikasi: tampilkan peringatan sebelum reload.
+                Swal.fire({ icon: 'warning', title: 'No one was notified', text: res.warning }).then(function() {
+                    window.location.hash = 'timeline-penagihan'; window.location.reload();
+                });
+                return;
+            }
             setTimeout(function() { window.location.hash = 'timeline-penagihan'; window.location.reload(); }, 600);
         }).fail(function(xhr) {
             toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to change term status.');
