@@ -147,7 +147,7 @@ class StockOpnameController extends Controller
 
         Log::record('create_stock_opname', 'Stock opname '.$opname->opname_number.' dibuat oleh '.Auth::user()->display_name, 'MOD_STOCK_OPNAME', $opname);
 
-        return response()->json(['success' => true, 'message' => 'Stock opname '.$opname->opname_number.' disimpan sebagai draft.', 'id' => $opname->id]);
+        return response()->json(['success' => true, 'message' => 'Stock count '.$opname->opname_number.' saved as draft.', 'id' => $opname->id]);
     }
 
     public function show($id)
@@ -170,7 +170,7 @@ class StockOpnameController extends Controller
     public function edit($id)
     {
         $opname = StockOpname::with(['items.masterProduct', 'items.project'])->findOrFail($id);
-        abort_unless($opname->isDraft(), 403, 'Stock opname yang sudah diposting tidak bisa diubah.');
+        abort_unless($opname->isDraft(), 403, 'A posted stock count cannot be changed.');
 
         return view('stock-opname.form', $this->formData($opname));
     }
@@ -179,7 +179,7 @@ class StockOpnameController extends Controller
     {
         $opname = StockOpname::findOrFail($id);
         if (! $opname->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Stock opname yang sudah diposting tidak bisa diubah.'], 422);
+            return response()->json(['success' => false, 'message' => 'A posted stock count cannot be changed.'], 422);
         }
 
         $validated = $this->validateOpname($request, $opname->warehouse_id);
@@ -189,19 +189,19 @@ class StockOpnameController extends Controller
             $this->syncItems($opname, $validated['items']);
         });
 
-        return response()->json(['success' => true, 'message' => 'Stock opname '.$opname->opname_number.' diperbarui.', 'id' => $opname->id]);
+        return response()->json(['success' => true, 'message' => 'Stock count '.$opname->opname_number.' updated.', 'id' => $opname->id]);
     }
 
     public function destroy($id): JsonResponse
     {
         $opname = StockOpname::findOrFail($id);
         if (! $opname->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Stock opname yang sudah diposting tidak bisa dihapus.'], 422);
+            return response()->json(['success' => false, 'message' => 'A posted stock count cannot be deleted.'], 422);
         }
 
         $opname->delete();
 
-        return response()->json(['success' => true, 'message' => 'Stock opname dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Stock count deleted.']);
     }
 
     /**
@@ -212,7 +212,7 @@ class StockOpnameController extends Controller
     {
         $opname = StockOpname::with(['items.masterProduct'])->findOrFail($id);
         if (! $opname->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Stock opname sudah diposting.'], 422);
+            return response()->json(['success' => false, 'message' => 'The stock count is already posted.'], 422);
         }
 
         $service = app(StockService::class);
@@ -291,7 +291,7 @@ class StockOpnameController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Stock opname diposting — '.($adjusted ? $adjusted.' baris disesuaikan.' : 'tidak ada selisih.'),
+            'message' => 'Stock count posted — '.($adjusted ? $adjusted.' line(s) adjusted.' : 'no variance.'),
         ]);
     }
 
@@ -335,16 +335,16 @@ class StockOpnameController extends Controller
             'items.*.serial_number' => 'nullable|string|max:100',
             'items.*.expiry_date' => 'nullable|date',
             'items.*.unit' => 'nullable|string|max:50',
-        ], ['items.required' => 'Isi qty hitung minimal satu baris.']);
+        ], ['items.required' => 'Enter a counted qty on at least one line.']);
 
         $validated['warehouse_id'] = $warehouseId ?? (int) $validated['warehouse_id'];
 
         $stockIds = collect($validated['items'])->pluck('stock_id')->filter();
         if ($stockIds->duplicates()->isNotEmpty()) {
-            abort(response()->json(['success' => false, 'message' => 'Baris stok yang sama tidak boleh muncul dua kali.'], 422));
+            abort(response()->json(['success' => false, 'message' => 'The same stock line cannot appear twice.'], 422));
         }
         if (Stock::whereIn('id', $stockIds)->where('warehouse_id', '!=', $validated['warehouse_id'])->exists()) {
-            abort(response()->json(['success' => false, 'message' => 'Ada baris stok yang tidak berada di gudang opname.'], 422));
+            abort(response()->json(['success' => false, 'message' => 'Some stock lines are not in the counted warehouse.'], 422));
         }
 
         return $validated;
@@ -367,7 +367,7 @@ class StockOpnameController extends Controller
 
             if ($stock) {
                 if ($stock->isSerialized() && ! in_array($counted, [0.0, 1.0], true)) {
-                    abort(response()->json(['success' => false, 'message' => $stock->masterProduct?->code.' '.$stock->identity_label.': barang ber-SN dihitung 0 atau 1.'], 422));
+                    abort(response()->json(['success' => false, 'message' => $stock->masterProduct?->code.' '.$stock->identity_label.': serialized items are counted as 0 or 1.'], 422));
                 }
                 $old = $existing->get('s'.$stock->id);
                 $recount = ! $old || abs((float) $old->counted_qty - $counted) >= Stock::EPSILON;
@@ -395,7 +395,7 @@ class StockOpnameController extends Controller
             // Barang temuan: belum ada di sistem.
             $product = $products->get((int) $row['master_product_id']);
             if ($product && ! $product->isMaterial() && $counted > 1) {
-                abort(response()->json(['success' => false, 'message' => $product->code.': barang ber-SN ditambahkan per unit (qty 1, SN boleh menyusul).'], 422));
+                abort(response()->json(['success' => false, 'message' => $product->code.': serialized items are added per unit (qty 1, serial no. can be entered later).'], 422));
             }
             $item = $opname->items()->create([
                 'master_product_id' => $product->id,

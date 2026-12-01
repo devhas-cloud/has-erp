@@ -25,9 +25,9 @@ class MaterialReturn extends Model
     public const STATUS_REJECTED = 'rejected';
 
     public const STATUS_LABELS = [
-        self::STATUS_WAITING_APPROVAL => 'Menunggu Approval',
-        self::STATUS_APPROVED => 'Disetujui',
-        self::STATUS_REJECTED => 'Ditolak',
+        self::STATUS_WAITING_APPROVAL => 'Pending Approval',
+        self::STATUS_APPROVED => 'Approved',
+        self::STATUS_REJECTED => 'Rejected',
     ];
 
     protected $fillable = [

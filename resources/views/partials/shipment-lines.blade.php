@@ -37,14 +37,14 @@ window.ShipmentLines = function(opts) {
     function renumber() {
         var $lines = $root.find('.sl-line');
         $lines.each(function(i) {
-            $(this).find('.sl-no').text((opts.boxMode ? 'Koli ' + (i + 1) + ' of ' + $lines.length : 'Baris ' + (i + 1)));
+            $(this).find('.sl-no').text((opts.boxMode ? 'Package ' + (i + 1) + ' of ' + $lines.length : 'Line ' + (i + 1)));
         });
         if (opts.onChange) opts.onChange();
     }
 
     function stockCount($line) {
         var n = Object.keys($line.data('selected') || {}).length;
-        $line.find('.sl-stock-count').text(n + ' barang dari stok').toggleClass('empty', n === 0);
+        $line.find('.sl-stock-count').text(n + ' item(s) from stock').toggleClass('empty', n === 0);
     }
 
     function syncSelected($line) {
@@ -60,11 +60,12 @@ window.ShipmentLines = function(opts) {
         var params = opts.params();
         var $picker = $line.find('.sl-picker');
         if (!params.project_id || !params.warehouse_id) {
-            $picker.html('<div class="text-center py-3" style="color:var(--text-muted);font-size:13px">Pilih project dan gudang terlebih dahulu.</div>');
+            $picker.html('<div class="text-center py-3" style="color:var(--text-muted);font-size:13px">Select a project and warehouse first.</div>');
             return;
         }
         StockPick.load($picker, opts.stockUrl, $.extend({ q: $line.find('.sl-q').val() }, params), {
             requireSerial: true,
+            lang: 'en',
             selected: $line.data('selected') || {},
             onChange: function() { syncSelected($line); }
         });
@@ -73,7 +74,7 @@ window.ShipmentLines = function(opts) {
     function posRef(id) {
         var item = posItems.find(function(q) { return q.id === id; });
         if (!item) return '';
-        return 'Terkirim ' + Num.format(item.delivered, 4) + (item.qty != null ? ' dari ' + Num.format(item.qty, 4) : '') + ' ' + (item.unit || '');
+        return 'Delivered ' + Num.format(item.delivered, 4) + (item.qty != null ? ' of ' + Num.format(item.qty, 4) : '') + ' ' + (item.unit || '');
     }
 
     function addLine(data) {
@@ -81,26 +82,26 @@ window.ShipmentLines = function(opts) {
         var id = ++seq;
         var html = '<div class="sl-line" data-key="' + id + '">'
             + '<div class="sl-line-head"><span class="sl-no"></span>'
-            + '<button type="button" class="btn-icon danger sl-remove" title="Hapus"><i class="fa fa-trash"></i></button></div>'
+            + '<button type="button" class="btn-icon danger sl-remove" title="Delete"><i class="fa fa-trash"></i></button></div>'
             + '<div class="sl-line-body"><div class="row g-2">'
-            + '<div class="col-12"><textarea class="form-control sl-desc" rows="3" maxlength="5000" placeholder="Deskripsi (contoh: part number, nama barang, isi paket)">' + esc(data.description || '') + '</textarea>'
+            + '<div class="col-12"><textarea class="form-control sl-desc" rows="3" maxlength="5000" placeholder="Description (e.g. part number, item name, package contents)">' + esc(data.description || '') + '</textarea>'
             + '<div class="sl-qref"></div></div>';
         if (opts.boxMode) {
             html += '<div class="col-md-2 col-4"><label class="form-label mb-0" style="font-size:12px">Qty Order</label><input type="text" inputmode="decimal" class="form-control form-control-sm text-end sl-qty-order" value="' + num(data.qty_order) + '"></div>';
         }
-        html += '<div class="col-md-2 col-4"><label class="form-label mb-0" style="font-size:12px">' + (opts.boxMode ? 'Qty Kirim' : 'Qty') + ' <span class="text-danger">*</span></label><input type="text" inputmode="decimal" class="form-control form-control-sm text-end sl-qty" value="' + num(data.qty) + '"></div>'
-            + '<div class="col-md-2 col-4"><label class="form-label mb-0" style="font-size:12px">Satuan</label><input type="text" class="form-control form-control-sm sl-unit" maxlength="50" value="' + esc(data.unit || '') + '" placeholder="Set / Unit"></div>';
+        html += '<div class="col-md-2 col-4"><label class="form-label mb-0" style="font-size:12px">' + (opts.boxMode ? 'Ship Qty' : 'Qty') + ' <span class="text-danger">*</span></label><input type="text" inputmode="decimal" class="form-control form-control-sm text-end sl-qty" value="' + num(data.qty) + '"></div>'
+            + '<div class="col-md-2 col-4"><label class="form-label mb-0" style="font-size:12px">Unit</label><input type="text" class="form-control form-control-sm sl-unit" maxlength="50" value="' + esc(data.unit || '') + '" placeholder="Set / Unit"></div>';
         if (opts.boxMode) {
-            html += '<div class="col-md-4 col-8"><label class="form-label mb-0" style="font-size:12px">Dimensi P × L × T (cm)</label><div class="input-group input-group-sm">'
+            html += '<div class="col-md-4 col-8"><label class="form-label mb-0" style="font-size:12px">Dimensions L × W × H (cm)</label><div class="input-group input-group-sm">'
                 + '<input type="text" inputmode="decimal" class="form-control text-end sl-l" value="' + num(data.length_cm) + '" placeholder="P">'
                 + '<input type="text" inputmode="decimal" class="form-control text-end sl-w" value="' + num(data.width_cm) + '" placeholder="L">'
                 + '<input type="text" inputmode="decimal" class="form-control text-end sl-h" value="' + num(data.height_cm) + '" placeholder="T"></div></div>'
-                + '<div class="col-md-2 col-4"><label class="form-label mb-0" style="font-size:12px">Berat (kg)</label><input type="text" inputmode="decimal" class="form-control form-control-sm text-end sl-kg" value="' + num(data.weight_kg) + '"></div>';
+                + '<div class="col-md-2 col-4"><label class="form-label mb-0" style="font-size:12px">Weight (kg)</label><input type="text" inputmode="decimal" class="form-control form-control-sm text-end sl-kg" value="' + num(data.weight_kg) + '"></div>';
         }
         html += '</div>'
             + '<div class="mt-2 d-flex justify-content-between align-items-center flex-wrap gap-2">'
-            + '<span class="sl-stock-toggle"><i class="fa fa-chevron-down me-1"></i><strong>Isi dari stok</strong> · <span class="sl-stock-count"></span></span>'
-            + '<input type="search" class="form-control form-control-sm sl-q" style="max-width:220px" placeholder="Cari kode, nama, SN, batch">'
+            + '<span class="sl-stock-toggle"><i class="fa fa-chevron-down me-1"></i><strong>Contents from stock</strong> · <span class="sl-stock-count"></span></span>'
+            + '<input type="search" class="form-control form-control-sm sl-q" style="max-width:220px" placeholder="Search code, name, serial, batch">'
             + '</div><div class="sl-picker mt-2"></div>'
             + '</div></div>';
 
@@ -140,11 +141,11 @@ window.ShipmentLines = function(opts) {
     function ensureModal() {
         if (modal) return;
         $('body').append('<div class="modal fade" id="slPosModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">'
-            + '<div class="modal-header"><h6 class="modal-title"><i class="fa-solid fa-file-invoice me-2" style="color:var(--accent)"></i>Ambil dari Item POS</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>'
+            + '<div class="modal-header"><h6 class="modal-title"><i class="fa-solid fa-file-invoice me-2" style="color:var(--accent)"></i>Take from POS Items</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>'
             + '<div class="modal-body"><div class="table-responsive"><table class="table table-custom align-middle mb-0"><thead><tr>'
-            + '<th style="width:36px"></th><th style="width:70px">No</th><th>Item</th><th class="text-end" style="width:110px">Qty</th><th class="text-end" style="width:120px">Terkirim</th></tr></thead><tbody id="sl-pos-body"></tbody></table></div></div>'
-            + '<div class="modal-footer justify-content-between"><small style="color:var(--text-muted)">Setiap item terpilih menjadi satu ' + (opts.boxMode ? 'koli' : 'baris') + '; deskripsi & qty bisa diubah. Terkirim = DO terposting (info saja).</small>'
-            + '<div class="d-flex gap-2"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-primary btn-sm" id="sl-pos-apply"><i class="fa fa-plus me-1"></i> Tambahkan</button></div></div>'
+            + '<th style="width:36px"></th><th style="width:70px">No</th><th>Item</th><th class="text-end" style="width:110px">Qty</th><th class="text-end" style="width:120px">Delivered</th></tr></thead><tbody id="sl-pos-body"></tbody></table></div></div>'
+            + '<div class="modal-footer justify-content-between"><small style="color:var(--text-muted)">Each selected item becomes one ' + (opts.boxMode ? 'package' : 'line') + '; description & qty can be edited. Delivered = posted DOs (info only).</small>'
+            + '<div class="d-flex gap-2"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary btn-sm" id="sl-pos-apply"><i class="fa fa-plus me-1"></i> Add</button></div></div>'
             + '</div></div></div>');
         modal = new bootstrap.Modal(document.getElementById('slPosModal'));
         $(document).on('click', '#slPosModal .sl-pos-row', function(e) {
@@ -154,7 +155,7 @@ window.ShipmentLines = function(opts) {
         $(document).on('click', '#sl-pos-apply', function() {
             var picked = [];
             $('#sl-pos-body input:checked').each(function() { picked.push(posItems[$(this).data('idx')]); });
-            if (!picked.length) { toastr.error('Pilih minimal satu item.'); return; }
+            if (!picked.length) { toastr.error('Select at least one item.'); return; }
             picked.forEach(function(q) {
                 var remaining = q.qty != null ? Math.max(q.qty - q.delivered, 0) : null;
                 addLine({
@@ -170,7 +171,7 @@ window.ShipmentLines = function(opts) {
     }
 
     function openPos() {
-        if (!posItems.length) { toastr.warning('Project ini belum punya POS. Isi deskripsi sendiri.'); return; }
+        if (!posItems.length) { toastr.warning('This project has no POS yet. Enter the description manually.'); return; }
         ensureModal();
         var html = '';
         posItems.forEach(function(q, idx) {
@@ -180,7 +181,7 @@ window.ShipmentLines = function(opts) {
                 + '<td>' + esc(q.item_no || '') + '</td>'
                 + '<td><div class="fw-semibold">' + esc(q.part_number || '') + '</div><div class="sl-pos-desc">' + esc(q.description || '') + '</div></td>'
                 + '<td class="text-end">' + (q.qty != null ? Num.format(q.qty, 4) : '—') + ' ' + esc(q.unit || '') + '</td>'
-                + '<td class="text-end">' + Num.format(q.delivered, 4) + (full ? ' <i class="fa fa-circle-check" style="color:var(--accent)" title="Sudah terkirim semua"></i>' : '') + '</td></tr>';
+                + '<td class="text-end">' + Num.format(q.delivered, 4) + (full ? ' <i class="fa fa-circle-check" style="color:var(--accent)" title="Fully delivered"></i>' : '') + '</td></tr>';
         });
         $('#sl-pos-body').html(html);
         modal.show();

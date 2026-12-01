@@ -127,7 +127,7 @@ class BranchTransferController extends Controller
             'q' => 'nullable|string|max:100',
         ]);
         $warehouse = Warehouse::findOrFail($validated['warehouse_id']);
-        abort_unless(Auth::user()->canAccessBranch($warehouse->branch_id), 403, 'Gudang bukan milik branch Anda.');
+        abort_unless(Auth::user()->canAccessBranch($warehouse->branch_id), 403, 'The warehouse does not belong to your branch.');
 
         return response()->json(['success' => true, 'data' => StockPicker::options([
             'warehouse_id' => $warehouse->id,
@@ -154,7 +154,7 @@ class BranchTransferController extends Controller
 
         Log::record('create_branch_transfer', 'Branch Transfer '.$transfer->transfer_number.' dibuat oleh '.Auth::user()->display_name, 'MOD_BRANCH_TRANSFER', $transfer);
 
-        return response()->json(['success' => true, 'message' => 'Branch Transfer '.$transfer->transfer_number.' disimpan sebagai draft.', 'id' => $transfer->id]);
+        return response()->json(['success' => true, 'message' => 'Branch Transfer '.$transfer->transfer_number.' saved as draft.', 'id' => $transfer->id]);
     }
 
     public function show($id)
@@ -173,8 +173,8 @@ class BranchTransferController extends Controller
     public function edit($id)
     {
         $transfer = $this->find($id, ['items']);
-        abort_unless($transfer->isDraft(), 403, 'Branch Transfer yang sudah dikirim tidak bisa diubah.');
-        abort_unless($transfer->canBeSentBy(Auth::user()), 403, 'Hanya branch asal yang bisa mengubah dokumen ini.');
+        abort_unless($transfer->isDraft(), 403, 'A shipped Branch Transfer cannot be changed.');
+        abort_unless($transfer->canBeSentBy(Auth::user()), 403, 'Only the source branch can change this document.');
 
         return view('branch-transfer.form', $this->formData($transfer));
     }
@@ -183,7 +183,7 @@ class BranchTransferController extends Controller
     {
         $transfer = $this->find($id);
         if (! $transfer->isDraft() || ! $transfer->canBeSentBy(Auth::user())) {
-            return response()->json(['success' => false, 'message' => 'Hanya draft dari branch Anda yang bisa diubah.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only drafts from your branch can be changed.'], 422);
         }
 
         $validated = $this->validateTransfer($request);
@@ -194,19 +194,19 @@ class BranchTransferController extends Controller
             $this->syncItems($transfer, $validated['items'], $validated['units']);
         });
 
-        return response()->json(['success' => true, 'message' => 'Branch Transfer '.$transfer->transfer_number.' diperbarui.', 'id' => $transfer->id]);
+        return response()->json(['success' => true, 'message' => 'Branch Transfer '.$transfer->transfer_number.' updated.', 'id' => $transfer->id]);
     }
 
     public function destroy($id): JsonResponse
     {
         $transfer = $this->find($id);
         if (! $transfer->isDraft() || ! $transfer->canBeSentBy(Auth::user())) {
-            return response()->json(['success' => false, 'message' => 'Hanya draft dari branch Anda yang bisa dihapus.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only drafts from your branch can be deleted.'], 422);
         }
 
         $transfer->delete();
 
-        return response()->json(['success' => true, 'message' => 'Branch Transfer dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Branch Transfer deleted.']);
     }
 
     /**
@@ -216,10 +216,10 @@ class BranchTransferController extends Controller
     {
         $transfer = $this->find($id, ['items']);
         if (! $transfer->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Branch Transfer sudah dikirim.'], 422);
+            return response()->json(['success' => false, 'message' => 'The Branch Transfer is already shipped.'], 422);
         }
         if (! $transfer->canBeSentBy(Auth::user())) {
-            return response()->json(['success' => false, 'message' => 'Hanya branch asal yang bisa mengirim dokumen ini.'], 403);
+            return response()->json(['success' => false, 'message' => 'Only the source branch can ship this document.'], 403);
         }
 
         $service = app(StockService::class);
@@ -231,7 +231,7 @@ class BranchTransferController extends Controller
                 foreach ($transfer->items as $item) {
                     $stock = $stocks->get($item->stock_id);
                     if (! $stock) {
-                        throw new StockException('Baris stok barang ke-'.$item->sort_order.' tidak ditemukan.');
+                        throw new StockException('Stock line for item #'.$item->sort_order.' not found.');
                     }
                     $service->assertPosition($stock, (int) $transfer->from_warehouse_id, false);
                     $service->take($stock, (float) $item->qty, StockLog::TYPE_SHIP_OUT, [
@@ -254,13 +254,13 @@ class BranchTransferController extends Controller
 
         Log::record('ship_branch_transfer', 'Branch Transfer '.$transfer->transfer_number.' dikirim oleh '.Auth::user()->display_name, 'MOD_BRANCH_TRANSFER', $transfer);
 
-        return response()->json(['success' => true, 'message' => 'Barang dikirim. Stok tercatat dalam pengiriman sampai diterima '.$transfer->toBranch?->name.'.']);
+        return response()->json(['success' => true, 'message' => 'Goods shipped. Stock is recorded as in transit until received by '.$transfer->toBranch?->name.'.']);
     }
 
     public function pdf($id)
     {
         $transfer = $this->find($id, ['items.stock.masterProduct', 'fromBranch', 'toBranch', 'fromWarehouse', 'creator', 'shippedBy']);
-        abort_if($transfer->isDraft(), 403, 'Surat jalan tersedia setelah barang dikirim.');
+        abort_if($transfer->isDraft(), 403, 'The delivery note is available after the goods are shipped.');
 
         return Pdf::loadView('branch-transfer.pdf', compact('transfer'))
             ->setPaper('a4', 'portrait')
@@ -288,7 +288,7 @@ class BranchTransferController extends Controller
         ]);
 
         if (! empty($validated['to_warehouse_id']) && ! $this->destinationWarehouse($transfer, (int) $validated['to_warehouse_id'])) {
-            return response()->json(['success' => false, 'message' => 'Gudang tujuan harus gudang aktif milik '.$transfer->toBranch?->name.'.'], 422);
+            return response()->json(['success' => false, 'message' => 'The target warehouse must be an active warehouse of '.$transfer->toBranch?->name.'.'], 422);
         }
 
         $items = $transfer->items->keyBy('id');
@@ -317,7 +317,7 @@ class BranchTransferController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Hasil pemeriksaan disimpan.'.($mismatch ? ' '.$mismatch.' barang tidak sesuai.' : '').($unchecked ? ' '.$unchecked.' barang belum diperiksa.' : ''),
+            'message' => 'Inspection saved.'.($mismatch ? ' '.$mismatch.' item(s) mismatched.' : '').($unchecked ? ' '.$unchecked.' item(s) not inspected.' : ''),
             'ready' => ! $mismatch && ! $unchecked && $transfer->to_warehouse_id,
         ]);
     }
@@ -334,16 +334,16 @@ class BranchTransferController extends Controller
 
         $warehouse = $transfer->to_warehouse_id ? $this->destinationWarehouse($transfer, (int) $transfer->to_warehouse_id) : null;
         if (! $warehouse) {
-            return response()->json(['success' => false, 'message' => 'Pilih gudang tujuan milik '.$transfer->toBranch?->name.' lalu simpan pemeriksaan.'], 422);
+            return response()->json(['success' => false, 'message' => 'Select a target warehouse of '.$transfer->toBranch?->name.', then save the inspection.'], 422);
         }
 
         $problems = $transfer->items->reject(fn (BranchTransferItem $i) => $i->isMatched())
-            ->map(fn (BranchTransferItem $i) => trim(($i->stock?->masterProduct?->code ?? 'Barang').' '.($i->stock?->identity_label ?? ''))
-                .($i->checked_at ? ' (tidak sesuai)' : ' (belum diperiksa)'));
+            ->map(fn (BranchTransferItem $i) => trim(($i->stock?->masterProduct?->code ?? 'Item').' '.($i->stock?->identity_label ?? ''))
+                .($i->checked_at ? ' (mismatch)' : ' (not inspected)'));
         if ($problems->isNotEmpty()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Penerimaan tidak bisa diselesaikan. Semua barang harus diperiksa dan sesuai (qty sama, kondisi baik): '.$problems->implode(', ').'.',
+                'message' => 'The receipt cannot be completed. All items must be inspected and matched (same qty, good condition): '.$problems->implode(', ').'.',
             ], 422);
         }
 
@@ -381,7 +381,7 @@ class BranchTransferController extends Controller
 
         Log::record('receive_branch_transfer', 'Branch Transfer '.$transfer->transfer_number.' diterima di '.$warehouse->name.' oleh '.Auth::user()->display_name, 'MOD_BRANCH_TRANSFER', $transfer);
 
-        return response()->json(['success' => true, 'message' => 'Barang diterima di '.$warehouse->name.'.']);
+        return response()->json(['success' => true, 'message' => 'Goods received at '.$warehouse->name.'.']);
     }
 
     public function uploadPhotos(Request $request, $id, $itemId): JsonResponse
@@ -397,9 +397,9 @@ class BranchTransferController extends Controller
             'files.*' => Document::IMAGE_RULE,
             'notes' => 'nullable|string|max:255',
         ], [
-            'files.required' => 'Pilih minimal satu foto.',
-            'files.*.mimes' => 'Foto harus berformat JPG, PNG, atau WEBP.',
-            'files.*.max' => 'Ukuran setiap foto tidak boleh lebih dari 10MB.',
+            'files.required' => 'Select at least one photo.',
+            'files.*.mimes' => 'Photos must be JPG, PNG or WEBP.',
+            'files.*.max' => 'Each photo must not exceed 10MB.',
         ]);
 
         $photos = DB::transaction(fn () => collect($request->file('files'))
@@ -407,7 +407,7 @@ class BranchTransferController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $photos->count().' foto diunggah.',
+            'message' => $photos->count().' photo(s) uploaded.',
             'photos' => $photos->map(fn (Document $doc) => [
                 'id' => $doc->id,
                 'url' => route('branch-transfer.photos.show', [$transfer->id, $item->id, $doc->id]),
@@ -432,12 +432,12 @@ class BranchTransferController extends Controller
         $document = $item->photos()->findOrFail($documentId);
 
         if (! $transfer->isInTransit() || (int) $document->uploaded_by !== (int) Auth::id()) {
-            return response()->json(['success' => false, 'message' => 'Foto hanya bisa dihapus oleh pengunggahnya sebelum barang diterima.'], 422);
+            return response()->json(['success' => false, 'message' => 'A photo can only be deleted by its uploader before the goods are received.'], 422);
         }
 
         $document->delete();
 
-        return response()->json(['success' => true, 'message' => 'Foto dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Photo deleted.']);
     }
 
     private function find($id, array $with = []): BranchTransfer
@@ -451,10 +451,10 @@ class BranchTransferController extends Controller
     private function receiveGuard(BranchTransfer $transfer): ?JsonResponse
     {
         if (! $transfer->isInTransit()) {
-            return response()->json(['success' => false, 'message' => 'Branch Transfer tidak sedang dalam pengiriman.'], 422);
+            return response()->json(['success' => false, 'message' => 'The Branch Transfer is not in transit.'], 422);
         }
         if (! $transfer->canBeReceivedBy(Auth::user())) {
-            return response()->json(['success' => false, 'message' => 'Hanya branch tujuan yang bisa memeriksa dan menerima barang ini.'], 403);
+            return response()->json(['success' => false, 'message' => 'Only the target branch can inspect and receive these goods.'], 403);
         }
 
         return null;
@@ -491,23 +491,23 @@ class BranchTransferController extends Controller
             'items.*.stock_id' => 'required|integer|distinct',
             'items.*.qty' => 'required|numeric|gt:0',
         ], [
-            'items.required' => 'Pilih minimal satu barang yang dikirim.',
-            'items.*.stock_id.distinct' => 'Baris stok yang sama tidak boleh dipilih dua kali.',
+            'items.required' => 'Select at least one item to ship.',
+            'items.*.stock_id.distinct' => 'The same stock line cannot be selected twice.',
         ]);
 
         $fail = fn (string $message) => abort(response()->json(['success' => false, 'message' => $message], 422));
         $warehouse = Warehouse::active()->find($validated['from_warehouse_id']);
         if (! $warehouse || ! $warehouse->branch_id) {
-            $fail('Gudang asal harus aktif dan sudah terhubung ke branch.');
+            $fail('The source warehouse must be active and linked to a branch.');
         }
         if (! Auth::user()->canAccessBranch($warehouse->branch_id)) {
-            $fail('Gudang asal bukan milik branch Anda.');
+            $fail('The source warehouse does not belong to your branch.');
         }
         if ((int) $validated['to_branch_id'] === (int) $warehouse->branch_id) {
-            $fail('Branch tujuan sama dengan branch asal. Untuk pindah gudang dalam satu branch gunakan Transfer Stok.');
+            $fail('The target branch is the same as the source branch. To move between warehouses in one branch, use Stock Transfer.');
         }
         if (! Branch::active()->whereKey($validated['to_branch_id'])->exists()) {
-            $fail('Branch tujuan tidak aktif.');
+            $fail('The target branch is inactive.');
         }
 
         $service = app(StockService::class);
@@ -516,14 +516,14 @@ class BranchTransferController extends Controller
             foreach (array_values($validated['items']) as $i => $row) {
                 $stock = $stocks->get((int) $row['stock_id']);
                 if (! $stock || ! $stock->is_open) {
-                    throw new StockException('Barang ke-'.($i + 1).': stok sudah tidak tersedia.');
+                    throw new StockException('Item #'.($i + 1).': stock is no longer available.');
                 }
                 $service->assertPosition($stock, $warehouse->id, false);
                 if ((float) $row['qty'] > $stock->qty + Stock::EPSILON) {
-                    throw new StockException('Qty '.$service->label($stock).' melebihi sisa ('.StockCost::qty($stock->qty).').');
+                    throw new StockException('Qty '.$service->label($stock).' exceeds the available qty ('.StockCost::qty($stock->qty).').');
                 }
                 if ($stock->isSerialized() && abs((float) $row['qty'] - $stock->qty) >= Stock::EPSILON) {
-                    throw new StockException($service->label($stock).' adalah barang ber-SN dan harus dikirim utuh.');
+                    throw new StockException($service->label($stock).' is a serialized item and must be shipped whole.');
                 }
             }
         } catch (StockException $e) {

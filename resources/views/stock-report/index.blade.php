@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Stok')
-@section('page-title', 'Laporan Stok')
+@section('title', 'Stock Report')
+@section('page-title', 'Stock Report')
 
 @section('styles')
 @include('partials.list-toolbar')
@@ -34,44 +34,44 @@
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Laporan Stok</h1>
-        <p class="page-header-sub">Saldo dan nilai persediaan per produk, gudang, dan kepemilikan. <strong>Material</strong> = satu saldo per posisi dengan harga rata-rata tertimbang; <strong>barang ber-SN</strong> dihitung per unit. Klik kode produk untuk kartu stok (riwayat masuk/keluar).</p>
+        <h1 class="page-header-title">Stock Report</h1>
+        <p class="page-header-sub">Inventory balance and value per product, warehouse and ownership. <strong>Material</strong> = one balance per location at weighted average cost; <strong>serialized items</strong> are tracked per unit. Click a product code to open its stock card (in/out history).</p>
     </div>
 </div>
 
 <div class="sr-stats fade-in" id="sr-stats">
     <div class="sr-stat">
-        <div class="sr-stat-label"><i class="fa fa-sack-dollar me-1" style="color:var(--accent)"></i>Total nilai persediaan</div>
+        <div class="sr-stat-label"><i class="fa fa-sack-dollar me-1" style="color:var(--accent)"></i>Total inventory value</div>
         <div class="sr-stat-num">{{ \App\Models\Currency::baseName() }} <span id="sr-total-value">0</span></div>
-        <div class="sr-stat-sub"><span id="sr-sum-products">0</span> produk sesuai filter</div>
+        <div class="sr-stat-sub"><span id="sr-sum-products">0</span> products matching filters</div>
     </div>
     <button type="button" class="sr-stat" data-kind="material">
-        <div class="sr-stat-label"><span class="sr-kind sr-kind-material">Material</span> dihitung per jumlah</div>
+        <div class="sr-stat-label"><span class="sr-kind sr-kind-material">Material</span> quantity-based</div>
         <div class="sr-stat-num" id="sr-sum-material-value">0</div>
-        <div class="sr-stat-sub"><span id="sr-sum-material-positions">0</span> saldo (produk × gudang × kepemilikan)</div>
+        <div class="sr-stat-sub"><span id="sr-sum-material-positions">0</span> balances (product × warehouse × ownership)</div>
     </button>
     <button type="button" class="sr-stat" data-kind="serial">
-        <div class="sr-stat-label"><span class="sr-kind sr-kind-serial">Ber-SN</span> dihitung per unit</div>
+        <div class="sr-stat-label"><span class="sr-kind sr-kind-serial">Serialized</span> tracked per unit</div>
         <div class="sr-stat-num" id="sr-sum-serial-value">0</div>
-        <div class="sr-stat-sub"><span id="sr-sum-serial-units">0</span> unit di stok</div>
+        <div class="sr-stat-sub"><span id="sr-sum-serial-units">0</span> units in stock</div>
     </button>
     <button type="button" class="sr-stat" data-missing="1">
-        <div class="sr-stat-label"><i class="fa fa-triangle-exclamation me-1" style="color:#b45309"></i>SN belum diisi</div>
+        <div class="sr-stat-label"><i class="fa fa-triangle-exclamation me-1" style="color:#b45309"></i>Missing serial no.</div>
         <div class="sr-stat-num" id="sr-sum-missing" style="color:#b45309">0</div>
-        <div class="sr-stat-sub">unit belum bisa dikeluarkan (DO / retur)</div>
+        <div class="sr-stat-sub">units cannot be issued yet (DO / return)</div>
     </button>
 </div>
 
 @if($inTransit->isNotEmpty())
 <div class="card-custom fade-in mb-3">
     <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span><i class="fa-solid fa-truck-fast me-2" style="color:var(--accent)"></i>Dalam Pengiriman Antar Branch <span class="badge rounded-pill ms-1" style="background:var(--accent);font-size:10px">{{ $inTransit->count() }}</span></span>
-        <span class="fw-semibold">Nilai: {{ \App\Models\Currency::baseName() }} {{ \App\Support\StockCost::format($inTransit->sum('value')) }}</span>
+        <span><i class="fa-solid fa-truck-fast me-2" style="color:var(--accent)"></i>In Transit Between Branches <span class="badge rounded-pill ms-1" style="background:var(--accent);font-size:10px">{{ $inTransit->count() }}</span></span>
+        <span class="fw-semibold">Value: {{ \App\Models\Currency::baseName() }} {{ \App\Support\StockCost::format($inTransit->sum('value')) }}</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
             <table class="table table-custom align-middle mb-0">
-                <thead><tr><th>No. Dokumen</th><th>Rute</th><th>Dikirim</th><th class="text-center">Barang</th><th class="text-end">Nilai (saat dikirim)</th></tr></thead>
+                <thead><tr><th>Document No.</th><th>Route</th><th>Shipped</th><th class="text-center">Items</th><th class="text-end">Value (at shipment)</th></tr></thead>
                 <tbody>
                     @foreach($inTransit as $t)
                         <tr>
@@ -85,55 +85,55 @@
                 </tbody>
             </table>
         </div>
-        <div class="px-2 pt-2" style="font-size:12px;color:var(--text-muted)"><i class="fa fa-circle-info me-1"></i>Barang ini sudah keluar dari gudang asal dan belum diterima branch tujuan, sehingga tidak termasuk saldo gudang di bawah.</div>
+        <div class="px-2 pt-2" style="font-size:12px;color:var(--text-muted)"><i class="fa fa-circle-info me-1"></i>These goods have left the source warehouse and have not been received by the target branch, so they are not included in the warehouse balances below.</div>
     </div>
 </div>
 @endif
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-chart-column me-2" style="color:var(--accent)"></i>Saldo Stok</span>
+        <span><i class="fa-solid fa-chart-column me-2" style="color:var(--accent)"></i>Stock Balance</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="list-toolbar" id="sr-toolbar">
             <div class="lt-search">
                 <i class="fa fa-magnifying-glass"></i>
-                <input type="search" class="form-control" data-search placeholder="Cari kode atau nama produk…" autocomplete="off">
-                <button type="button" class="lt-clear" title="Hapus pencarian"><i class="fa fa-xmark"></i></button>
+                <input type="search" class="form-control" data-search placeholder="Search product code or name…" autocomplete="off">
+                <button type="button" class="lt-clear" title="Clear search"><i class="fa fa-xmark"></i></button>
             </div>
-            <select class="form-select" data-filter="kind" aria-label="Jenis">
-                <option value="">Semua jenis</option>
+            <select class="form-select" data-filter="kind" aria-label="Type">
+                <option value="">All types</option>
                 <option value="material">Material</option>
-                <option value="serial">Barang ber-SN</option>
+                <option value="serial">Serialized</option>
             </select>
             @if($branches->count() > 1)
             <select class="form-select" data-filter="branch_id" aria-label="Branch">
-                <option value="">Semua branch</option>
+                <option value="">All branches</option>
                 @foreach($branches as $b)
                     <option value="{{ $b->id }}">{{ $b->code }} — {{ $b->name }}</option>
                 @endforeach
             </select>
             @endif
-            <select class="form-select" data-filter="warehouse_id" data-searchable aria-label="Gudang">
-                <option value="">Semua gudang</option>
+            <select class="form-select" data-filter="warehouse_id" data-searchable aria-label="Warehouse">
+                <option value="">All warehouses</option>
                 @foreach($warehouses as $w)
                     <option value="{{ $w->id }}">{{ $w->code }} — {{ $w->name }} ({{ $w->branch_label }})</option>
                 @endforeach
             </select>
-            <select class="form-select" data-filter="ownership" data-searchable aria-label="Kepemilikan">
-                <option value="">Semua kepemilikan</option>
-                <option value="free">Stok bebas</option>
+            <select class="form-select" data-filter="ownership" data-searchable aria-label="Ownership">
+                <option value="">All ownership</option>
+                <option value="free">General Stock</option>
                 @foreach($projects as $p)
                     <option value="{{ $p->id }}">Project {{ $p->project_number }} — {{ $p->project_name }}</option>
                 @endforeach
             </select>
             <select class="form-select" data-filter="missing_sn" aria-label="SN">
-                <option value="">Semua SN</option>
-                <option value="1">SN belum diisi</option>
+                <option value="">All serial status</option>
+                <option value="1">Missing serial no.</option>
             </select>
-            <select class="form-select" data-filter="include_zero" aria-label="Saldo nol">
-                <option value="">Saldo &gt; 0</option>
-                <option value="1">Termasuk saldo 0</option>
+            <select class="form-select" data-filter="include_zero" aria-label="Zero balance">
+                <option value="">Balance &gt; 0</option>
+                <option value="1">Include zero balance</option>
             </select>
             <button type="button" class="btn btn-sm btn-outline-secondary lt-reset" data-reset disabled><i class="fa fa-rotate-left me-1"></i>Reset <span class="badge rounded-pill ms-1" style="display:none">0</span></button>
         </div>
@@ -142,13 +142,13 @@
                 <thead>
                     <tr>
                         <th style="width:44px">#</th>
-                        <th>Produk</th>
-                        <th style="width:190px">Gudang</th>
-                        <th style="width:220px">Kepemilikan</th>
-                        <th class="text-end" style="width:140px">Saldo</th>
-                        <th class="text-end" style="width:140px">Harga Rata-rata</th>
-                        <th class="text-end" style="width:150px">Nilai</th>
-                        <th class="text-center" style="width:80px">Aksi</th>
+                        <th>Product</th>
+                        <th style="width:190px">Warehouse</th>
+                        <th style="width:220px">Ownership</th>
+                        <th class="text-end" style="width:140px">Balance</th>
+                        <th class="text-end" style="width:140px">Average Cost</th>
+                        <th class="text-end" style="width:150px">Value</th>
+                        <th class="text-center" style="width:80px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -183,8 +183,8 @@ $(document).ready(function() {
     srTable = $('#sr-table').DataTable({
         layout: ListToolbar.layout,
         language: {
-            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>Tidak ada saldo yang cocok dengan pencarian / filter.</span>',
-            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>Belum ada stok.</span>'
+            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>No balances match the search / filters.</span>',
+            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>No stock yet.</span>'
         },
         processing: true,
         serverSide: true,
@@ -196,10 +196,10 @@ $(document).ready(function() {
             { data: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center' },
             { data: 'code', orderable: false, searchable: true,
                 render: function(data, type, row) {
-                    return '<a href="' + srCardLink(row) + '" class="sr-code" title="Kartu stok">' + srEsc(data) + '</a> '
-                        + '<span class="sr-kind ' + (row.serialized ? 'sr-kind-serial">Ber-SN' : 'sr-kind-material">Material') + '</span>'
+                    return '<a href="' + srCardLink(row) + '" class="sr-code" title="Stock card">' + srEsc(data) + '</a> '
+                        + '<span class="sr-kind ' + (row.serialized ? 'sr-kind-serial">Serialized' : 'sr-kind-material">Material') + '</span>'
                         + '<div>' + srEsc(row.product_name) + '</div>'
-                        + (row.missing_serial > 0 ? '<div class="sr-warn"><i class="fa fa-triangle-exclamation me-1"></i>' + row.missing_serial + ' unit SN belum diisi</div>' : '');
+                        + (row.missing_serial > 0 ? '<div class="sr-warn"><i class="fa fa-triangle-exclamation me-1"></i>' + row.missing_serial + ' unit(s) missing serial no.</div>' : '');
                 } },
             { data: 'warehouse', orderable: false, searchable: false,
                 render: function(data, type, row) {
@@ -209,13 +209,13 @@ $(document).ready(function() {
                 render: function(data, type, row) {
                     return row.project_id
                         ? '<span class="sr-own-project">Project</span><div class="sr-sub">' + srEsc(data) + '</div>'
-                        : '<span class="sr-own-free">Stok bebas</span>';
+                        : '<span class="sr-own-free">General Stock</span>';
                 } },
             { data: 'balance', orderable: false, searchable: false, className: 'text-end',
                 render: function(data, type, row) {
                     return '<span class="sr-qty">' + srQty(data) + '</span> <span class="sr-sub">' + srEsc(row.unit || '') + '</span>'
-                        + (row.serialized ? '<div class="sr-sub">' + row.units + ' unit SN</div>' : (row.last_change ? '<div class="sr-sub">ubah ' + srEsc(row.last_change) + '</div>' : ''))
-                        + (row.on_loan > 0 ? '<div class="sr-sub" style="color:#92400e" title="Unit dipinjam (Item Loan): tetap di saldo, tidak tersedia untuk dokumen lain">' + row.on_loan + ' sedang dipinjam</div>' : '');
+                        + (row.serialized ? '<div class="sr-sub">' + row.units + ' serialized unit(s)</div>' : (row.last_change ? '<div class="sr-sub">changed ' + srEsc(row.last_change) + '</div>' : ''))
+                        + (row.on_loan > 0 ? '<div class="sr-sub" style="color:#92400e" title="Units on loan (Item Loan): kept in the balance, not available for other documents">' + row.on_loan + ' on loan</div>' : '');
                 } },
             { data: 'average_cost', orderable: false, searchable: false, className: 'text-end sr-money',
                 render: function(data, type, row) { return row.balance > 0 ? srMoney(data) : '<span class="sr-sub">—</span>'; } },
@@ -223,9 +223,9 @@ $(document).ready(function() {
             { data: 'master_product_id', orderable: false, searchable: false, className: 'text-center',
                 render: function(data, type, row) {
                     var html = '<div class="d-flex justify-content-center gap-1">'
-                        + '<a href="' + srCardLink(row) + '" class="btn-icon" title="Kartu stok (riwayat masuk/keluar)"><i class="fa fa-clock-rotate-left"></i></a>';
+                        + '<a href="' + srCardLink(row) + '" class="btn-icon" title="Stock card (in/out history)"><i class="fa fa-clock-rotate-left"></i></a>';
                     if (row.serialized) {
-                        html += '<a href="' + srDetailUrl + '?' + $.param({ product_id: data, warehouse_id: row.warehouse_id, show: 'all' }) + '" class="btn-icon" title="Daftar unit per SN"><i class="fa fa-barcode"></i></a>';
+                        html += '<a href="' + srDetailUrl + '?' + $.param({ product_id: data, warehouse_id: row.warehouse_id, show: 'all' }) + '" class="btn-icon" title="Units by serial no."><i class="fa fa-barcode"></i></a>';
                     }
                     return html + '</div>';
                 } }

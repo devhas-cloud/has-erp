@@ -2,8 +2,8 @@
 
 @php $isEdit = (bool) $transfer; @endphp
 
-@section('title', $isEdit ? 'Edit Branch Transfer' : 'Buat Branch Transfer')
-@section('page-title', $isEdit ? 'Edit Branch Transfer' : 'Buat Branch Transfer')
+@section('title', $isEdit ? 'Edit Branch Transfer' : 'New Branch Transfer')
+@section('page-title', $isEdit ? 'Edit Branch Transfer' : 'New Branch Transfer')
 
 @section('styles')
 <style>
@@ -79,12 +79,12 @@
 @php $docFilled = (bool) ($transfer?->courier || $transfer?->vehicle_no || $transfer?->driver_name || $transfer?->note); @endphp
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">{{ $isEdit ? 'Edit '.$transfer->transfer_number : 'Buat Pengiriman Antar Branch' }}</h1>
-        <p class="page-header-sub">Tentukan rute, pilih barang, lalu simpan sebagai draft. Stok baru keluar saat dokumen <strong>Dikirim</strong> dari halaman detail; material yang diterima menambah saldo gudang tujuan.</p>
+        <h1 class="page-header-title">{{ $isEdit ? 'Edit '.$transfer->transfer_number : 'New Branch Transfer' }}</h1>
+        <p class="page-header-sub">Set the route, pick the items, then save as draft. Stock only leaves when the document is <strong>Shipped</strong> from the detail page; received materials add to the target warehouse balance.</p>
     </div>
     <div class="page-header-actions">
         <a href="{{ $isEdit ? route('branch-transfer.show', $transfer->id) : route('branch-transfer.index') }}" class="btn btn-secondary btn-sm bt-leave">
-            <i class="fa fa-arrow-left me-1"></i> Kembali
+            <i class="fa fa-arrow-left me-1"></i> Back
         </a>
     </div>
 </div>
@@ -92,60 +92,60 @@
 {{-- 1. Rute --}}
 <div class="card-custom fade-in mb-3">
     <div class="card-header-custom">
-        <span class="bt-card-title"><span class="bt-step" id="bt-step-1">1</span>Rute Pengiriman</span>
-        <span class="bt-card-hint">Gudang tujuan dipilih penerima saat barang tiba</span>
+        <span class="bt-card-title"><span class="bt-step" id="bt-step-1">1</span>Shipping Route</span>
+        <span class="bt-card-hint">The target warehouse is chosen by the recipient when the goods arrive</span>
     </div>
     <div class="card-body-custom">
         <div class="bt-route-grid">
             <div>
-                <label class="form-label" for="bt-from-warehouse">Gudang Asal <span class="text-danger">*</span></label>
+                <label class="form-label" for="bt-from-warehouse">Source Warehouse <span class="text-danger">*</span></label>
                 <select id="bt-from-warehouse" class="form-select">
-                    <option value="">— Pilih gudang asal —</option>
+                    <option value="">— Select source warehouse —</option>
                     @foreach($warehouses as $w)
                         <option value="{{ $w->id }}" data-branch="{{ $w->branch_id }}" data-branch-label="{{ $w->branch_label }}" @selected(($transfer->from_warehouse_id ?? null) === $w->id)>{{ $w->code }} — {{ $w->name }} ({{ $w->branch_label }})</option>
                     @endforeach
                 </select>
-                <div class="bt-field-hint" id="bt-from-hint">Hanya gudang yang terhubung ke branch{{ auth()->user()->branch_id ? ' Anda' : '' }}.</div>
+                <div class="bt-field-hint" id="bt-from-hint">Only warehouses linked to {{ auth()->user()->branch_id ? 'your ' : 'the ' }}branch.</div>
             </div>
             <div class="bt-route-arrow"><i class="fa-solid fa-arrow-right-long"></i></div>
             <div>
-                <label class="form-label" for="bt-to-branch">Branch Tujuan <span class="text-danger">*</span></label>
+                <label class="form-label" for="bt-to-branch">Target Branch <span class="text-danger">*</span></label>
                 <select id="bt-to-branch" class="form-select">
-                    <option value="">— Pilih branch tujuan —</option>
+                    <option value="">— Select target branch —</option>
                     @foreach($branches as $b)
                         <option value="{{ $b->id }}" @selected(($transfer->to_branch_id ?? null) === $b->id)>{{ $b->code }} — {{ $b->name }}</option>
                     @endforeach
                 </select>
-                <div class="bt-field-hint">Branch gudang asal tidak bisa dipilih.</div>
+                <div class="bt-field-hint">The source warehouse's branch cannot be selected.</div>
             </div>
             <div>
-                <label class="form-label" for="bt-date">Tanggal Kirim <span class="text-danger">*</span></label>
+                <label class="form-label" for="bt-date">Ship Date <span class="text-danger">*</span></label>
                 <input type="date" id="bt-date" class="form-control" value="{{ $transfer?->transfer_date?->toDateString() ?? now()->toDateString() }}">
             </div>
         </div>
 
         <div class="mt-3 pt-2" style="border-top:1px dashed var(--card-border,#e5e7eb)">
             <a class="bt-docinfo-toggle {{ $docFilled ? '' : 'collapsed' }}" data-bs-toggle="collapse" href="#bt-docinfo" role="button" aria-expanded="{{ $docFilled ? 'true' : 'false' }}">
-                <i class="fa fa-chevron-down me-1"></i>Info surat jalan <span style="color:var(--text-muted)">(opsional — ekspedisi, kendaraan, pengemudi, catatan)</span>
+                <i class="fa fa-chevron-down me-1"></i>Delivery note info <span style="color:var(--text-muted)">(optional — carrier, vehicle, driver, note)</span>
                 <span class="bt-docinfo-filled" id="bt-docinfo-filled" style="{{ $docFilled ? '' : 'display:none' }}">terisi</span>
             </a>
             <div class="collapse {{ $docFilled ? 'show' : '' }}" id="bt-docinfo">
                 <div class="row g-3 pt-2">
                     <div class="col-md-4">
-                        <label class="form-label" for="bt-courier">Ekspedisi</label>
-                        <input type="text" id="bt-courier" class="form-control bt-docfield" maxlength="150" value="{{ $transfer->courier ?? '' }}" placeholder="mis. Armada sendiri / JNE Trucking">
+                        <label class="form-label" for="bt-courier">Carrier</label>
+                        <input type="text" id="bt-courier" class="form-control bt-docfield" maxlength="150" value="{{ $transfer->courier ?? '' }}" placeholder="e.g. Own fleet / JNE Trucking">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" for="bt-vehicle">No. Kendaraan</label>
+                        <label class="form-label" for="bt-vehicle">Vehicle No.</label>
                         <input type="text" id="bt-vehicle" class="form-control bt-docfield" maxlength="50" value="{{ $transfer->vehicle_no ?? '' }}" placeholder="B 1234 XYZ">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" for="bt-driver">Pengemudi / Pembawa</label>
+                        <label class="form-label" for="bt-driver">Driver / Courier</label>
                         <input type="text" id="bt-driver" class="form-control bt-docfield" maxlength="150" value="{{ $transfer->driver_name ?? '' }}">
                     </div>
                     <div class="col-12">
-                        <label class="form-label" for="bt-note">Catatan</label>
-                        <input type="text" id="bt-note" class="form-control bt-docfield" maxlength="2000" value="{{ $transfer->note ?? '' }}" placeholder="Tampil di surat jalan">
+                        <label class="form-label" for="bt-note">Note</label>
+                        <input type="text" id="bt-note" class="form-control bt-docfield" maxlength="2000" value="{{ $transfer->note ?? '' }}" placeholder="Shown on the delivery note">
                     </div>
                 </div>
             </div>
@@ -156,51 +156,51 @@
 {{-- 2. Barang --}}
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span class="bt-card-title"><span class="bt-step" id="bt-step-2">2</span>Pilih Barang Dikirim</span>
-        <span class="bt-card-hint" id="bt-wh-label">Pilih gudang asal dulu</span>
+        <span class="bt-card-title"><span class="bt-step" id="bt-step-2">2</span>Select Items to Ship</span>
+        <span class="bt-card-hint" id="bt-wh-label">Select a source warehouse first</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="bt-pick-toolbar">
-            <div class="btn-group btn-group-sm bt-view" role="group" aria-label="Tampilan">
-                <button type="button" class="btn btn-outline-secondary active" data-view="all" disabled><i class="fa fa-warehouse me-1"></i>Stok Gudang <span class="badge rounded-pill ms-1" id="bt-view-all-count">0</span></button>
-                <button type="button" class="btn btn-outline-secondary" data-view="picked" disabled><i class="fa fa-check me-1"></i>Dipilih <span class="badge rounded-pill ms-1" id="bt-view-count">0</span></button>
+            <div class="btn-group btn-group-sm bt-view" role="group" aria-label="View">
+                <button type="button" class="btn btn-outline-secondary active" data-view="all" disabled><i class="fa fa-warehouse me-1"></i>Warehouse Stock <span class="badge rounded-pill ms-1" id="bt-view-all-count">0</span></button>
+                <button type="button" class="btn btn-outline-secondary" data-view="picked" disabled><i class="fa fa-check me-1"></i>Selected <span class="badge rounded-pill ms-1" id="bt-view-count">0</span></button>
             </div>
             <div class="bt-pick-search">
                 <i class="fa fa-magnifying-glass"></i>
-                <input type="search" id="bt-q" class="form-control form-control-sm" placeholder="Cari kode, nama, SN, batch, catatan…" autocomplete="off" disabled>
-                <kbd title="Tekan / untuk mencari">/</kbd>
+                <input type="search" id="bt-q" class="form-control form-control-sm" placeholder="Search code, name, serial, batch, note…" autocomplete="off" disabled>
+                <kbd title="Press / to search">/</kbd>
             </div>
-            <select id="bt-f-kind" class="form-select form-select-sm" disabled aria-label="Jenis">
-                <option value="">Semua jenis</option>
+            <select id="bt-f-kind" class="form-select form-select-sm" disabled aria-label="Type">
+                <option value="">All types</option>
                 <option value="material">Material (per qty)</option>
-                <option value="serial">Barang ber-SN</option>
+                <option value="serial">Serialized</option>
             </select>
-            <select id="bt-f-owner" class="form-select form-select-sm" disabled aria-label="Kepemilikan">
-                <option value="">Semua kepemilikan</option>
-                <option value="free">Stok bebas</option>
-                <option value="project">Milik project</option>
+            <select id="bt-f-owner" class="form-select form-select-sm" disabled aria-label="Ownership">
+                <option value="">All ownership</option>
+                <option value="free">General Stock</option>
+                <option value="project">Project-owned</option>
             </select>
         </div>
         <div class="bt-pick-wrap">
             <table class="table table-custom align-middle mb-0 bt-pick-table">
                 <thead>
                     <tr>
-                        <th style="width:40px" class="text-center"><input type="checkbox" class="form-check-input" id="bt-check-all" title="Pilih semua yang tampil" disabled></th>
+                        <th style="width:40px" class="text-center"><input type="checkbox" class="form-check-input" id="bt-check-all" title="Select all shown" disabled></th>
                         <th style="width:150px">Code</th>
-                        <th>Nama Barang</th>
-                        <th style="width:200px">Posisi</th>
-                        <th style="width:140px">Masuk / Kedaluwarsa</th>
-                        <th style="width:120px" class="text-end">Tersedia</th>
-                        <th style="width:170px" class="text-end">Ambil</th>
+                        <th>Item Name</th>
+                        <th style="width:200px">Location</th>
+                        <th style="width:140px">Received / Expiry</th>
+                        <th style="width:120px" class="text-end">Available</th>
+                        <th style="width:170px" class="text-end">Pick Qty</th>
                     </tr>
                 </thead>
                 <tbody id="bt-pick-body"></tbody>
             </table>
         </div>
         <div class="bt-pick-foot">
-            <span><i class="fa fa-circle-info me-1"></i>Klik baris untuk memilih · Shift+klik untuk rentang · Enter di qty pindah ke baris berikutnya<br>
-                <span class="bt-kind bt-kind-material">Material</span> = 1 saldo per gudang &amp; kepemilikan, boleh dikirim sebagian (isi qty) ·
-                <span class="bt-kind bt-kind-serial">Ber-SN</span> = per unit, dikirim utuh</span>
+            <span><i class="fa fa-circle-info me-1"></i>Click a row to select · Shift+click for a range · Enter in qty moves to the next row<br>
+                <span class="bt-kind bt-kind-material">Material</span> = 1 balance per warehouse &amp; ownership, may be shipped partially (enter qty) ·
+                <span class="bt-kind bt-kind-serial">Serialized</span> = per unit, shipped whole</span>
             <span id="bt-pick-info"></span>
         </div>
     </div>
@@ -209,20 +209,20 @@
 {{-- Bilah aksi --}}
 <div class="bt-actionbar" id="bt-actionbar">
     <div class="bt-ab-route">
-        <div class="bt-ab-label">Rute</div>
+        <div class="bt-ab-label">Route</div>
         <div class="bt-ab-path" id="bt-ab-route">—</div>
     </div>
-    <div class="bt-ab-stats" title="Klik untuk melihat barang dipilih">
-        <div class="bt-ab-stat" data-goto="picked"><div class="n" id="bt-sum-lines">0</div><div class="l">Baris dipilih</div></div>
-        <div class="bt-ab-stat" data-goto="picked"><div class="n" id="bt-sum-products">0</div><div class="l">Jenis barang</div></div>
-        <div class="bt-ab-stat" data-goto="picked"><div class="n" id="bt-sum-serial">0</div><div class="l">Unit ber-SN</div></div>
+    <div class="bt-ab-stats" title="Click to view selected items">
+        <div class="bt-ab-stat" data-goto="picked"><div class="n" id="bt-sum-lines">0</div><div class="l">Lines selected</div></div>
+        <div class="bt-ab-stat" data-goto="picked"><div class="n" id="bt-sum-products">0</div><div class="l">Products</div></div>
+        <div class="bt-ab-stat" data-goto="picked"><div class="n" id="bt-sum-serial">0</div><div class="l">Serialized units</div></div>
     </div>
     <div class="bt-ab-actions">
-        <span class="bt-ab-dirty" id="bt-dirty"><i class="fa fa-circle me-1" style="font-size:7px"></i>Belum disimpan</span>
-        <button type="button" class="btn btn-link btn-sm" id="bt-clear" style="display:none">Batalkan pilihan</button>
-        <a href="{{ $isEdit ? route('branch-transfer.show', $transfer->id) : route('branch-transfer.index') }}" class="btn btn-outline-secondary btn-sm bt-leave">Batal</a>
+        <span class="bt-ab-dirty" id="bt-dirty"><i class="fa fa-circle me-1" style="font-size:7px"></i>Unsaved</span>
+        <button type="button" class="btn btn-link btn-sm" id="bt-clear" style="display:none">Clear selection</button>
+        <a href="{{ $isEdit ? route('branch-transfer.show', $transfer->id) : route('branch-transfer.index') }}" class="btn btn-outline-secondary btn-sm bt-leave">Cancel</a>
         <button type="button" class="btn btn-primary btn-sm" id="bt-save" onclick="btSave()" title="Ctrl+S">
-            <i class="fa fa-save me-1"></i> {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Draft' }}
+            <i class="fa fa-save me-1"></i> {{ $isEdit ? 'Save Changes' : 'Save Draft' }}
         </button>
     </div>
 </div>
@@ -260,18 +260,18 @@ function btEmptyState(icon, html) {
 function btLoad() {
     var wh = $('#bt-from-warehouse').val();
     btRows = []; btLastIdx = null;
-    $('#bt-wh-label').text(wh ? 'Stok di ' + $('#bt-from-warehouse option:selected').text() : 'Pilih gudang asal dulu');
+    $('#bt-wh-label').text(wh ? 'Stock at ' + $('#bt-from-warehouse option:selected').text() : 'Select a source warehouse first');
     $('#bt-view-all-count').text(0);
     if (!wh) {
         btSetToolbarEnabled(false);
-        $('#bt-pick-body').html(btEmptyState('fa-warehouse', 'Pilih <strong>Gudang Asal</strong> di langkah 1 untuk menampilkan stok yang bisa dikirim.'));
+        $('#bt-pick-body').html(btEmptyState('fa-warehouse', 'Select the <strong>Source Warehouse</strong> in step 1 to show stock available to ship.'));
         $('#bt-pick-info').text('');
         btSummary();
         return;
     }
     if (btXhr) btXhr.abort();
     btSetToolbarEnabled(false);
-    $('#bt-pick-body').html('<tr><td colspan="7" class="bt-pick-empty"><span class="spinner-border spinner-border-sm me-1"></span>Memuat stok gudang…</td></tr>');
+    $('#bt-pick-body').html('<tr><td colspan="7" class="bt-pick-empty"><span class="spinner-border spinner-border-sm me-1"></span>Loading warehouse stock…</td></tr>');
     btXhr = $.getJSON(btOptionsUrl, { warehouse_id: wh }).done(function(res) {
         btRows = res.data || [];
         // Pilihan lama yang qty-nya melebihi stok sekarang disesuaikan.
@@ -282,11 +282,11 @@ function btLoad() {
         });
         btSetToolbarEnabled(true);
         $('#bt-view-all-count').text(btRows.length);
-        $('#bt-pick-info').text(btRows.length >= btLimit ? 'Menampilkan ' + btLimit + ' baris pertama — gunakan pencarian.' : btRows.length + ' baris stok di gudang ini');
+        $('#bt-pick-info').text(btRows.length >= btLimit ? 'Showing the first ' + btLimit + ' lines — use search.' : btRows.length + ' stock line(s) in this warehouse');
         btRender();
     }).fail(function(xhr) {
         if (xhr.statusText === 'abort') return;
-        $('#bt-pick-body').html('<tr><td colspan="7" class="bt-pick-empty text-danger">' + btEsc(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal memuat stok.') + '</td></tr>');
+        $('#bt-pick-body').html('<tr><td colspan="7" class="bt-pick-empty text-danger">' + btEsc(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to load stock.') + '</td></tr>');
     });
 }
 
@@ -307,28 +307,28 @@ function btRowHtml(r, idx) {
     var picked = btIsPicked(r.id);
     var qty = picked ? btSel[r.id] : '';
     var ident = r.serialized
-        ? (r.serial_number ? 'SN ' + btEsc(r.serial_number) : '<span style="color:#b45309">SN belum diisi</span>')
+        ? (r.serial_number ? 'S/N ' + btEsc(r.serial_number) : '<span style="color:#b45309">Serial no. not entered</span>')
         : (r.batch_number ? 'Batch ' + btEsc(r.batch_number) : '');
     var take = r.serialized
         ? '<span class="bt-sub">' + (picked ? '<strong style="color:#065f46">1 unit</strong>' : '1 unit') + '</span>'
         : '<div class="input-group input-group-sm bt-qty-group">'
             + '<input type="text" inputmode="decimal" class="form-control bt-qty" placeholder="0" value="' + (picked ? btEsc(qty) : '') + '">'
-            + '<button type="button" class="btn btn-outline-secondary bt-max" title="Ambil semua (' + btEsc(r.qty_label) + ')">Maks</button></div>';
+            + '<button type="button" class="btn btn-outline-secondary bt-max" title="Take all (' + btEsc(r.qty_label) + ')">Max</button></div>';
     return '<tr data-id="' + r.id + '" data-idx="' + idx + '"' + (picked ? ' class="is-picked"' : '') + '>'
         + '<td class="text-center"><input type="checkbox" class="form-check-input bt-check"' + (picked ? ' checked' : '') + '></td>'
-        + '<td><div class="bt-code">' + btEsc(r.product_code || '—') + '</div><span class="bt-kind ' + (r.serialized ? 'bt-kind-serial">Ber-SN' : 'bt-kind-material">Material') + '</span></td>'
+        + '<td><div class="bt-code">' + btEsc(r.product_code || '—') + '</div><span class="bt-kind ' + (r.serialized ? 'bt-kind-serial">Serialized' : 'bt-kind-material">Material') + '</span></td>'
         + '<td><div style="font-weight:600">' + btEsc(r.product_name || '—') + '</div>'
             + (ident ? '<div class="bt-sub">' + ident + '</div>' : '')
             + (r.note ? '<div class="bt-sub"><i class="fa fa-note-sticky me-1"></i>' + btEsc(r.note) + '</div>' : '') + '</td>'
         + '<td>' + (r.project
             ? '<span class="bt-own bt-own-project">Project</span><div class="bt-sub">' + btEsc(r.project) + '</div>'
-            : '<span class="bt-own bt-own-free">Stok bebas</span>')
+            : '<span class="bt-own bt-own-free">General Stock</span>')
             + '<div class="bt-sub">' + btEsc(r.warehouse || '') + '</div></td>'
         + '<td>' + (r.serialized
             ? btEsc(r.received_date || '—') + (r.expiry_date ? '<div class="bt-sub">exp ' + btEsc(r.expiry_date) + '</div>' : '')
-            : '<span class="bt-sub" title="Material: semua penerimaan digabung dalam satu saldo">Saldo gabungan</span>') + '</td>'
+            : '<span class="bt-sub" title="Material: all receipts merged into one balance">Merged balance</span>') + '</td>'
         + '<td class="text-end"><strong>' + btEsc(r.qty_label) + '</strong> <span class="bt-sub">' + btEsc(r.unit || '') + '</span>'
-            + '<div class="bt-sub">' + (r.serialized ? '1 unit' : 'saldo') + '</div></td>'
+            + '<div class="bt-sub">' + (r.serialized ? '1 unit' : 'balance') + '</div></td>'
         + '<td class="text-end">' + take + '</td>'
         + '</tr>';
 }
@@ -343,11 +343,11 @@ function btRender() {
         html += btRowHtml(r, idx);
     });
     if (!btRows.length) {
-        html = btEmptyState('fa-inbox', 'Tidak ada stok yang bisa dikirim di gudang ini.');
+        html = btEmptyState('fa-inbox', 'No stock available to ship in this warehouse.');
     } else if (!btVisible.length) {
         html = btView === 'picked'
-            ? btEmptyState('fa-hand-pointer', 'Belum ada barang yang dipilih. Buka tab <strong>Stok Gudang</strong> lalu klik baris barang.')
-            : btEmptyState('fa-filter-circle-xmark', 'Tidak ada stok yang cocok dengan pencarian / filter.');
+            ? btEmptyState('fa-hand-pointer', 'No items selected yet. Open the <strong>Warehouse Stock</strong> tab and click an item row.')
+            : btEmptyState('fa-filter-circle-xmark', 'No stock matches the search / filters.');
     }
     $('#bt-pick-body').html(html);
     btLastIdx = null;
@@ -405,7 +405,7 @@ function btRouteSummary() {
     $('#bt-ab-route').html(btEsc(fromTxt) + ' <i class="fa fa-arrow-right mx-1" style="color:var(--accent)"></i> ' + btEsc(toTxt));
     var done = !!(from.val() && to.val() && $('#bt-date').val());
     $('#bt-step-1').toggleClass('is-done', done).html(done ? '<i class="fa fa-check" style="font-size:10px"></i>' : '1');
-    $('#bt-from-hint').html(from.val() ? '<span class="bt-wh-meta"><i class="fa fa-building me-1"></i>Branch asal: ' + btEsc(from.data('branch-label')) + '</span>' : $('#bt-from-hint').data('default'));
+    $('#bt-from-hint').html(from.val() ? '<span class="bt-wh-meta"><i class="fa fa-building me-1"></i>Source branch: ' + btEsc(from.data('branch-label')) + '</span>' : $('#bt-from-hint').data('default'));
 }
 
 function btMarkDirty() {
@@ -467,7 +467,7 @@ $(document).on('change', '#bt-check-all', function() {
     btSummary();
 });
 $(document).on('click', '#bt-clear', function() {
-    if (!confirm('Batalkan semua ' + Object.keys(btSel).length + ' barang yang dipilih?')) return;
+    if (!confirm('Clear all ' + Object.keys(btSel).length + ' selected item(s)?')) return;
     btSel = {};
     btMarkDirty();
     btRender();
@@ -492,7 +492,7 @@ function btSyncBranches() {
 let btPrevWarehouse = null;
 $(document).on('focus', '#bt-from-warehouse', function() { btPrevWarehouse = this.value; });
 $(document).on('change', '#bt-from-warehouse', function() {
-    if (Object.keys(btSel).length && !confirm('Ganti gudang asal? ' + Object.keys(btSel).length + ' barang yang sudah dipilih akan dikosongkan.')) {
+    if (Object.keys(btSel).length && !confirm('Change the source warehouse? ' + Object.keys(btSel).length + ' selected item(s) will be cleared.')) {
         $(this).val(btPrevWarehouse);
         return;
     }
@@ -530,20 +530,20 @@ function btSave() {
         if (empty) missing.push(sel);
     });
     if (missing.length) {
-        toastr.error('Lengkapi rute pengiriman: gudang asal, branch tujuan, dan tanggal kirim.');
+        toastr.error('Complete the shipping route: source warehouse, target branch and ship date.');
         $(missing[0]).trigger('focus');
         return;
     }
     var items = Object.keys(btSel).filter(function(id) { return btSel[id] > 0; })
         .map(function(id) { return { stock_id: parseInt(id, 10), qty: btSel[id] }; });
     if (!items.length) {
-        toastr.error('Pilih minimal satu barang yang dikirim.');
+        toastr.error('Select at least one item to ship.');
         btSetView('all');
         return;
     }
     btSaving = true;
 
-    $('#bt-save').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
+    $('#bt-save').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
     $.ajax({
         url: btSaveUrl, method: btSaveMethod, contentType: 'application/json',
         headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
@@ -559,10 +559,10 @@ function btSave() {
         })
     }).done(function(res) {
         btDirty = false;
-        toastr.success(res.message || 'Tersimpan.');
+        toastr.success(res.message || 'Saved.');
         setTimeout(function() { window.location.href = btShowUrl.replace('__ID__', res.id); }, 600);
     }).fail(function(xhr) {
-        var msg = 'Gagal menyimpan.';
+        var msg = 'Failed to save.';
         if (xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
         if (xhr.responseJSON && xhr.responseJSON.errors) msg = xhr.responseJSON.errors[Object.keys(xhr.responseJSON.errors)[0]][0];
         toastr.error(msg);

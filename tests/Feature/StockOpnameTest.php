@@ -118,7 +118,7 @@ class StockOpnameTest extends TestCase
             ->assertJsonPath('summary.serial_units', 0)->assertJsonPath('data.0.units', 1);
         $this->actingAs($this->counter)->getJson(route('stock-report.data', ['kind' => 'serial']))->assertOk()->assertJsonPath('recordsFiltered', 0);
         $this->actingAs($this->counter)->getJson(route('stock-report.data', ['kind' => 'material', 'missing_sn' => 1]))->assertOk()->assertJsonPath('recordsFiltered', 0);
-        $this->actingAs($this->counter)->get(route('stock-report.index'))->assertOk()->assertSee('SN belum diisi');
+        $this->actingAs($this->counter)->get(route('stock-report.index'))->assertOk()->assertSee('Missing serial no.');
 
         $this->actingAs($this->counter)->get(route('stock-report.card', $this->product->id))->assertOk()->assertSee('34,500');
     }
@@ -167,7 +167,7 @@ class StockOpnameTest extends TestCase
         // jadi stok benar sekarang 9 - 2 = 7 (bukan 8).
         $this->actingAs($this->counter);
         app(StockService::class)->take($free->fresh('masterProduct'), 1, StockLog::TYPE_OUT, ['note' => 'keluar setelah dihitung']);
-        $this->actingAs($this->approver)->get(route('stock-opname.show', $id))->assertOk()->assertSee('berubah sejak dihitung');
+        $this->actingAs($this->approver)->get(route('stock-opname.show', $id))->assertOk()->assertSee('changed since counting');
 
         $this->actingAs($this->approver)->postJson(route('stock-opname.approve', $id))->assertOk();
 

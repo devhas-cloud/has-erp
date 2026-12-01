@@ -117,7 +117,7 @@ class MaterialReturnController extends Controller
         $validated = $request->validate([
             'branch_id' => 'required|integer|exists:branches,id',
         ]);
-        abort_unless(Auth::user()->canAccessBranch((int) $validated['branch_id']), 403, 'Branch bukan milik Anda.');
+        abort_unless(Auth::user()->canAccessBranch((int) $validated['branch_id']), 403, 'The branch is not yours.');
 
         $rows = MaterialHandoverItem::withUsedQty()
             ->withReturnedQty()
@@ -161,12 +161,12 @@ class MaterialReturnController extends Controller
             'items.*.material_handover_item_id' => 'required|integer|distinct',
             'items.*.qty' => 'required|numeric|gt:0',
         ], [
-            'items.required' => 'Pilih minimal satu material yang dikembalikan.',
-            'items.*.material_handover_item_id.distinct' => 'Baris material yang sama tidak boleh dipilih dua kali.',
+            'items.required' => 'Select at least one material to return.',
+            'items.*.material_handover_item_id.distinct' => 'The same material line cannot be selected twice.',
         ]);
 
         if (! Auth::user()->canAccessBranch((int) $validated['branch_id'])) {
-            return response()->json(['success' => false, 'message' => 'Branch bukan milik Anda.'], 403);
+            return response()->json(['success' => false, 'message' => 'The branch is not yours.'], 403);
         }
 
         $date = $validated['return_date'];
@@ -194,14 +194,14 @@ class MaterialReturnController extends Controller
 
         Log::record('create_material_return', 'Retur Material '.$return->return_number.' diajukan oleh '.Auth::user()->display_name, MaterialReturn::MODULE_CODE, $return);
 
-        return response()->json(['success' => true, 'message' => 'Retur '.$return->return_number.' diajukan untuk approval.', 'id' => $return->id]);
+        return response()->json(['success' => true, 'message' => 'Return '.$return->return_number.' submitted for approval.', 'id' => $return->id]);
     }
 
     public function approve($id): JsonResponse
     {
         $return = MaterialReturn::visibleTo(Auth::user())->with('items')->findOrFail($id);
         if (! $return->isWaitingApproval()) {
-            return response()->json(['success' => false, 'message' => 'Retur ini tidak sedang menunggu approval.'], 422);
+            return response()->json(['success' => false, 'message' => 'This return is not pending approval.'], 422);
         }
 
         $service = app(StockService::class);
@@ -218,15 +218,15 @@ class MaterialReturnController extends Controller
 
         Log::record('approve_material_return', 'Retur Material '.$return->return_number.' disetujui oleh '.Auth::user()->display_name, MaterialReturn::MODULE_CODE, $return);
 
-        return response()->json(['success' => true, 'message' => 'Retur '.$return->return_number.' disetujui. Material kembali menjadi stok bebas.']);
+        return response()->json(['success' => true, 'message' => 'Return '.$return->return_number.' approved. The materials are general stock again.']);
     }
 
     public function reject(Request $request, $id): JsonResponse
     {
-        $validated = $request->validate(['reason' => 'required|string|max:255'], ['reason.required' => 'Alasan penolakan wajib diisi.']);
+        $validated = $request->validate(['reason' => 'required|string|max:255'], ['reason.required' => 'A rejection reason is required.']);
         $return = MaterialReturn::visibleTo(Auth::user())->findOrFail($id);
         if (! $return->isWaitingApproval()) {
-            return response()->json(['success' => false, 'message' => 'Retur ini tidak sedang menunggu approval.'], 422);
+            return response()->json(['success' => false, 'message' => 'This return is not pending approval.'], 422);
         }
 
         $return->update([
@@ -237,7 +237,7 @@ class MaterialReturnController extends Controller
         ]);
         Log::record('reject_material_return', 'Retur Material '.$return->return_number.' ditolak oleh '.Auth::user()->display_name.': '.$validated['reason'], MaterialReturn::MODULE_CODE, $return);
 
-        return response()->json(['success' => true, 'message' => 'Retur '.$return->return_number.' ditolak.']);
+        return response()->json(['success' => true, 'message' => 'Return '.$return->return_number.' rejected.']);
     }
 
     public function show($id)
@@ -341,15 +341,15 @@ class MaterialReturnController extends Controller
     {
         $mr = $source?->materialHandover?->materialRequest;
         if (! $source || (int) $mr->branch_id !== (int) $return->branch_id) {
-            throw new StockException('Material yang dipilih bukan Material di Produksi branch ini.');
+            throw new StockException('The selected material is not a Material at Production of this branch.');
         }
         $label = app(StockService::class)->label($source->stock);
         $remaining = $source->remainingQty();
         if ($qty - $remaining > Stock::EPSILON) {
-            throw new StockException('Sisa '.$label.' tinggal '.StockCost::qty($remaining).' (diretur '.StockCost::qty($qty).').');
+            throw new StockException('Only '.StockCost::qty($remaining).' of '.$label.' remains (returning '.StockCost::qty($qty).').');
         }
         if ($source->stock->isSerialized() && abs($qty - $remaining) >= Stock::EPSILON) {
-            throw new StockException($label.' adalah barang ber-SN dan diretur utuh.');
+            throw new StockException($label.' is a serialized item and is returned whole.');
         }
     }
 

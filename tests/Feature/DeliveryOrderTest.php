@@ -131,7 +131,7 @@ class DeliveryOrderTest extends TestCase
         foreach (['index', 'create'] as $page) {
             $this->actingAs($this->user)->get(route('delivery-order.'.$page))->assertOk();
         }
-        $this->actingAs($this->user)->get(route('delivery-order.show', $id))->assertOk()->assertSee('Posting (Barang Dikirim)');
+        $this->actingAs($this->user)->get(route('delivery-order.show', $id))->assertOk()->assertSee('Post (Goods Shipped)');
         $this->actingAs($this->user)->get(route('delivery-order.edit', $id))->assertOk();
         $this->actingAs($this->user)->get(route('delivery-order.pdf', $id))->assertOk();
 
@@ -149,7 +149,7 @@ class DeliveryOrderTest extends TestCase
         $this->actingAs($this->user)->get(route('delivery-order.edit', $id))->assertForbidden();
 
         $this->actingAs($this->admin)->get(route('project.show', $this->project->id))
-            ->assertOk()->assertSee('Barang &amp; Pengiriman', false)->assertSee($order->do_number);
+            ->assertOk()->assertSee('Goods &amp; Delivery', false)->assertSee($order->do_number);
     }
 
     public function test_post_rechecks_stock_and_draft_can_be_deleted(): void

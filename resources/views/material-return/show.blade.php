@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Retur Material')
-@section('page-title', 'Detail Retur Material')
+@section('title', 'Material Return Details')
+@section('page-title', 'Material Return Details')
 
 @php
     $fmtQty = fn ($v) => \App\Support\StockCost::qty($v);
@@ -15,10 +15,10 @@
         <p class="page-header-sub">{{ $return->return_date?->format('d/m/Y') }} &middot; {{ $return->branch?->name }}</p>
     </div>
     <div class="page-header-actions d-flex gap-2 flex-wrap">
-        <a href="{{ route('material-return.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
+        <a href="{{ route('material-return.index') }}" class="btn btn-secondary btn-sm">Back</a>
         @if($canDecide)
-            <button type="button" class="btn btn-outline-danger btn-sm" onclick="returReject()"><i class="fa fa-xmark me-1"></i> Tolak</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="returApprove()"><i class="fa fa-check me-1"></i> Setujui</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" onclick="returReject()"><i class="fa fa-xmark me-1"></i> Reject</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="returApprove()"><i class="fa fa-check me-1"></i> Approve</button>
         @endif
     </div>
 </div>
@@ -33,20 +33,20 @@
     <div class="col-lg-7">
         <div class="card-custom fade-in h-100">
             <div class="card-header-custom d-flex justify-content-between align-items-center">
-                <span>Informasi</span>
+                <span>Information</span>
                 {!! $return->statusBadgeHtml() !!}
             </div>
             <div class="card-body-custom">
                 <table class="info-table" style="width:100%">
-                    <tr><td>No. Retur</td><td class="fw-semibold" style="font-variant-numeric:tabular-nums">{{ $return->return_number }}</td></tr>
+                    <tr><td>Return No.</td><td class="fw-semibold" style="font-variant-numeric:tabular-nums">{{ $return->return_number }}</td></tr>
                     <tr><td>Branch</td><td>{{ $return->branch?->name }}</td></tr>
-                    <tr><td>Tanggal</td><td>{{ $return->return_date?->format('d/m/Y') }}</td></tr>
-                    <tr><td>Dicatat oleh</td><td>{{ $return->creator?->display_name ?? '—' }} <span style="color:var(--text-muted)">&middot; {{ $return->created_at?->format('d/m/Y H:i') }}</span></td></tr>
+                    <tr><td>Date</td><td>{{ $return->return_date?->format('d/m/Y') }}</td></tr>
+                    <tr><td>Recorded By</td><td>{{ $return->creator?->display_name ?? '—' }} <span style="color:var(--text-muted)">&middot; {{ $return->created_at?->format('d/m/Y H:i') }}</span></td></tr>
                     @if($return->approver)
-                    <tr><td>Disetujui</td><td>{{ $return->approver->display_name }} <span style="color:var(--text-muted)">&middot; {{ $return->approved_at?->format('d/m/Y H:i') }}</span></td></tr>
+                    <tr><td>Approved</td><td>{{ $return->approver->display_name }} <span style="color:var(--text-muted)">&middot; {{ $return->approved_at?->format('d/m/Y H:i') }}</span></td></tr>
                     @endif
                     @if($return->note)
-                    <tr><td>Catatan</td><td>{{ $return->note }}</td></tr>
+                    <tr><td>Note</td><td>{{ $return->note }}</td></tr>
                     @endif
                 </table>
             </div>
@@ -54,11 +54,11 @@
     </div>
     <div class="col-lg-5">
         <div class="card-custom fade-in h-100">
-            <div class="card-header-custom"><span>Ringkasan</span></div>
+            <div class="card-header-custom"><span>Summary</span></div>
             <div class="card-body-custom">
                 <table class="info-table" style="width:100%">
-                    <tr><td>Jumlah item</td><td class="text-end fw-semibold">{{ $return->items->count() }}</td></tr>
-                    <tr><td>Total nilai</td><td class="text-end fw-semibold">{{ $fmtMoney($return->totalValue()) }}</td></tr>
+                    <tr><td>Items</td><td class="text-end fw-semibold">{{ $return->items->count() }}</td></tr>
+                    <tr><td>Total value</td><td class="text-end fw-semibold">{{ $fmtMoney($return->totalValue()) }}</td></tr>
                 </table>
             </div>
         </div>
@@ -67,7 +67,7 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom d-flex justify-content-between align-items-center">
-        <span>Material Diretur</span>
+        <span>Returned Materials</span>
         <span style="font-size:12.5px;color:var(--text-muted)">Nilai {{ $fmtMoney($return->totalValue()) }}</span>
     </div>
     <div class="card-body-custom p-2">
@@ -76,13 +76,13 @@
                 <thead>
                     <tr>
                         <th style="width:45px" class="text-center">#</th>
-                        <th>Barang</th>
-                        <th>SN / Batch</th>
-                        <th>Project Asal</th>
-                        <th>Dari Gudang</th>
+                        <th>Item</th>
+                        <th>Serial / Batch</th>
+                        <th>Source Project</th>
+                        <th>From Warehouse</th>
                         <th class="text-end" style="width:110px">Qty</th>
-                        <th class="text-end" style="width:110px">Harga</th>
-                        <th class="text-end" style="width:130px">Nilai</th>
+                        <th class="text-end" style="width:110px">Unit Cost</th>
+                        <th class="text-end" style="width:130px">Value</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -104,7 +104,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="px-2 pt-2" style="font-size:12px;color:var(--text-muted)">Harga dari harga modal saat diserahkan. Material kembali ke gudang asal sebagai stok bebas.</div>
+        <div class="px-2 pt-2" style="font-size:12px;color:var(--text-muted)">Unit cost as at handover. Materials go back to the source warehouse as general stock.</div>
     </div>
 </div>
 @endsection
@@ -118,20 +118,20 @@ function returPost(url, method, data, okMessage) {
             setTimeout(function() { window.location.reload(); }, 600);
         })
         .fail(function(xhr) {
-            var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal memproses.';
+            var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to process.';
             if (xhr.responseJSON && xhr.responseJSON.errors) msg = xhr.responseJSON.errors[Object.keys(xhr.responseJSON.errors)[0]][0];
             toastr.error(msg);
         });
 }
 
 function returApprove() {
-    Swal.fire({ title: 'Setujui Retur Material?', text: 'Material akan kembali menjadi stok bebas di gudang asal.', icon: 'question', showCancelButton: true, confirmButtonText: 'Ya, Setujui', cancelButtonText: 'Batal' })
+    Swal.fire({ title: 'Approve Material Return?', text: 'The materials will become general stock again in the source warehouse.', icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, Approve', cancelButtonText: 'Cancel' })
         .then(function(r) { if (r.isConfirmed) returPost('{{ route("material-return.approve", $return->id) }}', 'POST', {}, 'Disetujui.'); });
 }
 
 function returReject() {
-    Swal.fire({ title: 'Tolak Retur Material?', input: 'text', inputLabel: 'Alasan penolakan', inputAttributes: { maxlength: 255 }, icon: 'warning', showCancelButton: true, confirmButtonText: 'Tolak', cancelButtonText: 'Batal',
-        inputValidator: function(v) { if (!v) return 'Alasan wajib diisi.'; } })
+    Swal.fire({ title: 'Reject Material Return?', input: 'text', inputLabel: 'Rejection reason', inputAttributes: { maxlength: 255 }, icon: 'warning', showCancelButton: true, confirmButtonText: 'Reject', cancelButtonText: 'Cancel',
+        inputValidator: function(v) { if (!v) return 'A reason is required.'; } })
         .then(function(r) { if (r.isConfirmed) returPost('{{ route("material-return.reject", $return->id) }}', 'POST', { reason: r.value }, 'Ditolak.'); });
 }
 </script>

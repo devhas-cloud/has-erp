@@ -11,17 +11,17 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">Material Request</h1>
-        <p class="page-header-sub">Permintaan material project untuk produksi</p>
+        <p class="page-header-sub">Project material requests for production</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <a href="{{ route('material-request.create') }}" class="btn-accent" id="mr-action-list">
             <i class="fa fa-plus"></i>
-            <span>Buat Material Request</span>
+            <span>New Material Request</span>
         </a>
         <a href="{{ route('material-request.template-create') }}" class="btn-accent" id="mr-action-template" style="display:none">
             <i class="fa fa-plus"></i>
-            <span>Buat Template</span>
+            <span>New Template</span>
         </a>
     </div>
     @endif
@@ -44,43 +44,43 @@
 <div class="tab-pane fade show active" id="mr-tab-list" role="tabpanel">
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-clipboard-list me-2" style="color:var(--accent)"></i>Daftar Material Request</span>
+        <span><i class="fa-solid fa-clipboard-list me-2" style="color:var(--accent)"></i>Material Request List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="list-toolbar" id="mr-toolbar">
             <div class="lt-search">
                 <i class="fa fa-magnifying-glass"></i>
-                <input type="search" class="form-control" data-search placeholder="Cari no. MR, project, material…" autocomplete="off">
-                <button type="button" class="lt-clear" title="Hapus pencarian"><i class="fa fa-xmark"></i></button>
+                <input type="search" class="form-control" data-search placeholder="Search MR no., project, material…" autocomplete="off">
+                <button type="button" class="lt-clear" title="Clear search"><i class="fa fa-xmark"></i></button>
             </div>
             <select class="form-select" data-filter="status" aria-label="Status">
-                <option value="">Semua Status</option>
+                <option value="">All Statuses</option>
                 @foreach(\App\Models\MaterialRequest::STATUS_LABELS as $key => $label)
                     <option value="{{ $key }}">{{ $label }}</option>
                 @endforeach
             </select>
             <select class="form-select" data-filter="project" data-searchable aria-label="Project">
-                <option value="">Semua Project</option>
+                <option value="">All Projects</option>
                 @foreach($projects as $p)
                     <option value="{{ $p->id }}">{{ $p->project_number }} — {{ $p->project_name }}</option>
                 @endforeach
             </select>
             @if($branches->count() > 1)
             <select class="form-select" data-filter="branch" aria-label="Branch">
-                <option value="">Semua Branch</option>
+                <option value="">All Branches</option>
                 @foreach($branches as $b)
                     <option value="{{ $b->id }}">{{ $b->name }}</option>
                 @endforeach
             </select>
             @endif
-            <div class="lt-date" title="Tanggal MR">
-                <input type="date" class="form-control" data-filter="date_from" aria-label="Dari tanggal">
+            <div class="lt-date" title="MR date">
+                <input type="date" class="form-control" data-filter="date_from" aria-label="From date">
                 <span>–</span>
-                <input type="date" class="form-control" data-filter="date_to" aria-label="Sampai tanggal">
+                <input type="date" class="form-control" data-filter="date_to" aria-label="To date">
             </div>
-            <select class="form-select" data-filter="mine" aria-label="Pembuat">
-                <option value="">Semua Pembuat</option>
-                <option value="1">Dibuat oleh Saya</option>
+            <select class="form-select" data-filter="mine" aria-label="Creator">
+                <option value="">All Creators</option>
+                <option value="1">Created by Me</option>
             </select>
             <button type="button" class="btn btn-sm btn-outline-secondary lt-reset" data-reset disabled><i class="fa fa-rotate-left me-1"></i>Reset <span class="badge rounded-pill ms-1" style="display:none">0</span></button>
         </div>
@@ -90,13 +90,13 @@
                     <tr>
                         <th style="width:50px">#</th>
                         <th>No. MR</th>
-                        <th>Tanggal</th>
+                        <th>Date</th>
                         <th>Project</th>
                         <th>Branch</th>
                         <th class="text-center">Material</th>
-                        <th style="width:130px">Diserahkan</th>
+                        <th style="width:130px">Handed Over</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:90px">Aksi</th>
+                        <th class="text-center" style="width:90px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -109,19 +109,19 @@
 <div class="card-custom">
     <div class="card-header-custom">
         <span><i class="fa-solid fa-layer-group me-2" style="color:var(--accent)"></i>Template Material</span>
-        <span style="font-size:12px;color:var(--text-muted)">Dipakai bersama semua user lewat tombol "Ambil dari Template" di form Material Request.</span>
+        <span style="font-size:12px;color:var(--text-muted)">Shared by all users via the "Take from Template" button on the Material Request form.</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="list-toolbar" id="mrt-toolbar">
             <div class="lt-search">
                 <i class="fa fa-magnifying-glass"></i>
-                <input type="search" class="form-control" data-search placeholder="Cari nama template, keterangan, material…" autocomplete="off">
-                <button type="button" class="lt-clear" title="Hapus pencarian"><i class="fa fa-xmark"></i></button>
+                <input type="search" class="form-control" data-search placeholder="Search template name, description, material…" autocomplete="off">
+                <button type="button" class="lt-clear" title="Clear search"><i class="fa fa-xmark"></i></button>
             </div>
             <select class="form-select" data-filter="status" aria-label="Status">
-                <option value="">Semua Status</option>
-                <option value="Active">Aktif</option>
-                <option value="Inactive">Nonaktif</option>
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
             </select>
             <button type="button" class="btn btn-sm btn-outline-secondary lt-reset" data-reset disabled><i class="fa fa-rotate-left me-1"></i>Reset <span class="badge rounded-pill ms-1" style="display:none">0</span></button>
         </div>
@@ -130,11 +130,11 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>Nama Template</th>
+                        <th>Template Name</th>
                         <th class="text-center" style="width:100px">Material</th>
-                        <th style="width:180px">Terakhir Diubah</th>
+                        <th style="width:180px">Last Modified</th>
                         <th style="width:100px">Status</th>
-                        <th class="text-center" style="width:150px">Aksi</th>
+                        <th class="text-center" style="width:150px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -155,9 +155,9 @@
             </div>
             <div class="modal-body" id="mrt-preview-body"></div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 @if($canUpdate)
-                <a href="#" class="btn btn-primary btn-sm" id="mrt-preview-edit"><i class="fa fa-pen me-1"></i> Ubah Template</a>
+                <a href="#" class="btn btn-primary btn-sm" id="mrt-preview-edit"><i class="fa fa-pen me-1"></i> Edit Template</a>
                 @endif
             </div>
         </div>
@@ -180,8 +180,8 @@ $(document).ready(function() {
     mrTable = $('#mr-table').DataTable({
         layout: ListToolbar.layout,
         language: {
-            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>Tidak ada Material Request yang cocok dengan pencarian / filter.</span>',
-            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>Belum ada Material Request.</span>'
+            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>No Material Requests match the search / filters.</span>',
+            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>No Material Requests yet.</span>'
         },
         processing: true,
         serverSide: true,
@@ -209,7 +209,7 @@ $(document).ready(function() {
                     var btn = '<div class="d-flex justify-content-center gap-1">';
                     btn += '<a href="' + mrShowUrl.replace('__ID__', data) + '" class="btn-icon" title="Detail"><i class="fa fa-eye"></i></a>';
                     @if($canUpdate)
-                    if (row.can_edit) btn += '<a href="' + mrEditUrl.replace('__ID__', data) + '" class="btn-icon" title="Ubah"><i class="fa fa-pen"></i></a>';
+                    if (row.can_edit) btn += '<a href="' + mrEditUrl.replace('__ID__', data) + '" class="btn-icon" title="Edit"><i class="fa fa-pen"></i></a>';
                     @endif
                     return btn + '</div>';
                 } }
@@ -249,8 +249,8 @@ function mrtInit() {
     mrtTable = $('#mrt-table').DataTable({
         layout: ListToolbar.layout,
         language: {
-            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>Tidak ada template yang cocok dengan pencarian / filter.</span>',
-            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>Belum ada template. Buat dari tombol "Buat Template" atau "Simpan sebagai Template" di form Material Request.</span>'
+            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>No templates match the search / filters.</span>',
+            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>No templates yet. Create one with "New Template" or "Save as Template" on the Material Request form.</span>'
         },
         processing: true,
         serverSide: true,
@@ -271,21 +271,21 @@ function mrtInit() {
             { data: 'status', orderable: false, searchable: false,
                 render: function(data) {
                     return data === 'Active'
-                        ? '<span class="status-badge status-active">Aktif</span>'
-                        : '<span class="status-badge" style="background:var(--danger-soft);color:#7f1d1d;">Nonaktif</span>';
+                        ? '<span class="status-badge status-active">Active</span>'
+                        : '<span class="status-badge" style="background:var(--danger-soft);color:#7f1d1d;">Inactive</span>';
                 } },
             { data: 'id', orderable: false, searchable: false, className: 'text-center',
                 render: function(data, type, row) {
                     var btn = '<div class="d-flex justify-content-center gap-1">';
-                    btn += '<button type="button" class="btn-icon" title="Lihat isi" onclick="mrtPreview(' + data + ')"><i class="fa fa-eye"></i></button>';
+                    btn += '<button type="button" class="btn-icon" title="View contents" onclick="mrtPreview(' + data + ')"><i class="fa fa-eye"></i></button>';
                     @if($canUpdate)
-                    btn += '<a href="' + mrtEditUrl.replace('__ID__', data) + '" class="btn-icon" title="Ubah"><i class="fa fa-pen"></i></a>';
+                    btn += '<a href="' + mrtEditUrl.replace('__ID__', data) + '" class="btn-icon" title="Edit"><i class="fa fa-pen"></i></a>';
                     @endif
                     @if($canCreate)
-                    btn += '<button type="button" class="btn-icon" title="Duplikat" onclick="mrtDuplicate(' + data + ')"><i class="fa fa-copy"></i></button>';
+                    btn += '<button type="button" class="btn-icon" title="Duplicate" onclick="mrtDuplicate(' + data + ')"><i class="fa fa-copy"></i></button>';
                     @endif
                     @if($canDelete)
-                    btn += '<button type="button" class="btn-icon danger" title="Hapus" data-name="' + mrEsc(row.name) + '" onclick="mrtDelete(' + data + ', this)"><i class="fa fa-trash-can"></i></button>';
+                    btn += '<button type="button" class="btn-icon danger" title="Delete" data-name="' + mrEsc(row.name) + '" onclick="mrtDelete(' + data + ', this)"><i class="fa fa-trash-can"></i></button>';
                     @endif
                     return btn + '</div>';
                 } }
@@ -295,42 +295,42 @@ function mrtInit() {
 
 function mrtPreview(id) {
     if (!mrtPreviewModal) mrtPreviewModal = new bootstrap.Modal(document.getElementById('mrtPreviewModal'));
-    $('#mrt-preview-title').text('Memuat…');
-    $('#mrt-preview-body').html('<div class="text-center py-4" style="color:var(--text-muted)"><span class="spinner-border spinner-border-sm me-1"></span>Memuat…</div>');
+    $('#mrt-preview-title').text('Loading…');
+    $('#mrt-preview-body').html('<div class="text-center py-4" style="color:var(--text-muted)"><span class="spinner-border spinner-border-sm me-1"></span>Loading…</div>');
     $('#mrt-preview-edit').attr('href', mrtEditUrl.replace('__ID__', id));
     mrtPreviewModal.show();
     $.getJSON(mrtItemsUrl.replace('__ID__', id)).done(function(res) {
         $('#mrt-preview-title').text(res.template.name);
         var html = (res.template.description ? '<p style="font-size:13px;color:var(--text-muted)">' + mrEsc(res.template.description) + '</p>' : '')
-            + '<table class="table table-custom table-sm align-middle mb-0"><thead><tr><th style="width:40px">#</th><th>Produk</th><th>Jenis</th><th class="text-end">Qty / set</th><th>Catatan</th></tr></thead><tbody>';
+            + '<table class="table table-custom table-sm align-middle mb-0"><thead><tr><th style="width:40px">#</th><th>Product</th><th>Type</th><th class="text-end">Qty / set</th><th>Note</th></tr></thead><tbody>';
         res.items.forEach(function(it, i) {
-            html += '<tr' + (it.active ? '' : ' style="opacity:.55" title="Produk nonaktif di master — tidak ikut diambil ke MR"') + '>'
+            html += '<tr' + (it.active ? '' : ' style="opacity:.55" title="Product inactive in the master — not taken into the MR"') + '>'
                 + '<td style="color:var(--text-muted)">' + (i + 1) + '</td>'
                 + '<td><div style="font-weight:600;font-size:13px">' + mrEsc(it.code) + '</div><div style="font-size:12px;color:var(--text-muted)">' + mrEsc(it.name || '') + '</div></td>'
-                + '<td><span class="badge" style="font-size:10px;' + (it.is_material ? 'background:#e0f2fe;color:#075985' : 'background:#fef3c7;color:#92400e') + '">' + (it.is_material ? 'Material' : 'Ber-SN') + '</span>' + (it.active ? '' : ' <span class="badge bg-secondary" style="font-size:10px">Nonaktif</span>') + '</td>'
+                + '<td><span class="badge" style="font-size:10px;' + (it.is_material ? 'background:#e0f2fe;color:#075985' : 'background:#fef3c7;color:#92400e') + '">' + (it.is_material ? 'Material' : 'Serialized') + '</span>' + (it.active ? '' : ' <span class="badge bg-secondary" style="font-size:10px">Inactive</span>') + '</td>'
                 + '<td class="text-end">' + Num.format(it.qty, 4) + ' <span style="font-size:11px;color:var(--text-muted)">' + mrEsc(it.unit || '') + '</span></td>'
                 + '<td style="font-size:12px">' + mrEsc(it.note || '') + '</td></tr>';
         });
         $('#mrt-preview-body').html(html + '</tbody></table>');
-    }).fail(function() { $('#mrt-preview-body').html('<div class="text-danger">Gagal memuat template.</div>'); });
+    }).fail(function() { $('#mrt-preview-body').html('<div class="text-danger">Failed to load the template.</div>'); });
 }
 
 function mrtDuplicate(id) {
     $.ajax({ url: mrtDuplicateUrl.replace('__ID__', id), method: 'POST', headers: { 'X-CSRF-TOKEN': mrtCsrf, 'Accept': 'application/json' } })
-        .done(function(r) { toastr.success(r.message || 'Template diduplikat.'); mrtTable.ajax.reload(null, false); })
-        .fail(function(xhr) { toastr.error((xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menduplikat.'); });
+        .done(function(r) { toastr.success(r.message || 'Template duplicated.'); mrtTable.ajax.reload(null, false); })
+        .fail(function(xhr) { toastr.error((xhr.responseJSON && xhr.responseJSON.message) || 'Failed to duplicate.'); });
 }
 
 function mrtDelete(id, btn) {
     var name = $(btn).data('name');
     Swal.fire({
-        title: 'Hapus template?', html: 'Template <strong>' + mrEsc(name) + '</strong> akan dihapus. Material Request yang sudah dibuat tidak terpengaruh.',
-        icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal', confirmButtonColor: '#dc2626'
+        title: 'Delete template?', html: 'Template <strong>' + mrEsc(name) + '</strong> will be deleted. Existing Material Requests are not affected.',
+        icon: 'warning', showCancelButton: true, confirmButtonText: 'Delete', cancelButtonText: 'Cancel', confirmButtonColor: '#dc2626'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.ajax({ url: mrtDestroyUrl.replace('__ID__', id), method: 'DELETE', headers: { 'X-CSRF-TOKEN': mrtCsrf, 'Accept': 'application/json' } })
-            .done(function(r) { toastr.success(r.message || 'Template dihapus.'); mrtTable.ajax.reload(null, false); })
-            .fail(function(xhr) { toastr.error((xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghapus.'); });
+            .done(function(r) { toastr.success(r.message || 'Template deleted.'); mrtTable.ajax.reload(null, false); })
+            .fail(function(xhr) { toastr.error((xhr.responseJSON && xhr.responseJSON.message) || 'Failed to delete.'); });
     });
 }
 </script>

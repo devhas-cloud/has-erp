@@ -127,7 +127,7 @@ class ProductionController extends Controller
         $validated = $request->validate([
             'branch_id' => 'required|integer|exists:branches,id',
         ]);
-        abort_unless(Auth::user()->canAccessBranch((int) $validated['branch_id']), 403, 'Branch bukan milik Anda.');
+        abort_unless(Auth::user()->canAccessBranch((int) $validated['branch_id']), 403, 'The branch is not yours.');
 
         $rows = MaterialHandoverItem::withUsedQty()
             ->withReturnedQty()
@@ -208,10 +208,10 @@ class ProductionController extends Controller
             'items.*.material_handover_item_id' => 'required|integer|distinct',
             'items.*.qty' => 'required|numeric|gt:0',
         ], [
-            'new_product.required_without' => 'Pilih produk barang jadi atau buat produk baru.',
-            'new_product.code.unique' => 'Kode produk sudah dipakai. Pilih produk itu dari daftar, atau pakai kode lain.',
-            'new_product.name.unique' => 'Nama produk sudah dipakai di master produk.',
-            'items.required' => 'Pilih minimal satu material yang dipakai.',
+            'new_product.required_without' => 'Select a finished good product or create a new one.',
+            'new_product.code.unique' => 'The product code is already used. Pick that product from the list, or use another code.',
+            'new_product.name.unique' => 'The product name is already used in the product master.',
+            'items.required' => 'Select at least one material to consume.',
         ]);
 
         $fail = fn (string $message) => response()->json(['success' => false, 'message' => $message], 422);
@@ -219,19 +219,19 @@ class ProductionController extends Controller
         $branchId = (int) $validated['branch_id'];
 
         if (! $this->requestingProjects($branchId)->contains($projectId)) {
-            return $fail('Project barang jadi harus project yang mengajukan Material Request di branch ini.');
+            return $fail('The finished good project must be a project that requested materials at this branch.');
         }
         if (! Auth::user()->canAccessBranch($branchId)) {
-            return response()->json(['success' => false, 'message' => 'Branch bukan milik Anda.'], 403);
+            return response()->json(['success' => false, 'message' => 'The branch is not yours.'], 403);
         }
         $warehouse = Warehouse::active()->find($validated['output_warehouse_id']);
         if (! $warehouse || (int) $warehouse->branch_id !== $branchId) {
-            return $fail('Gudang barang jadi harus gudang aktif di branch yang sama dengan material.');
+            return $fail('The finished good warehouse must be an active warehouse in the same branch as the materials.');
         }
         if (! empty($validated['output_product_id'])) {
             $product = MasterProduct::find($validated['output_product_id']);
             if (! $product->isMaterial()) {
-                return $fail($product->code.' tercatat sebagai Barang ber-SN. Barang jadi tidak ber-SN — ubah produk ini ke Material di Master Produk dulu, atau buat produk baru.');
+                return $fail($product->code.' is a serialized item. Finished goods are not serialized — change this product to Material in Product Master first, or create a new product.');
             }
         }
 
@@ -254,16 +254,16 @@ class ProductionController extends Controller
                     $source = $sources->get((int) $row['material_handover_item_id']);
                     $mr = $source?->materialHandover?->materialRequest;
                     if (! $source || (int) $mr->branch_id !== $branchId) {
-                        throw new StockException('Material yang dipilih bukan Material di Produksi branch ini.');
+                        throw new StockException('The selected material is not a Material at Production of this branch.');
                     }
                     $qty = StockService::round((float) $row['qty']);
                     $remaining = $source->remainingQty();
                     $label = $service->label($source->stock);
                     if ($qty - $remaining > Stock::EPSILON) {
-                        throw new StockException('Sisa '.$label.' tinggal '.StockCost::qty($remaining).' (dipakai '.StockCost::qty($qty).').');
+                        throw new StockException('Only '.StockCost::qty($remaining).' of '.$label.' remains (consuming '.StockCost::qty($qty).').');
                     }
                     if ($source->stock->isSerialized() && abs($qty - $remaining) >= Stock::EPSILON) {
-                        throw new StockException($label.' adalah barang ber-SN dan dipakai utuh.');
+                        throw new StockException($label.' is a serialized item and is consumed whole.');
                     }
                     $total += $qty * $source->unitCost();
                     if ((int) $mr->project_id !== $projectId) {
@@ -353,7 +353,7 @@ class ProductionController extends Controller
 
         Log::record('create_production', 'Produksi '.$production->production_number.' dicatat oleh '.Auth::user()->display_name, 'MOD_PRODUCTION', $production);
 
-        return response()->json(['success' => true, 'message' => 'Produksi '.$production->production_number.' tersimpan. Barang jadi masuk ke '.$warehouse->name.'.', 'id' => $production->id]);
+        return response()->json(['success' => true, 'message' => 'Production '.$production->production_number.' saved. The finished goods were received into '.$warehouse->name.'.', 'id' => $production->id]);
     }
 
     public function show($id)
@@ -372,10 +372,10 @@ class ProductionController extends Controller
     /** Batal produksi: barang jadi keluar lagi, material kembali menjadi sisa. */
     public function void(Request $request, $id): JsonResponse
     {
-        $validated = $request->validate(['reason' => 'required|string|max:255'], ['reason.required' => 'Alasan pembatalan wajib diisi.']);
+        $validated = $request->validate(['reason' => 'required|string|max:255'], ['reason.required' => 'A void reason is required.']);
         $production = Production::visibleTo(Auth::user())->findOrFail($id);
         if (! $production->isPosted()) {
-            return response()->json(['success' => false, 'message' => 'Produksi sudah dibatalkan.'], 422);
+            return response()->json(['success' => false, 'message' => 'The production order is already voided.'], 422);
         }
 
         $service = app(StockService::class);
@@ -384,7 +384,7 @@ class ProductionController extends Controller
             DB::transaction(function () use ($production, $service, $validated) {
                 $stock = $this->outputBalance($production, true);
                 if (! $stock || ! $this->untouched($production, $stock)) {
-                    throw new StockException('Barang jadi sudah dipakai, dipindah, atau dikirim — produksi tidak bisa dibatalkan.');
+                    throw new StockException('The finished goods have been used, moved or shipped — the production order cannot be voided.');
                 }
                 // Material: hanya qty hasil produksi ini yang dikeluarkan dari saldo.
                 $qty = $stock->isSerialized() ? (float) $stock->qty : (float) $production->output_qty;
@@ -433,7 +433,7 @@ class ProductionController extends Controller
 
         Log::record('void_production', 'Produksi '.$production->production_number.' dibatalkan oleh '.Auth::user()->display_name.': '.$validated['reason'], 'MOD_PRODUCTION', $production);
 
-        return response()->json(['success' => true, 'message' => 'Produksi dibatalkan. Material kembali menjadi Material di Produksi.']);
+        return response()->json(['success' => true, 'message' => 'Production voided. The materials are Materials at Production again.']);
     }
 
     /** Baris barang jadi masih utuh di posisi awal (belum dipakai / dipindah / dikirim). */

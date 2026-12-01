@@ -44,20 +44,20 @@ class StockLog extends Model
     public const TYPE_LOAN_LOST = 'loan_lost';         // unit pinjaman hilang (stok berkurang)
 
     public const TYPE_LABELS = [
-        self::TYPE_IN => 'Masuk',
-        self::TYPE_OUT => 'Keluar',
-        self::TYPE_ALLOCATE => 'Alokasi Project',
-        self::TYPE_TRANSFER_OUT => 'Transfer Keluar',
-        self::TYPE_TRANSFER_IN => 'Transfer Masuk',
-        self::TYPE_ADJUST => 'Penyesuaian Opname',
-        self::TYPE_RETURN_SUPPLIER => 'Retur ke Supplier',
-        self::TYPE_DETAIL_UPDATE => 'Lengkapi Data',
-        self::TYPE_SHIP_OUT => 'Kirim Antar Branch',
-        self::TYPE_SHIP_IN => 'Terima Antar Branch',
-        self::TYPE_MERGE => 'Penggabungan Saldo',
-        self::TYPE_LOAN_OUT => 'Dipinjamkan',
-        self::TYPE_LOAN_IN => 'Kembali dari Pinjaman',
-        self::TYPE_LOAN_LOST => 'Pinjaman Hilang',
+        self::TYPE_IN => 'Receipt',
+        self::TYPE_OUT => 'Issue',
+        self::TYPE_ALLOCATE => 'Project Allocation',
+        self::TYPE_TRANSFER_OUT => 'Transfer Out',
+        self::TYPE_TRANSFER_IN => 'Transfer In',
+        self::TYPE_ADJUST => 'Stock Count Adjustment',
+        self::TYPE_RETURN_SUPPLIER => 'Return to Supplier',
+        self::TYPE_DETAIL_UPDATE => 'Data Update',
+        self::TYPE_SHIP_OUT => 'Branch Shipment Out',
+        self::TYPE_SHIP_IN => 'Branch Receipt In',
+        self::TYPE_MERGE => 'Balance Merge',
+        self::TYPE_LOAN_OUT => 'Loaned Out',
+        self::TYPE_LOAN_IN => 'Returned from Loan',
+        self::TYPE_LOAN_LOST => 'Loan Lost',
     ];
 
     public const REF_GOODS_RECEIPT_ITEM = 'goods_receipt_item';

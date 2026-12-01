@@ -27,8 +27,8 @@ class PackingList extends Model
 
     public const STATUS_LABELS = [
         self::STATUS_DRAFT => 'Draft',
-        self::STATUS_READY => 'Siap Kirim',
-        self::STATUS_SHIPPED => 'Terkirim',
+        self::STATUS_READY => 'Ready to Ship',
+        self::STATUS_SHIPPED => 'Shipped',
     ];
 
     protected $fillable = [

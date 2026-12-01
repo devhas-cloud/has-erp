@@ -93,7 +93,7 @@ class MaterialRequestTemplateTest extends TestCase
         $this->actingAs($this->user)->getJson(route('material-request.template-options'))->assertOk()->assertJsonCount(0, 'data');
 
         $copyId = $this->actingAs($this->user)->postJson(route('material-request.template-duplicate', $id))->assertOk()->json('id');
-        $this->assertSame('Panel Standar v2 (Salinan)', MaterialRequestTemplate::find($copyId)->name);
+        $this->assertSame('Panel Standar v2 (Copy)', MaterialRequestTemplate::find($copyId)->name);
         $this->assertCount(1, MaterialRequestTemplate::find($copyId)->items);
 
         $this->actingAs($this->user)->deleteJson(route('material-request.template-destroy', $copyId))->assertOk();

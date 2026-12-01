@@ -70,8 +70,8 @@
 @php
     $steps = [
         ['title' => 'Draft', 'meta' => ($transfer->creator?->display_name ?? '—').' · '.$transfer->created_at?->format('d/m/Y H:i'), 'done' => true],
-        ['title' => 'Dikirim', 'meta' => $transfer->shipped_at ? ($transfer->shippedBy?->display_name ?? '—').' · '.$transfer->shipped_at->format('d/m/Y H:i') : 'Menunggu dikirim pengirim', 'done' => (bool) $transfer->shipped_at],
-        ['title' => 'Diterima', 'meta' => $transfer->received_at ? ($transfer->receivedBy?->display_name ?? '—').' · '.$transfer->received_at->format('d/m/Y H:i') : ($transfer->shipped_at ? 'Menunggu diperiksa penerima' : '—'), 'done' => (bool) $transfer->received_at],
+        ['title' => 'Shipped', 'meta' => $transfer->shipped_at ? ($transfer->shippedBy?->display_name ?? '—').' · '.$transfer->shipped_at->format('d/m/Y H:i') : 'Awaiting shipment by sender', 'done' => (bool) $transfer->shipped_at],
+        ['title' => 'Received', 'meta' => $transfer->received_at ? ($transfer->receivedBy?->display_name ?? '—').' · '.$transfer->received_at->format('d/m/Y H:i') : ($transfer->shipped_at ? 'Awaiting inspection by recipient' : '—'), 'done' => (bool) $transfer->received_at],
     ];
     $currentStep = $transfer->received_at ? -1 : ($transfer->shipped_at ? 2 : 1);
 @endphp
@@ -83,22 +83,22 @@
         <p class="page-header-sub">{{ $transfer->fromBranch?->name }} &rarr; {{ $transfer->toBranch?->name }} &middot; tanggal kirim {{ $transfer->transfer_date?->format('d/m/Y') }}</p>
     </div>
     <div class="page-header-actions d-flex gap-2 flex-wrap">
-        <a href="{{ route('branch-transfer.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-arrow-left me-1"></i> Kembali</a>
+        <a href="{{ route('branch-transfer.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-arrow-left me-1"></i> Back</a>
         @unless($transfer->isDraft())
-            <a href="{{ route('branch-transfer.pdf', $transfer->id) }}" target="_blank" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-print me-1"></i> Surat Jalan</a>
+            <a href="{{ route('branch-transfer.pdf', $transfer->id) }}" target="_blank" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-print me-1"></i> Delivery Note</a>
         @endunless
         @if($transfer->isDraft() && $canSend)
             @if($canUpdate || $canDelete)
                 <div class="dropdown">
-                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa fa-ellipsis me-1"></i> Lainnya</button>
+                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa fa-ellipsis me-1"></i> More</button>
                     <ul class="dropdown-menu dropdown-menu-end">
                         @if($canUpdate)<li><a class="dropdown-item" href="{{ route('branch-transfer.edit', $transfer->id) }}"><i class="fa-solid fa-pen me-2"></i>Edit draft</a></li>@endif
-                        @if($canDelete)<li><button type="button" class="dropdown-item text-danger" onclick="btDelete()"><i class="fa-solid fa-trash-can me-2"></i>Hapus draft</button></li>@endif
+                        @if($canDelete)<li><button type="button" class="dropdown-item text-danger" onclick="btDelete()"><i class="fa-solid fa-trash-can me-2"></i>Delete draft</button></li>@endif
                     </ul>
                 </div>
             @endif
             @if($canCreate)
-                <button type="button" class="btn btn-primary btn-sm" id="bt-ship-btn" onclick="btShip()"><i class="fa-solid fa-truck-fast me-1"></i> Kirim Barang</button>
+                <button type="button" class="btn btn-primary btn-sm" id="bt-ship-btn" onclick="btShip()"><i class="fa-solid fa-truck-fast me-1"></i> Ship Goods</button>
             @endif
         @endif
     </div>
@@ -119,7 +119,7 @@
 
 @if($transfer->isDraft() && $canSend)
 <div class="alert alert-info py-2 mb-3" style="font-size:13px">
-    <i class="fa fa-circle-info me-1"></i> Masih draft — stok belum keluar. Periksa barang di bawah, lalu klik <strong>Kirim Barang</strong> saat barang berangkat dan cetak surat jalan.
+    <i class="fa fa-circle-info me-1"></i> Still a draft — stock has not left yet. Check the items below, then click <strong>Ship Goods</strong> when they leave and print the delivery note.
 </div>
 @elseif($transfer->isInTransit() && ! $receiving)
 <div class="alert alert-warning py-2 mb-3" style="font-size:13px">
@@ -132,7 +132,7 @@
 <div class="bt-strip fade-in mb-3">
     <div class="bt-strip-row">
         <div class="bt-strip-side">
-            <span class="bt-strip-label">Dari</span>
+            <span class="bt-strip-label">From</span>
             <strong>{{ $transfer->fromBranch?->name }}</strong>
             <span class="bt-sub">· {{ $transfer->fromWarehouse?->code ?? '—' }}</span>
         </div>
@@ -141,17 +141,17 @@
             <span class="bt-strip-label">Ke</span>
             <strong>{{ $transfer->toBranch?->name }}</strong>
             @if($receiving)
-                <select id="bt-to-warehouse" class="form-select form-select-sm bt-strip-select" aria-label="Gudang tujuan">
-                    <option value="">— Pilih gudang tujuan —</option>
+                <select id="bt-to-warehouse" class="form-select form-select-sm bt-strip-select" aria-label="Target warehouse">
+                    <option value="">— Select target warehouse —</option>
                     @foreach($destinationWarehouses as $w)
                         <option value="{{ $w->id }}" @selected($transfer->to_warehouse_id === $w->id)>{{ $w->code }} — {{ $w->name }}</option>
                     @endforeach
                 </select>
                 @if($destinationWarehouses->isEmpty())
-                    <small class="text-danger">belum punya gudang aktif</small>
+                    <small class="text-danger">has no active warehouse yet</small>
                 @endif
             @else
-                <span class="bt-sub">· {{ $transfer->toWarehouse?->code ?? 'gudang dipilih saat diterima' }}</span>
+                <span class="bt-sub">· {{ $transfer->toWarehouse?->code ?? 'warehouse chosen at receipt' }}</span>
             @endif
         </div>
         <a class="bt-strip-toggle ms-auto collapsed" data-bs-toggle="collapse" href="#bt-docinfo" role="button" aria-expanded="false">
@@ -160,14 +160,14 @@
     </div>
     <div class="collapse" id="bt-docinfo">
         <div class="bt-facts">
-            <div class="bt-fact"><div class="k">Ekspedisi</div><div class="v">{{ $transfer->courier ?: '—' }}</div></div>
-            <div class="bt-fact"><div class="k">No. Kendaraan</div><div class="v">{{ $transfer->vehicle_no ?: '—' }}</div></div>
-            <div class="bt-fact"><div class="k">Pengemudi / Pembawa</div><div class="v">{{ $transfer->driver_name ?: '—' }}</div></div>
-            <div class="bt-fact"><div class="k">Catatan pengirim</div><div class="v">{{ $transfer->note ?: '—' }}</div></div>
+            <div class="bt-fact"><div class="k">Carrier</div><div class="v">{{ $transfer->courier ?: '—' }}</div></div>
+            <div class="bt-fact"><div class="k">Vehicle No.</div><div class="v">{{ $transfer->vehicle_no ?: '—' }}</div></div>
+            <div class="bt-fact"><div class="k">Driver / Courier</div><div class="v">{{ $transfer->driver_name ?: '—' }}</div></div>
+            <div class="bt-fact"><div class="k">Sender note</div><div class="v">{{ $transfer->note ?: '—' }}</div></div>
             <div class="bt-fact" style="grid-column:1/-1">
-                <div class="k">Catatan penerimaan</div>
+                <div class="k">Receiving note</div>
                 @if($receiving)
-                    <input type="text" id="bt-receive-note" class="form-control form-control-sm" maxlength="2000" value="{{ $transfer->receive_note }}" placeholder="Opsional">
+                    <input type="text" id="bt-receive-note" class="form-control form-control-sm" maxlength="2000" value="{{ $transfer->receive_note }}" placeholder="Optional">
                 @else
                     <div class="v">{{ $transfer->receive_note ?: '—' }}</div>
                 @endif
@@ -181,12 +181,12 @@
         <span><i class="fa-solid fa-boxes-stacked me-2" style="color:var(--accent)"></i>Barang
             <span class="bt-sub ms-2">
                 @if($materialCount)<span class="bt-kind bt-kind-material">{{ $materialCount }} material</span>@endif
-                @if($serialCount)<span class="bt-kind bt-kind-serial">{{ $serialCount }} unit SN</span>@endif
+                @if($serialCount)<span class="bt-kind bt-kind-serial">{{ $serialCount }} serialized unit(s)</span>@endif
             </span>
         </span>
         @if($receiving)
-            <span class="bt-sub ms-auto me-2 d-none d-lg-inline">Isi qty diterima &amp; centang kondisi baik per barang — selesaikan bila semua sesuai</span>
-            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="btFillAll()" title="Isi qty diterima = qty dikirim dan centang kondisi baik untuk semua barang"><i class="fa fa-check-double me-1"></i> Tandai Semua Sesuai</button>
+            <span class="bt-sub ms-auto me-2 d-none d-lg-inline">Enter the received qty &amp; tick good condition per item — complete when everything matches</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="btFillAll()" title="Set received qty = shipped qty and tick good condition for all items"><i class="fa fa-check-double me-1"></i> Mark All as Matching</button>
         @endif
     </div>
     <div class="card-body-custom p-2">
@@ -195,13 +195,13 @@
                 <thead>
                     <tr>
                         <th style="width:40px" class="text-center">#</th>
-                        <th>Barang</th>
-                        <th style="width:220px">Stok</th>
-                        <th class="text-center" style="width:110px">Dikirim</th>
+                        <th>Item</th>
+                        <th style="width:220px">Stock</th>
+                        <th class="text-center" style="width:110px">Shipped</th>
                         @unless($transfer->isDraft())
-                            <th class="text-center" style="width:130px">Diterima</th>
-                            <th class="text-center" style="width:110px">Kondisi Baik</th>
-                            <th style="min-width:180px">Catatan &amp; Foto</th>
+                            <th class="text-center" style="width:130px">Received</th>
+                            <th class="text-center" style="width:110px">Good Condition</th>
+                            <th style="min-width:180px">Note &amp; Photos</th>
                         @endunless
                     </tr>
                 </thead>
@@ -215,20 +215,20 @@
                                 <div class="bt-sub">{{ $stock?->masterProduct?->code }}
                                     @if($stock)<span class="bt-kind {{ $isMaterial($item) ? 'bt-kind-material' : 'bt-kind-serial' }} ms-1">{{ $isMaterial($item) ? 'Material' : 'Ber-SN' }}</span>@endif
                                 </div>
-                                <div class="bt-sub">{{ $stock?->project_id ? 'Milik project '.$stock->project?->project_number : 'Stok bebas' }}</div>
+                                <div class="bt-sub">{{ $stock?->project_id ? 'Project '.$stock->project?->project_number : 'General Stock' }}</div>
                             </td>
                             <td style="font-size:12.5px">
                                 @if($stock && $isMaterial($item))
                                     {{-- Material: diambil dari saldo gudang asal, masuk ke saldo gudang tujuan. --}}
                                     <div>Dari saldo {{ $transfer->fromWarehouse?->code }}</div>
                                     @if($item->received_stock_id && $transfer->to_warehouse_id)
-                                        <div class="bt-sub"><i class="fa fa-arrow-right me-1" style="color:var(--accent)"></i>Masuk saldo {{ $transfer->toWarehouse?->code }} · <a href="{{ $cardUrl($item) }}">kartu stok</a></div>
+                                        <div class="bt-sub"><i class="fa fa-arrow-right me-1" style="color:var(--accent)"></i>Added to {{ $transfer->toWarehouse?->code }} balance · <a href="{{ $cardUrl($item) }}">stock card</a></div>
                                     @elseif(! $transfer->isDraft())
-                                        <div class="bt-sub">Menambah saldo gudang tujuan saat diterima</div>
+                                        <div class="bt-sub">Adds to the target warehouse balance when received</div>
                                     @endif
                                 @elseif($stock)
                                     <a href="{{ route('stock-detail.show', $stock->id) }}">{{ $stock->serial_number ? 'SN '.$stock->serial_number : $stock->identity_label }}</a>
-                                    @if(! $stock->serial_number)<div style="font-size:11px;color:#b45309">SN belum diisi</div>@endif
+                                    @if(! $stock->serial_number)<div style="font-size:11px;color:#b45309">Serial no. not entered</div>@endif
                                     @if($item->received_stock_id)<div class="bt-sub">unit yang sama tercatat di {{ $transfer->toWarehouse?->code }}</div>@endif
                                 @endif
                             </td>
@@ -236,26 +236,26 @@
                             @unless($transfer->isDraft())
                                 <td class="text-center">
                                     @if($receiving)
-                                        <input type="text" inputmode="decimal" class="form-control form-control-sm text-center bt-received" value="{{ $item->received_qty !== null ? $item->received_qty : '' }}" placeholder="—" aria-label="Qty diterima">
+                                        <input type="text" inputmode="decimal" class="form-control form-control-sm text-center bt-received" value="{{ $item->received_qty !== null ? $item->received_qty : '' }}" placeholder="—" aria-label="Received qty">
                                     @else
                                         {{ $item->received_qty !== null ? $fmtQty($item->received_qty) : '—' }}
                                     @endif
                                 </td>
                                 <td class="text-center">
                                     @if($receiving)
-                                        <input type="checkbox" class="form-check-input bt-condition" @checked($item->condition_ok) aria-label="Kondisi baik">
+                                        <input type="checkbox" class="form-check-input bt-condition" @checked($item->condition_ok) aria-label="Good condition">
                                     @else
-                                        {!! $item->condition_ok === null ? '—' : ($item->condition_ok ? '<span style="color:var(--accent)">Ya</span>' : '<span class="text-danger">Tidak</span>') !!}
+                                        {!! $item->condition_ok === null ? '—' : ($item->condition_ok ? '<span style="color:var(--accent)">Yes</span>' : '<span class="text-danger">No</span>') !!}
                                     @endif
                                     <div class="bt-state" style="font-size:11px">
-                                        @if($state === 'matched')<span style="color:var(--accent)"><i class="fa fa-circle-check"></i> Sesuai</span>
-                                        @elseif($state === 'mismatch')<span class="text-danger"><i class="fa fa-circle-xmark"></i> Tidak sesuai</span>
-                                        @else<span style="color:var(--text-muted)">Belum diperiksa</span>@endif
+                                        @if($state === 'matched')<span style="color:var(--accent)"><i class="fa fa-circle-check"></i> Matched</span>
+                                        @elseif($state === 'mismatch')<span class="text-danger"><i class="fa fa-circle-xmark"></i> Mismatch</span>
+                                        @else<span style="color:var(--text-muted)">Not inspected</span>@endif
                                     </div>
                                 </td>
                                 <td>
                                     @if($receiving)
-                                        <input type="text" class="form-control form-control-sm bt-note mb-1" maxlength="255" value="{{ $item->receive_note }}" placeholder="Catatan (opsional)" aria-label="Catatan barang">
+                                        <input type="text" class="form-control form-control-sm bt-note mb-1" maxlength="255" value="{{ $item->receive_note }}" placeholder="Note (optional)" aria-label="Item note">
                                         <label class="btn btn-secondary btn-sm mb-1" style="font-size:11.5px">
                                             <i class="fa fa-camera me-1"></i> Tambah Foto
                                             <input type="file" class="d-none bt-photo" accept="image/*" capture="environment" multiple data-url="{{ route('branch-transfer.photos.store', [$transfer->id, $item->id]) }}">
@@ -271,7 +271,7 @@
                                                     <img src="{{ $photoUrl }}" alt="Foto {{ $stock?->masterProduct?->code }}" style="width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px solid var(--border-color, #e5e7eb)">
                                                 </a>
                                                 @if($receiving && (int) $photo->uploaded_by === (int) auth()->id())
-                                                    <button type="button" class="btn-icon danger position-absolute" style="top:-6px;right:-6px;width:18px;height:18px;font-size:9px" title="Hapus foto" onclick="btDeletePhoto('{{ route('branch-transfer.photos.destroy', [$transfer->id, $item->id, $photo->id]) }}', this)"><i class="fa fa-xmark"></i></button>
+                                                    <button type="button" class="btn-icon danger position-absolute" style="top:-6px;right:-6px;width:18px;height:18px;font-size:9px" title="Delete photo" onclick="btDeletePhoto('{{ route('branch-transfer.photos.destroy', [$transfer->id, $item->id, $photo->id]) }}', this)"><i class="fa fa-xmark"></i></button>
                                                 @endif
                                             </span>
                                         @endforeach
@@ -284,8 +284,8 @@
             </table>
         </div>
         <div class="bt-legend">
-            <span><span class="bt-kind bt-kind-material">Material</span> diambil dari saldo gudang asal dan menambah saldo gudang tujuan (harga saat dikirim)</span>
-            <span><span class="bt-kind bt-kind-serial">Ber-SN</span> unit yang sama pindah gudang</span>
+            <span><span class="bt-kind bt-kind-material">Material</span> taken from the source warehouse balance and added to the target warehouse balance (cost at shipment)</span>
+            <span><span class="bt-kind bt-kind-serial">Serialized</span> the same unit moves warehouse</span>
         </div>
     </div>
 </div>
@@ -294,14 +294,14 @@
 {{-- Bilah aksi pemeriksaan --}}
 <div class="bt-actionbar" id="bt-actionbar">
     <div class="d-flex gap-3">
-        <div class="bt-ab-stat"><div class="n" id="bt-ab-checked">0/{{ $transfer->items->count() }}</div><div class="l">Diperiksa</div></div>
-        <div class="bt-ab-stat"><div class="n" id="bt-ab-ok" style="color:var(--accent)">0</div><div class="l">Sesuai</div></div>
-        <div class="bt-ab-stat"><div class="n" id="bt-ab-bad" style="color:var(--danger)">0</div><div class="l">Tidak sesuai</div></div>
+        <div class="bt-ab-stat"><div class="n" id="bt-ab-checked">0/{{ $transfer->items->count() }}</div><div class="l">Inspected</div></div>
+        <div class="bt-ab-stat"><div class="n" id="bt-ab-ok" style="color:var(--accent)">0</div><div class="l">Matched</div></div>
+        <div class="bt-ab-stat"><div class="n" id="bt-ab-bad" style="color:var(--danger)">0</div><div class="l">Mismatch</div></div>
     </div>
     <div class="bt-sub" id="bt-ab-hint"></div>
     <div class="bt-ab-actions">
-        <button type="button" class="btn btn-outline-secondary btn-sm" id="bt-inspect-btn" onclick="btInspect(false)"><i class="fa fa-save me-1"></i> Simpan Pemeriksaan</button>
-        <button type="button" class="btn btn-primary btn-sm" id="bt-receive-btn" onclick="btInspect(true)"><i class="fa fa-box-open me-1"></i> Selesaikan Penerimaan</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="bt-inspect-btn" onclick="btInspect(false)"><i class="fa fa-save me-1"></i> Save Inspection</button>
+        <button type="button" class="btn btn-primary btn-sm" id="bt-receive-btn" onclick="btInspect(true)"><i class="fa fa-box-open me-1"></i> Complete Receipt</button>
     </div>
 </div>
 @endif
@@ -319,23 +319,23 @@ function btFail(xhr, fallback) {
 }
 
 function btShip() {
-    Swal.fire({ title: 'Kirim barang?', text: 'Stok keluar dari gudang asal dan tercatat dalam pengiriman. Dokumen tidak bisa diubah lagi.', icon: 'question', showCancelButton: true, confirmButtonText: 'Ya, Kirim', cancelButtonText: 'Batal' })
+    Swal.fire({ title: 'Ship goods?', text: 'Stock leaves the source warehouse and is recorded as in transit. The document can no longer be changed.', icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, Ship', cancelButtonText: 'Cancel' })
         .then(function(r) {
             if (!r.isConfirmed) return;
             $('#bt-ship-btn').prop('disabled', true);
             $.ajax({ url: '{{ route("branch-transfer.ship", $transfer->id) }}', method: 'POST', headers: btCsrf })
                 .done(function(res) { toastr.success(res.message); setTimeout(function() { location.reload(); }, 700); })
-                .fail(function(xhr) { btFail(xhr, 'Gagal mengirim.'); $('#bt-ship-btn').prop('disabled', false); });
+                .fail(function(xhr) { btFail(xhr, 'Failed to ship.'); $('#bt-ship-btn').prop('disabled', false); });
         });
 }
 
 function btDelete() {
-    Swal.fire({ title: 'Hapus draft?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' })
+    Swal.fire({ title: 'Delete draft?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Delete', cancelButtonText: 'Cancel' })
         .then(function(r) {
             if (!r.isConfirmed) return;
             $.ajax({ url: '{{ route("branch-transfer.destroy", $transfer->id) }}', method: 'DELETE', headers: btCsrf })
                 .done(function(res) { toastr.success(res.message); setTimeout(function() { location.href = '{{ route("branch-transfer.index") }}'; }, 600); })
-                .fail(function(xhr) { btFail(xhr, 'Gagal menghapus.'); });
+                .fail(function(xhr) { btFail(xhr, 'Failed to delete.'); });
         });
 }
 
@@ -357,12 +357,12 @@ function btLiveState() {
         var raw = $input.val();
         var $state = $(this).find('.bt-state');
         $(this).removeClass('is-matched is-mismatch');
-        if (raw === '') { $state.html('<span style="color:var(--text-muted)">Belum diperiksa</span>'); return; }
+        if (raw === '') { $state.html('<span style="color:var(--text-muted)">Not inspected</span>'); return; }
         checked++;
         var qty = Num.parseOrNull(raw) || 0;
         var match = Math.abs(qty - parseFloat($(this).data('qty'))) < 0.00005 && $(this).find('.bt-condition').is(':checked');
-        if (match) { ok++; $(this).addClass('is-matched'); $state.html('<span style="color:var(--accent)"><i class="fa fa-circle-check"></i> Sesuai</span>'); }
-        else { bad++; $(this).addClass('is-mismatch'); $state.html('<span class="text-danger"><i class="fa fa-circle-xmark"></i> Tidak sesuai</span>'); }
+        if (match) { ok++; $(this).addClass('is-matched'); $state.html('<span style="color:var(--accent)"><i class="fa fa-circle-check"></i> Matched</span>'); }
+        else { bad++; $(this).addClass('is-mismatch'); $state.html('<span class="text-danger"><i class="fa fa-circle-xmark"></i> Mismatch</span>'); }
     });
     $('#bt-to-warehouse').toggleClass('needs-value', !$('#bt-to-warehouse').val());
     $('#bt-ab-checked').text(checked + '/' + total);
@@ -370,9 +370,9 @@ function btLiveState() {
     $('#bt-ab-bad').text(bad);
     var ready = total > 0 && ok === total && $('#bt-to-warehouse').val();
     $('#bt-receive-btn').toggleClass('btn-primary', !!ready).toggleClass('btn-outline-primary', !ready);
-    $('#bt-ab-hint').html(!$('#bt-to-warehouse').val() ? '<i class="fa fa-warehouse me-1"></i>Pilih gudang tujuan dulu'
-        : (bad ? '<span class="text-danger">' + bad + ' barang tidak sesuai — penerimaan belum bisa diselesaikan</span>'
-        : (checked < total ? (total - checked) + ' barang belum diperiksa' : '<span style="color:var(--accent)"><i class="fa fa-circle-check me-1"></i>Semua sesuai, siap diterima</span>')));
+    $('#bt-ab-hint').html(!$('#bt-to-warehouse').val() ? '<i class="fa fa-warehouse me-1"></i>Select a target warehouse first'
+        : (bad ? '<span class="text-danger">' + bad + ' item(s) mismatched — the receipt cannot be completed yet</span>'
+        : (checked < total ? (total - checked) + ' item(s) not inspected' : '<span style="color:var(--accent)"><i class="fa fa-circle-check me-1"></i>All matched, ready to receive</span>')));
 }
 
 $(document).on('input change', '.bt-received, .bt-condition, #bt-to-warehouse', btLiveState);
@@ -396,14 +396,14 @@ function btInspect(thenReceive) {
         data: JSON.stringify({ to_warehouse_id: $('#bt-to-warehouse').val() || null, receive_note: $('#bt-receive-note').val(), items: items })
     }).done(function(res) {
         if (!thenReceive) { toastr.success(res.message); setTimeout(function() { location.reload(); }, 700); return; }
-        Swal.fire({ title: 'Selesaikan penerimaan?', text: 'Semua barang masuk ke gudang tujuan: material menambah saldo gudang tujuan, barang ber-SN tercatat di gudang tujuan. Dokumen tidak bisa diubah lagi.', icon: 'question', showCancelButton: true, confirmButtonText: 'Ya, Terima', cancelButtonText: 'Batal' })
+        Swal.fire({ title: 'Complete receipt?', text: 'All items enter the target warehouse: materials add to its balance, serialized items are recorded there. The document can no longer be changed.', icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, Receive', cancelButtonText: 'Cancel' })
             .then(function(r) {
                 if (!r.isConfirmed) { $btn.prop('disabled', false); return; }
                 $.ajax({ url: '{{ route("branch-transfer.receive", $transfer->id) }}', method: 'POST', headers: btCsrf })
                     .done(function(res2) { toastr.success(res2.message); setTimeout(function() { location.reload(); }, 700); })
-                    .fail(function(xhr) { btFail(xhr, 'Gagal menerima.'); $btn.prop('disabled', false); });
+                    .fail(function(xhr) { btFail(xhr, 'Failed to receive.'); $btn.prop('disabled', false); });
             });
-    }).fail(function(xhr) { btFail(xhr, 'Gagal menyimpan pemeriksaan.'); $btn.prop('disabled', false); });
+    }).fail(function(xhr) { btFail(xhr, 'Failed to save the inspection.'); $btn.prop('disabled', false); });
 }
 
 // Foto langsung tampil tanpa memuat ulang halaman (isian pemeriksaan yang belum disimpan tidak hilang).
@@ -413,23 +413,23 @@ $(document).on('change', '.bt-photo', function() {
     var $gallery = $(this).closest('td').find('.d-flex.flex-wrap');
     var fd = new FormData();
     Array.prototype.forEach.call(this.files, function(f) { fd.append('files[]', f); });
-    toastr.info('Mengunggah foto...');
+    toastr.info('Uploading photo...');
     $.ajax({ url: $(this).data('url'), method: 'POST', headers: btCsrf, data: fd, processData: false, contentType: false })
         .done(function(res) {
             toastr.success(res.message);
             (res.photos || []).forEach(function(p) {
                 $gallery.append('<span class="position-relative"><a href="' + p.url + '" target="_blank"><img src="' + p.url + '" alt="Foto barang" style="width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px solid var(--border-color, #e5e7eb)"></a>'
-                    + '<button type="button" class="btn-icon danger position-absolute" style="top:-6px;right:-6px;width:18px;height:18px;font-size:9px" title="Hapus foto" onclick="btDeletePhoto(\'' + p.delete_url + '\', this)"><i class="fa fa-xmark"></i></button></span>');
+                    + '<button type="button" class="btn-icon danger position-absolute" style="top:-6px;right:-6px;width:18px;height:18px;font-size:9px" title="Delete photo" onclick="btDeletePhoto(\'' + p.delete_url + '\', this)"><i class="fa fa-xmark"></i></button></span>');
             });
         })
-        .fail(function(xhr) { btFail(xhr, 'Gagal mengunggah foto.'); })
+        .fail(function(xhr) { btFail(xhr, 'Failed to upload the photo.'); })
         .always(function() { input.value = ''; });
 });
 
 function btDeletePhoto(url, btn) {
     $.ajax({ url: url, method: 'DELETE', headers: btCsrf })
         .done(function(res) { toastr.success(res.message); $(btn).closest('span.position-relative').remove(); })
-        .fail(function(xhr) { btFail(xhr, 'Gagal menghapus foto.'); });
+        .fail(function(xhr) { btFail(xhr, 'Failed to delete the photo.'); });
 }
 </script>
 @endsection

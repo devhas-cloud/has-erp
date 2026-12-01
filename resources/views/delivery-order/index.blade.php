@@ -7,13 +7,13 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">Delivery Order</h1>
-        <p class="page-header-sub">Surat jalan pengiriman barang milik project ke customer — simpan draft, lalu posting oleh gudang saat barang berangkat</p>
+        <p class="page-header-sub">Delivery note for shipping project goods to the customer — save as draft, then the warehouse posts it when the goods leave</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <a href="{{ route('delivery-order.create') }}" class="btn-accent">
             <i class="fa fa-plus"></i>
-            <span>Buat Delivery Order</span>
+            <span>New Delivery Order</span>
         </a>
     </div>
     @endif
@@ -21,9 +21,9 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span><i class="fa-solid fa-truck me-2" style="color:var(--accent)"></i>Daftar Delivery Order</span>
+        <span><i class="fa-solid fa-truck me-2" style="color:var(--accent)"></i>Delivery Order List</span>
         <select id="do-status-filter" class="form-select form-select-sm" style="width:auto">
-            <option value="">Semua status</option>
+            <option value="">All statuses</option>
             @foreach(\App\Models\DeliveryOrder::STATUS_LABELS as $key => $label)
                 <option value="{{ $key }}">{{ $label }}</option>
             @endforeach
@@ -36,14 +36,14 @@
                     <tr>
                         <th style="width:50px">#</th>
                         <th>No. DO</th>
-                        <th>Tanggal Kirim</th>
+                        <th>Ship Date</th>
                         <th>Project</th>
-                        <th>Penerima</th>
-                        <th>Gudang</th>
-                        <th>Jalur</th>
-                        <th class="text-center">Jml Baris</th>
+                        <th>Recipient</th>
+                        <th>Warehouse</th>
+                        <th>Method</th>
+                        <th class="text-center">Lines</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:120px">Aksi</th>
+                        <th class="text-center" style="width:120px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -63,12 +63,12 @@ let doTable = null;
 function doEsc(s) { return $('<div>').text(s == null ? '' : s).html(); }
 
 function doDelete(id) {
-    Swal.fire({ title: 'Hapus Delivery Order?', text: 'Draft akan dihapus permanen.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' })
+    Swal.fire({ title: 'Delete Delivery Order?', text: 'The draft will be permanently deleted.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Yes, Delete', cancelButtonText: 'Cancel' })
         .then(function(result) {
             if (!result.isConfirmed) return;
             $.ajax({ url: doDeleteUrl.replace('__ID__', id), method: 'DELETE', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' } })
                 .done(function(res) { toastr.success(res.message || 'Dihapus.'); doTable.ajax.reload(); })
-                .fail(function(xhr) { toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus.'); });
+                .fail(function(xhr) { toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete.'); });
         });
 }
 
@@ -94,13 +94,13 @@ $(document).ready(function() {
                 render: function(data, type, row) {
                     var btn = '<div class="d-flex justify-content-center gap-1">';
                     btn += '<a href="' + doShowUrl.replace('__ID__', data) + '" class="btn-icon" title="Detail"><i class="fa fa-eye"></i></a>';
-                    btn += '<a href="' + doPdfUrl.replace('__ID__', data) + '" target="_blank" class="btn-icon" title="Surat Jalan"><i class="fa fa-file-pdf"></i></a>';
+                    btn += '<a href="' + doPdfUrl.replace('__ID__', data) + '" target="_blank" class="btn-icon" title="Delivery Note"><i class="fa fa-file-pdf"></i></a>';
                     if (row.status === 'draft') {
                         @if($canUpdate)
                         btn += '<a href="' + doEditUrl.replace('__ID__', data) + '" class="btn-icon" title="Edit"><i class="fa-solid fa-pen"></i></a>';
                         @endif
                         @if($canDelete)
-                        btn += '<button class="btn-icon danger" title="Hapus" onclick="doDelete(' + data + ')"><i class="fa fa-trash-can"></i></button>';
+                        btn += '<button class="btn-icon danger" title="Delete" onclick="doDelete(' + data + ')"><i class="fa fa-trash-can"></i></button>';
                         @endif
                     }
                     return btn + '</div>';

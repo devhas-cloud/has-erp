@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Lengkapi Data Stok')
-@section('page-title', 'Lengkapi Data Stok')
+@section('title', 'Complete Stock Data')
+@section('page-title', 'Complete Stock Data')
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Lengkapi Data Stok</h1>
-        <p class="page-header-sub">Isi SN, batch / No. MFG, kedaluwarsa, dan garansi barang yang sudah masuk stok. Unit barang ber-SN tanpa SN belum bisa dikirim, diretur, atau dipakai.</p>
+        <h1 class="page-header-title">Complete Stock Data</h1>
+        <p class="page-header-sub">Enter serial numbers, batch / lot numbers, expiry dates and warranties for items already in stock. Serialized units without a serial number cannot be shipped, returned or consumed.</p>
     </div>
 </div>
 
@@ -15,17 +15,17 @@
     <div class="card-body-custom">
         <div class="row g-2 align-items-end">
             <div class="col-md-3">
-                <label class="form-label" for="sd-show">Tampilkan</label>
+                <label class="form-label" for="sd-show">Show</label>
                 <select id="sd-show" class="form-select form-select-sm">
-                    <option value="missing_serial" @selected($filters['show'] === 'missing_serial')>Unit SN belum diisi</option>
-                    <option value="incomplete" @selected($filters['show'] === 'incomplete')>Data belum lengkap (SN / batch / kedaluwarsa / garansi)</option>
-                    <option value="all" @selected($filters['show'] === 'all')>Semua stok yang ada</option>
+                    <option value="missing_serial" @selected($filters['show'] === 'missing_serial')>Units missing serial no.</option>
+                    <option value="incomplete" @selected($filters['show'] === 'incomplete')>Incomplete data (serial / batch / expiry / warranty)</option>
+                    <option value="all" @selected($filters['show'] === 'all')>All stock on hand</option>
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label" for="sd-warehouse">Gudang</label>
+                <label class="form-label" for="sd-warehouse">Warehouse</label>
                 <select id="sd-warehouse" class="form-select form-select-sm">
-                    <option value="">Semua gudang</option>
+                    <option value="">All warehouses</option>
                     @foreach($warehouses as $w)
                         <option value="{{ $w->id }}" @selected($filters['warehouse_id'] === $w->id)>{{ $w->code }} — {{ $w->name }}</option>
                     @endforeach
@@ -33,10 +33,10 @@
             </div>
             <div class="col-md-6" style="font-size:12.5px;color:var(--text-muted)">
                 @if($receipt)
-                    Hanya barang dari penerimaan <strong>{{ $receipt->receipt_number }}</strong> —
-                    <a href="{{ route('stock-detail.index') }}">tampilkan semua</a><br>
+                    Only items from Goods Receipt <strong>{{ $receipt->receipt_number }}</strong> —
+                    <a href="{{ route('stock-detail.index') }}">show all</a><br>
                 @endif
-                <i class="fa fa-barcode me-1"></i>Total unit SN belum diisi: <strong id="sd-missing-total">{{ $missingTotal }}</strong>
+                <i class="fa fa-barcode me-1"></i>Units missing serial no.: <strong id="sd-missing-total">{{ $missingTotal }}</strong>
             </div>
         </div>
     </div>
@@ -44,11 +44,11 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span><i class="fa-solid fa-barcode me-2" style="color:var(--accent)"></i>Baris Stok</span>
+        <span><i class="fa-solid fa-barcode me-2" style="color:var(--accent)"></i>Stock Lines</span>
         @if($canCreate)
         <div class="d-flex gap-2">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="sdOpenPaste()"><i class="fa fa-paste me-1"></i> Tempel Daftar SN</button>
-            <button type="button" class="btn btn-primary btn-sm" id="sd-save" onclick="sdSave()"><i class="fa fa-check me-1"></i> Simpan Perubahan</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sdOpenPaste()"><i class="fa fa-paste me-1"></i> Paste Serial Numbers</button>
+            <button type="button" class="btn btn-primary btn-sm" id="sd-save" onclick="sdSave()"><i class="fa fa-check me-1"></i> Save Changes</button>
         </div>
         @endif
     </div>
@@ -57,21 +57,21 @@
             <table id="sd-table" class="table table-custom align-middle mb-0" style="width:100%">
                 <thead>
                     <tr>
-                        <th>Produk</th>
-                        <th>Posisi</th>
+                        <th>Product</th>
+                        <th>Location</th>
                         <th class="text-end">Qty</th>
-                        <th style="min-width:160px">SN</th>
-                        <th style="min-width:140px">Batch / No. MFG</th>
-                        <th style="width:140px">Kedaluwarsa</th>
-                        <th style="width:140px">Garansi s/d</th>
-                        <th style="min-width:160px">Catatan</th>
+                        <th style="min-width:160px">Serial No.</th>
+                        <th style="min-width:140px">Batch / Lot No.</th>
+                        <th style="width:140px">Expiry Date</th>
+                        <th style="width:140px">Warranty Until</th>
+                        <th style="min-width:160px">Note</th>
                         <th style="width:50px"></th>
                     </tr>
                 </thead>
             </table>
         </div>
         <div class="px-2 pt-2" style="font-size:12px;color:var(--text-muted)">
-            <i class="fa fa-circle-info me-1"></i>Perubahan SN, batch, kedaluwarsa, dan garansi tercatat di riwayat stok. Data barang yang sudah keluar tidak bisa diubah.
+            <i class="fa fa-circle-info me-1"></i>Changes to serial, batch, expiry and warranty are recorded in the stock history. Data of issued items cannot be changed.
         </div>
     </div>
 </div>
@@ -82,16 +82,16 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title"><i class="fa fa-paste me-2" style="color:var(--accent)"></i>Tempel Daftar SN</h6>
+                <h6 class="modal-title"><i class="fa fa-paste me-2" style="color:var(--accent)"></i>Paste Serial Numbers</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p style="font-size:13px;color:var(--text-muted)">Satu SN per baris. SN diisikan berurutan ke unit barang ber-SN yang SN-nya masih kosong di halaman tabel saat ini. Periksa lalu klik <strong>Simpan Perubahan</strong>.</p>
+                <p style="font-size:13px;color:var(--text-muted)">One serial number per line. They are filled in order into serialized units without a serial number on the current table page. Review, then click <strong>Save Changes</strong>.</p>
                 <textarea id="sd-paste" class="form-control" rows="10" placeholder="SN-0001&#10;SN-0002"></textarea>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="sdApplyPaste()">Isikan</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="sdApplyPaste()">Fill In</button>
             </div>
         </div>
     </div>
@@ -126,7 +126,7 @@ function sdSave() {
         });
         if (changed) rows.push(row);
     });
-    if (!rows.length) { toastr.info('Belum ada perubahan.'); return; }
+    if (!rows.length) { toastr.info('No changes yet.'); return; }
 
     $('#sd-save').prop('disabled', true);
     $.ajax({
@@ -134,11 +134,11 @@ function sdSave() {
         data: JSON.stringify({ rows: rows }),
         headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
     }).done(function(res) {
-        toastr.success(res.message || 'Tersimpan.');
+        toastr.success(res.message || 'Saved.');
         $('#sd-missing-total').text(res.missing_total);
         sdTable.ajax.reload(null, false);
     }).fail(function(xhr) {
-        var msg = 'Gagal menyimpan.';
+        var msg = 'Failed to save.';
         if (xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
         if (xhr.responseJSON && xhr.responseJSON.errors) msg = xhr.responseJSON.errors[Object.keys(xhr.responseJSON.errors)[0]][0];
         toastr.error(msg);
@@ -159,8 +159,8 @@ function sdApplyPaste() {
         if ($(this).val().trim() === '') { $(this).val(list.shift()).addClass('is-valid'); filled++; }
     });
     sdPasteModal.hide();
-    toastr[filled ? 'success' : 'warning'](filled ? filled + ' SN diisikan. Klik Simpan Perubahan.' : 'Tidak ada unit SN kosong di halaman ini.');
-    if (list.length) toastr.warning(list.length + ' SN tersisa karena unit kosong di halaman ini sudah habis.');
+    toastr[filled ? 'success' : 'warning'](filled ? filled + ' serial number(s) filled in. Click Save Changes.' : 'No units without a serial number on this page.');
+    if (list.length) toastr.warning(list.length + ' serial number(s) left over: no more empty units on this page.');
 }
 
 $(document).ready(function() {
@@ -181,21 +181,21 @@ $(document).ready(function() {
         createdRow: function(row, data) { $(row).attr('data-id', data.id); },
         columns: [
             { data: 'product_code', render: function(d, t, r) {
-                return '<div class="fw-semibold" style="font-size:13px">' + sdEsc(d) + '</div><div style="font-size:11.5px;color:var(--text-muted)">' + sdEsc(r.product_name) + ' &middot; ' + (r.serialized ? 'Barang ber-SN' : 'Material') + '</div>';
+                return '<div class="fw-semibold" style="font-size:13px">' + sdEsc(d) + '</div><div style="font-size:11.5px;color:var(--text-muted)">' + sdEsc(r.product_name) + ' &middot; ' + (r.serialized ? 'Serialized' : 'Material') + '</div>';
             } },
             { data: 'warehouse', render: function(d, t, r) {
-                return '<div style="font-size:12.5px">' + sdEsc(d) + '</div><div style="font-size:11.5px;color:var(--text-muted)">' + (r.project ? 'Project ' + sdEsc(r.project) : 'Stok bebas') + ' &middot; masuk ' + sdEsc(r.received_date) + '</div>';
+                return '<div style="font-size:12.5px">' + sdEsc(d) + '</div><div style="font-size:11.5px;color:var(--text-muted)">' + (r.project ? 'Project ' + sdEsc(r.project) : 'General Stock') + ' &middot; received ' + sdEsc(r.received_date) + '</div>';
             } },
             { data: 'qty', className: 'text-end' },
             { data: 'serial_number', render: function(d, t, r) {
-                return r.serialized ? sdInput('sd-serial', d, 'text', ' data-key="serial_number" maxlength="100" placeholder="SN belum diisi"') : '<span style="color:var(--text-muted);font-size:12px">— material</span>';
+                return r.serialized ? sdInput('sd-serial', d, 'text', ' data-key="serial_number" maxlength="100" placeholder="Serial no. not entered"') : '<span style="color:var(--text-muted);font-size:12px">— material</span>';
             } },
             { data: 'batch_number', render: function(d) { return sdInput('', d, 'text', ' data-key="batch_number" maxlength="100"'); } },
             { data: 'expiry_date', render: function(d) { return sdInput('', d, 'date', ' data-key="expiry_date"'); } },
             { data: 'warranty_until', render: function(d) { return sdInput('', d, 'date', ' data-key="warranty_until"'); } },
             { data: 'note', render: function(d) { return sdInput('', d, 'text', ' data-key="note" maxlength="255"'); } },
             { data: 'id', className: 'text-center', render: function(d) {
-                return '<a href="' + sdShowUrl.replace('__ID__', d) + '" class="btn-icon" title="Riwayat"><i class="fa fa-clock-rotate-left"></i></a>';
+                return '<a href="' + sdShowUrl.replace('__ID__', d) + '" class="btn-icon" title="History"><i class="fa fa-clock-rotate-left"></i></a>';
             } }
         ]
     });

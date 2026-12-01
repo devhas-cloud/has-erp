@@ -149,7 +149,7 @@ class MaterialRequestTemplateController extends Controller
 
         Log::record('create_material_request_template', 'Template Material "'.$template->name.'" dibuat oleh '.Auth::user()->display_name, MaterialRequest::MODULE_CODE, $template);
 
-        return response()->json(['success' => true, 'message' => 'Template "'.$template->name.'" tersimpan.', 'id' => $template->id]);
+        return response()->json(['success' => true, 'message' => 'Template "'.$template->name.'" saved.', 'id' => $template->id]);
     }
 
     public function update(Request $request, $id): JsonResponse
@@ -170,7 +170,7 @@ class MaterialRequestTemplateController extends Controller
 
         Log::record('update_material_request_template', 'Template Material "'.$template->name.'" diubah oleh '.Auth::user()->display_name, MaterialRequest::MODULE_CODE, $template);
 
-        return response()->json(['success' => true, 'message' => 'Template "'.$template->name.'" diperbarui.', 'id' => $template->id]);
+        return response()->json(['success' => true, 'message' => 'Template "'.$template->name.'" updated.', 'id' => $template->id]);
     }
 
     public function duplicate($id): JsonResponse
@@ -195,7 +195,7 @@ class MaterialRequestTemplateController extends Controller
 
         Log::record('create_material_request_template', 'Template Material "'.$copy->name.'" diduplikat dari "'.$source->name.'" oleh '.Auth::user()->display_name, MaterialRequest::MODULE_CODE, $copy);
 
-        return response()->json(['success' => true, 'message' => 'Template diduplikat menjadi "'.$copy->name.'".', 'id' => $copy->id]);
+        return response()->json(['success' => true, 'message' => 'Template duplicated as "'.$copy->name.'".', 'id' => $copy->id]);
     }
 
     public function destroy($id): JsonResponse
@@ -206,12 +206,12 @@ class MaterialRequestTemplateController extends Controller
 
         Log::record('delete_material_request_template', 'Template Material "'.$name.'" dihapus oleh '.Auth::user()->display_name, MaterialRequest::MODULE_CODE);
 
-        return response()->json(['success' => true, 'message' => 'Template "'.$name.'" dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Template "'.$name.'" deleted.']);
     }
 
     private function copyName(string $name): string
     {
-        $base = mb_substr($name, 0, 140).' (Salinan';
+        $base = mb_substr($name, 0, 140).' (Copy';
         $candidate = $base.')';
         for ($n = 2; MaterialRequestTemplate::where('name', $candidate)->exists(); $n++) {
             $candidate = $base.' '.$n.')';
@@ -231,17 +231,17 @@ class MaterialRequestTemplateController extends Controller
             'items.*.qty' => 'required|numeric|gt:0',
             'items.*.note' => 'nullable|string|max:255',
         ], [
-            'name.required' => 'Nama template wajib diisi.',
-            'name.unique' => 'Nama template sudah dipakai.',
-            'items.required' => 'Tambahkan minimal satu material.',
-            'items.*.master_product_id.distinct' => 'Material yang sama tidak boleh ada dua kali dalam satu template.',
+            'name.required' => 'Template name is required.',
+            'name.unique' => 'Template name is already used.',
+            'items.required' => 'Add at least one material.',
+            'items.*.master_product_id.distinct' => 'The same material cannot appear twice in one template.',
         ]);
 
         $products = MasterProduct::whereIn('id', collect($validated['items'])->pluck('master_product_id'))->get()->keyBy('id');
         foreach ($validated['items'] as $row) {
             $product = $products[$row['master_product_id']];
             if (! $product->isMaterial() && abs($row['qty'] - round($row['qty'])) >= 0.00005) {
-                abort(response()->json(['success' => false, 'message' => $product->code.' adalah barang ber-SN; qty harus bilangan bulat.'], 422));
+                abort(response()->json(['success' => false, 'message' => $product->code.' is a serialized item; qty must be a whole number.'], 422));
             }
         }
 

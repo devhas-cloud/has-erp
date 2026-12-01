@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Serah Terima Material')
-@section('page-title', 'Serah Terima Material')
+@section('title', 'Material Handover')
+@section('page-title', 'Material Handover')
 
 @section('styles')
 @include('partials.list-toolbar')
@@ -10,13 +10,13 @@
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Serah Terima Material</h1>
-        <p class="page-header-sub">Material dari gudang yang diserahkan ke produksi project</p>
+        <h1 class="page-header-title">Material Handover</h1>
+        <p class="page-header-sub">Materials handed over from the warehouse to project production</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <a href="{{ route('material-handover.create') }}" class="btn-accent">
-            <span>Serah Terima</span>
+            <span>New Handover</span>
             @if($pendingCount > 0)<span class="badge rounded-pill ms-1" style="background:#fff;color:var(--accent)">{{ $pendingCount }}</span>@endif
         </a>
     </div>
@@ -25,37 +25,37 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span>Daftar Serah Terima</span>
+        <span>Handover List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="list-toolbar" id="mh-toolbar">
             <div class="lt-search">
                 <i class="fa fa-magnifying-glass"></i>
-                <input type="search" class="form-control" data-search placeholder="Cari no. serah terima, MR, project, SN…" autocomplete="off">
-                <button type="button" class="lt-clear" title="Hapus pencarian"><i class="fa fa-xmark"></i></button>
+                <input type="search" class="form-control" data-search placeholder="Search handover no., MR, project, serial…" autocomplete="off">
+                <button type="button" class="lt-clear" title="Clear search"><i class="fa fa-xmark"></i></button>
             </div>
             <select class="form-select" data-filter="project" data-searchable aria-label="Project">
-                <option value="">Semua Project</option>
+                <option value="">All Projects</option>
                 @foreach($projects as $p)
                     <option value="{{ $p->id }}">{{ $p->project_number }} — {{ $p->project_name }}</option>
                 @endforeach
             </select>
             @if($branches->count() > 1)
             <select class="form-select" data-filter="branch" aria-label="Branch">
-                <option value="">Semua Branch</option>
+                <option value="">All Branches</option>
                 @foreach($branches as $b)
                     <option value="{{ $b->id }}">{{ $b->name }}</option>
                 @endforeach
             </select>
             @endif
-            <div class="lt-date" title="Tanggal serah terima">
-                <input type="date" class="form-control" data-filter="date_from" aria-label="Dari tanggal">
+            <div class="lt-date" title="Handover date">
+                <input type="date" class="form-control" data-filter="date_from" aria-label="From date">
                 <span>–</span>
-                <input type="date" class="form-control" data-filter="date_to" aria-label="Sampai tanggal">
+                <input type="date" class="form-control" data-filter="date_to" aria-label="To date">
             </div>
-            <select class="form-select" data-filter="mine" aria-label="Pencatat">
-                <option value="">Semua Pencatat</option>
-                <option value="1">Dicatat oleh Saya</option>
+            <select class="form-select" data-filter="mine" aria-label="Recorded by">
+                <option value="">All Recorders</option>
+                <option value="1">Recorded by Me</option>
             </select>
             <button type="button" class="btn btn-sm btn-outline-secondary lt-reset" data-reset disabled>Reset <span class="badge rounded-pill ms-1" style="display:none">0</span></button>
         </div>
@@ -64,14 +64,14 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>No. Serah Terima</th>
-                        <th>Tanggal</th>
+                        <th>Handover No.</th>
+                        <th>Date</th>
                         <th>Material Request</th>
                         <th>Project</th>
                         <th>Branch</th>
-                        <th class="text-center">Baris</th>
-                        <th class="text-end">Nilai</th>
-                        <th class="text-center" style="width:70px">Aksi</th>
+                        <th class="text-center">Lines</th>
+                        <th class="text-end">Value</th>
+                        <th class="text-center" style="width:70px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -93,8 +93,8 @@ $(document).ready(function() {
     mhTable = $('#mh-table').DataTable({
         layout: ListToolbar.layout,
         language: {
-            zeroRecords: '<span style="color:var(--text-muted)">Tidak ada serah terima yang cocok dengan pencarian / filter.</span>',
-            emptyTable: '<span style="color:var(--text-muted)">Belum ada serah terima.</span>'
+            zeroRecords: '<span style="color:var(--text-muted)">No handovers match the search / filters.</span>',
+            emptyTable: '<span style="color:var(--text-muted)">No handovers yet.</span>'
         },
         processing: true,
         serverSide: true,

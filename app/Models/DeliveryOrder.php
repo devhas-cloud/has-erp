@@ -23,7 +23,7 @@ class DeliveryOrder extends Model
 
     public const STATUS_LABELS = [
         self::STATUS_DRAFT => 'Draft',
-        self::STATUS_POSTED => 'Terkirim',
+        self::STATUS_POSTED => 'Shipped',
     ];
 
     protected $fillable = [
@@ -108,7 +108,7 @@ class DeliveryOrder extends Model
     {
         return match ($this->status) {
             self::STATUS_DRAFT => '<span class="status-badge" style="background:var(--info-soft);color:#1e40af;">Draft</span>',
-            self::STATUS_POSTED => '<span class="status-badge status-active">Terkirim</span>',
+            self::STATUS_POSTED => '<span class="status-badge status-active">Shipped</span>',
             default => '<span class="status-badge">'.ucfirst($this->status).'</span>',
         };
     }

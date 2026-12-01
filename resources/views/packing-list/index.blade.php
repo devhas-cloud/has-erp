@@ -11,13 +11,13 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">Packing List</h1>
-        <p class="page-header-sub">Barang milik project yang dikemas per koli untuk dikirim lewat Delivery Order</p>
+        <p class="page-header-sub">Project goods packed per package for shipment via Delivery Order</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <a href="{{ route('packing-list.create') }}" class="btn-accent">
             <i class="fa fa-plus"></i>
-            <span>Buat Packing List</span>
+            <span>New Packing List</span>
         </a>
     </div>
     @endif
@@ -25,43 +25,43 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-box me-2" style="color:var(--accent)"></i>Daftar Packing List</span>
+        <span><i class="fa-solid fa-box me-2" style="color:var(--accent)"></i>Packing List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="list-toolbar" id="pkl-toolbar">
             <div class="lt-search">
                 <i class="fa fa-magnifying-glass"></i>
-                <input type="search" class="form-control" data-search placeholder="Cari no. PKL, project, penerima, PO, SN…" autocomplete="off">
-                <button type="button" class="lt-clear" title="Hapus pencarian"><i class="fa fa-xmark"></i></button>
+                <input type="search" class="form-control" data-search placeholder="Search PKL no., project, recipient, PO, serial…" autocomplete="off">
+                <button type="button" class="lt-clear" title="Clear search"><i class="fa fa-xmark"></i></button>
             </div>
             <select class="form-select" data-filter="status" aria-label="Status">
-                <option value="">Semua Status</option>
+                <option value="">All Statuses</option>
                 @foreach(\App\Models\PackingList::STATUS_LABELS as $key => $label)
                     <option value="{{ $key }}">{{ $label }}</option>
                 @endforeach
             </select>
             <select class="form-select" data-filter="project" data-searchable aria-label="Project">
-                <option value="">Semua Project</option>
+                <option value="">All Projects</option>
                 @foreach($projects as $p)
                     <option value="{{ $p->id }}">{{ $p->project_number }} — {{ $p->project_name }}</option>
                 @endforeach
             </select>
             @if($warehouses->count() > 1)
-            <select class="form-select" data-filter="warehouse" aria-label="Gudang">
-                <option value="">Semua Gudang</option>
+            <select class="form-select" data-filter="warehouse" aria-label="Warehouse">
+                <option value="">All Warehouses</option>
                 @foreach($warehouses as $w)
                     <option value="{{ $w->id }}">{{ $w->code }} — {{ $w->name }}</option>
                 @endforeach
             </select>
             @endif
-            <div class="lt-date" title="Tanggal pengiriman">
-                <input type="date" class="form-control" data-filter="date_from" aria-label="Dari tanggal">
+            <div class="lt-date" title="Shipment date">
+                <input type="date" class="form-control" data-filter="date_from" aria-label="From date">
                 <span>–</span>
-                <input type="date" class="form-control" data-filter="date_to" aria-label="Sampai tanggal">
+                <input type="date" class="form-control" data-filter="date_to" aria-label="To date">
             </div>
-            <select class="form-select" data-filter="mine" aria-label="Pembuat">
-                <option value="">Semua Pembuat</option>
-                <option value="1">Dibuat oleh Saya</option>
+            <select class="form-select" data-filter="mine" aria-label="Creator">
+                <option value="">All Creators</option>
+                <option value="1">Created by Me</option>
             </select>
             <button type="button" class="btn btn-sm btn-outline-secondary lt-reset" data-reset disabled><i class="fa fa-rotate-left me-1"></i>Reset <span class="badge rounded-pill ms-1" style="display:none">0</span></button>
         </div>
@@ -71,15 +71,15 @@
                     <tr>
                         <th style="width:50px">#</th>
                         <th>No. PKL</th>
-                        <th>Tgl Kirim</th>
+                        <th>Ship Date</th>
                         <th>Project</th>
-                        <th>Penerima</th>
-                        <th>Gudang</th>
-                        <th class="text-center">Koli</th>
-                        <th class="text-end">Berat (kg)</th>
+                        <th>Recipient</th>
+                        <th>Warehouse</th>
+                        <th class="text-center">Packages</th>
+                        <th class="text-end">Weight (kg)</th>
                         <th>DO</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:70px">Aksi</th>
+                        <th class="text-center" style="width:70px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -101,8 +101,8 @@ $(document).ready(function() {
     pklTable = $('#pkl-table').DataTable({
         layout: ListToolbar.layout,
         language: {
-            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>Tidak ada Packing List yang cocok dengan pencarian / filter.</span>',
-            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>Belum ada Packing List.</span>'
+            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>No Packing Lists match the search / filters.</span>',
+            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>No Packing Lists yet.</span>'
         },
         processing: true,
         serverSide: true,

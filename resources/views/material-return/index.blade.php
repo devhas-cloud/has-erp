@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Retur Material Produksi')
-@section('page-title', 'Retur Material Produksi')
+@section('title', 'Production Material Return')
+@section('page-title', 'Production Material Return')
 
 @section('styles')
 @include('partials.list-toolbar')
@@ -10,14 +10,14 @@
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Retur Material Produksi</h1>
-        <p class="page-header-sub">Material sisa produksi yang dikembalikan ke gudang asal sebagai stok bebas</p>
+        <h1 class="page-header-title">Production Material Return</h1>
+        <p class="page-header-sub">Leftover production materials returned to their source warehouse as general stock</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <a href="{{ route('material-return.create') }}" class="btn-accent">
             <i class="fa fa-plus"></i>
-            <span>Catat Retur</span>
+            <span>New Return</span>
         </a>
     </div>
     @endif
@@ -25,37 +25,37 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-rotate-left me-2" style="color:var(--accent)"></i>Daftar Retur Material</span>
+        <span><i class="fa-solid fa-rotate-left me-2" style="color:var(--accent)"></i>Material Return List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="list-toolbar" id="mr-toolbar">
             <div class="lt-search">
                 <i class="fa fa-magnifying-glass"></i>
-                <input type="search" class="form-control" data-search placeholder="Cari no. retur, material, SN, project…" autocomplete="off">
-                <button type="button" class="lt-clear" title="Hapus pencarian"><i class="fa fa-xmark"></i></button>
+                <input type="search" class="form-control" data-search placeholder="Search return no., material, serial, project…" autocomplete="off">
+                <button type="button" class="lt-clear" title="Clear search"><i class="fa fa-xmark"></i></button>
             </div>
             <select class="form-select" data-filter="status" aria-label="Status">
-                <option value="">Semua Status</option>
+                <option value="">All Statuses</option>
                 @foreach(\App\Models\MaterialReturn::STATUS_LABELS as $key => $label)
                     <option value="{{ $key }}">{{ $label }}</option>
                 @endforeach
             </select>
             @if($branches->count() > 1)
             <select class="form-select" data-filter="branch" aria-label="Branch">
-                <option value="">Semua Branch</option>
+                <option value="">All Branches</option>
                 @foreach($branches as $b)
                     <option value="{{ $b->id }}">{{ $b->name }}</option>
                 @endforeach
             </select>
             @endif
-            <div class="lt-date" title="Tanggal retur">
-                <input type="date" class="form-control" data-filter="date_from" aria-label="Dari tanggal">
+            <div class="lt-date" title="Return date">
+                <input type="date" class="form-control" data-filter="date_from" aria-label="From date">
                 <span>–</span>
-                <input type="date" class="form-control" data-filter="date_to" aria-label="Sampai tanggal">
+                <input type="date" class="form-control" data-filter="date_to" aria-label="To date">
             </div>
-            <select class="form-select" data-filter="mine" aria-label="Pencatat">
-                <option value="">Semua Pencatat</option>
-                <option value="1">Dicatat oleh Saya</option>
+            <select class="form-select" data-filter="mine" aria-label="Recorded by">
+                <option value="">All Recorders</option>
+                <option value="1">Recorded by Me</option>
             </select>
             <button type="button" class="btn btn-sm btn-outline-secondary lt-reset" data-reset disabled><i class="fa fa-rotate-left me-1"></i>Reset <span class="badge rounded-pill ms-1" style="display:none">0</span></button>
         </div>
@@ -64,13 +64,13 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>No. Retur</th>
-                        <th>Tanggal</th>
+                        <th>Return No.</th>
+                        <th>Date</th>
                         <th>Branch</th>
                         <th class="text-center">Item</th>
-                        <th class="text-end">Nilai</th>
+                        <th class="text-end">Value</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:70px">Aksi</th>
+                        <th class="text-center" style="width:70px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -92,8 +92,8 @@ $(document).ready(function() {
     mrTable = $('#mr-table').DataTable({
         layout: ListToolbar.layout,
         language: {
-            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>Tidak ada retur yang cocok dengan pencarian / filter.</span>',
-            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>Belum ada retur material.</span>'
+            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>No returns match the search / filters.</span>',
+            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>No material returns yet.</span>'
         },
         processing: true,
         serverSide: true,

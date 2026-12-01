@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Produksi')
-@section('page-title', 'Produksi')
+@section('title', 'Production')
+@section('page-title', 'Production')
 
 @section('styles')
 @include('partials.list-toolbar')
@@ -10,14 +10,14 @@
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Produksi</h1>
-        <p class="page-header-sub">Material di Produksi project yang dirakit menjadi barang jadi</p>
+        <h1 class="page-header-title">Production</h1>
+        <p class="page-header-sub">Project materials at production assembled into finished goods</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <a href="{{ route('production.create') }}" class="btn-accent">
             <i class="fa fa-plus"></i>
-            <span>Catat Produksi</span>
+            <span>New Production Order</span>
         </a>
     </div>
     @endif
@@ -25,43 +25,43 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-industry me-2" style="color:var(--accent)"></i>Daftar Produksi</span>
+        <span><i class="fa-solid fa-industry me-2" style="color:var(--accent)"></i>Production Orders</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="list-toolbar" id="mo-toolbar">
             <div class="lt-search">
                 <i class="fa fa-magnifying-glass"></i>
-                <input type="search" class="form-control" data-search placeholder="Cari no. produksi, barang jadi, project, SN…" autocomplete="off">
-                <button type="button" class="lt-clear" title="Hapus pencarian"><i class="fa fa-xmark"></i></button>
+                <input type="search" class="form-control" data-search placeholder="Search production no., finished good, project, serial…" autocomplete="off">
+                <button type="button" class="lt-clear" title="Clear search"><i class="fa fa-xmark"></i></button>
             </div>
             <select class="form-select" data-filter="status" aria-label="Status">
-                <option value="">Semua Status</option>
+                <option value="">All Statuses</option>
                 @foreach(\App\Models\Production::STATUS_LABELS as $key => $label)
                     <option value="{{ $key }}">{{ $label }}</option>
                 @endforeach
             </select>
             <select class="form-select" data-filter="project" data-searchable aria-label="Project">
-                <option value="">Semua Project</option>
+                <option value="">All Projects</option>
                 @foreach($projects as $p)
                     <option value="{{ $p->id }}">{{ $p->project_number }} — {{ $p->project_name }}</option>
                 @endforeach
             </select>
             @if($branches->count() > 1)
             <select class="form-select" data-filter="branch" aria-label="Branch">
-                <option value="">Semua Branch</option>
+                <option value="">All Branches</option>
                 @foreach($branches as $b)
                     <option value="{{ $b->id }}">{{ $b->name }}</option>
                 @endforeach
             </select>
             @endif
-            <div class="lt-date" title="Tanggal produksi">
-                <input type="date" class="form-control" data-filter="date_from" aria-label="Dari tanggal">
+            <div class="lt-date" title="Production date">
+                <input type="date" class="form-control" data-filter="date_from" aria-label="From date">
                 <span>–</span>
-                <input type="date" class="form-control" data-filter="date_to" aria-label="Sampai tanggal">
+                <input type="date" class="form-control" data-filter="date_to" aria-label="To date">
             </div>
-            <select class="form-select" data-filter="mine" aria-label="Pencatat">
-                <option value="">Semua Pencatat</option>
-                <option value="1">Dicatat oleh Saya</option>
+            <select class="form-select" data-filter="mine" aria-label="Recorded by">
+                <option value="">All Recorders</option>
+                <option value="1">Recorded by Me</option>
             </select>
             <button type="button" class="btn btn-sm btn-outline-secondary lt-reset" data-reset disabled><i class="fa fa-rotate-left me-1"></i>Reset <span class="badge rounded-pill ms-1" style="display:none">0</span></button>
         </div>
@@ -70,15 +70,15 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>No. Produksi</th>
-                        <th>Tanggal</th>
+                        <th>Production No.</th>
+                        <th>Date</th>
                         <th>Project</th>
-                        <th>Barang Jadi</th>
+                        <th>Finished Good</th>
                         <th class="text-end">Qty</th>
-                        <th>Gudang</th>
-                        <th class="text-end">Biaya</th>
+                        <th>Warehouse</th>
+                        <th class="text-end">Cost</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:70px">Aksi</th>
+                        <th class="text-center" style="width:70px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -100,8 +100,8 @@ $(document).ready(function() {
     moTable = $('#mo-table').DataTable({
         layout: ListToolbar.layout,
         language: {
-            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>Tidak ada produksi yang cocok dengan pencarian / filter.</span>',
-            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>Belum ada produksi.</span>'
+            zeroRecords: '<span style="color:var(--text-muted)"><i class="fa-solid fa-filter-circle-xmark me-1"></i>No production orders match the search / filters.</span>',
+            emptyTable: '<span style="color:var(--text-muted)"><i class="fa-solid fa-inbox me-1"></i>No production orders yet.</span>'
         },
         processing: true,
         serverSide: true,

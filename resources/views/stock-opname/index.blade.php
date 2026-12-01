@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Stock Opname')
-@section('page-title', 'Stock Opname')
+@section('title', 'Stock Count')
+@section('page-title', 'Stock Count')
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Stock Opname</h1>
-        <p class="page-header-sub">Hitung fisik stok per gudang (boleh sebagian produk). Selisih menjadi penyesuaian stok setelah diposting approver.</p>
+        <h1 class="page-header-title">Stock Count</h1>
+        <p class="page-header-sub">Physical inventory count per warehouse (partial counts allowed). Variances become stock adjustments once posted by an approver.</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <a href="{{ route('stock-opname.create') }}" class="btn-accent">
             <i class="fa fa-plus"></i>
-            <span>Buat Stock Opname</span>
+            <span>New Stock Count</span>
         </a>
     </div>
     @endif
@@ -21,7 +21,7 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-clipboard-list me-2" style="color:var(--accent)"></i>Daftar Stock Opname</span>
+        <span><i class="fa-solid fa-clipboard-list me-2" style="color:var(--accent)"></i>Stock Count List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
@@ -29,13 +29,13 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>No. Opname</th>
-                        <th>Tanggal</th>
-                        <th>Gudang</th>
-                        <th class="text-center">Jml Baris</th>
-                        <th>Dibuat Oleh</th>
+                        <th>Count No.</th>
+                        <th>Date</th>
+                        <th>Warehouse</th>
+                        <th class="text-center">Lines</th>
+                        <th>Created By</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:110px">Aksi</th>
+                        <th class="text-center" style="width:110px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -52,12 +52,12 @@ const soDeleteUrl = '{{ route("stock-opname.destroy", "__ID__") }}';
 let soTable = null;
 
 function soDelete(id) {
-    Swal.fire({ title: 'Hapus Stock Opname?', text: 'Draft akan dihapus permanen.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' })
+    Swal.fire({ title: 'Delete Stock Count?', text: 'The draft will be permanently deleted.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Yes, Delete', cancelButtonText: 'Cancel' })
         .then(function(result) {
             if (!result.isConfirmed) return;
             $.ajax({ url: soDeleteUrl.replace('__ID__', id), method: 'DELETE', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' } })
-                .done(function(res) { toastr.success(res.message || 'Dihapus.'); soTable.ajax.reload(); })
-                .fail(function(xhr) { toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus.'); });
+                .done(function(res) { toastr.success(res.message || 'Deleted.'); soTable.ajax.reload(); })
+                .fail(function(xhr) { toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete.'); });
         });
 }
 
@@ -86,7 +86,7 @@ $(document).ready(function() {
                         btn += '<a href="' + soEditUrl.replace('__ID__', data) + '" class="btn-icon" title="Edit"><i class="fa-solid fa-pen"></i></a>';
                         @endif
                         @if($canDelete)
-                        btn += '<button class="btn-icon danger" title="Hapus" onclick="soDelete(' + data + ')"><i class="fa fa-trash-can"></i></button>';
+                        btn += '<button class="btn-icon danger" title="Delete" onclick="soDelete(' + data + ')"><i class="fa fa-trash-can"></i></button>';
                         @endif
                     }
                     return btn + '</div>';

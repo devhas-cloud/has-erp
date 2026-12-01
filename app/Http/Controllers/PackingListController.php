@@ -145,7 +145,7 @@ class PackingListController extends Controller
 
         Log::record('create_packing_list', 'Packing List '.$pl->packing_number.' dibuat oleh '.Auth::user()->display_name, PackingList::MODULE_CODE, $pl);
 
-        return response()->json(['success' => true, 'message' => 'Packing List '.$pl->packing_number.' disimpan sebagai draft.', 'id' => $pl->id]);
+        return response()->json(['success' => true, 'message' => 'Packing List '.$pl->packing_number.' saved as draft.', 'id' => $pl->id]);
     }
 
     public function show($id)
@@ -161,7 +161,7 @@ class PackingListController extends Controller
     public function edit($id)
     {
         $pl = PackingList::with(['boxes.items.stock.masterProduct', 'boxes.items.stock.warehouse', 'boxes.items.stock.project'])->findOrFail($id);
-        abort_unless($pl->isDraft(), 403, 'Hanya Packing List Draft yang bisa diubah.');
+        abort_unless($pl->isDraft(), 403, 'Only Draft Packing Lists can be edited.');
 
         return view('packing-list.form', $this->formData($pl, $pl->project_id));
     }
@@ -170,7 +170,7 @@ class PackingListController extends Controller
     {
         $pl = PackingList::findOrFail($id);
         if (! $pl->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Hanya Packing List Draft yang bisa diubah.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Draft Packing Lists can be edited.'], 422);
         }
 
         $validated = $this->validatePacking($request, $pl->id);
@@ -181,20 +181,20 @@ class PackingListController extends Controller
             $this->syncBoxes($pl, $validated['boxes'], $validated['units']);
         });
 
-        return response()->json(['success' => true, 'message' => 'Packing List '.$pl->packing_number.' diperbarui.', 'id' => $pl->id]);
+        return response()->json(['success' => true, 'message' => 'Packing List '.$pl->packing_number.' updated.', 'id' => $pl->id]);
     }
 
     public function destroy($id): JsonResponse
     {
         $pl = PackingList::findOrFail($id);
         if (! $pl->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Hanya Packing List Draft yang bisa dihapus.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Draft Packing Lists can be deleted.'], 422);
         }
 
         $number = $pl->packing_number;
         $pl->delete();
 
-        return response()->json(['success' => true, 'message' => 'Packing List '.$number.' dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Packing List '.$number.' deleted.']);
     }
 
     /** Siap Kirim: cek ulang isi koli terhadap stok & pesanan PKL lain, lalu kunci. */
@@ -202,7 +202,7 @@ class PackingListController extends Controller
     {
         $pl = PackingList::with('boxes.items')->findOrFail($id);
         if (! $pl->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Packing List ini bukan Draft.'], 422);
+            return response()->json(['success' => false, 'message' => 'This Packing List is not a Draft.'], 422);
         }
 
         try {
@@ -217,7 +217,7 @@ class PackingListController extends Controller
 
         Log::record('ready_packing_list', 'Packing List '.$pl->packing_number.' Siap Kirim oleh '.Auth::user()->display_name, PackingList::MODULE_CODE, $pl);
 
-        return response()->json(['success' => true, 'message' => 'Packing List Siap Kirim. Barangnya dipesan untuk pengiriman.']);
+        return response()->json(['success' => true, 'message' => 'Packing List is Ready to Ship. The goods are reserved for shipment.']);
     }
 
     /** Buka kembali ke Draft (melepas pesanan) selama belum dimuat DO. */
@@ -225,15 +225,15 @@ class PackingListController extends Controller
     {
         $pl = PackingList::findOrFail($id);
         if (! $pl->isReady()) {
-            return response()->json(['success' => false, 'message' => 'Hanya Packing List Siap Kirim yang bisa dibuka kembali.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Ready to Ship Packing Lists can be reopened.'], 422);
         }
         if ($pl->delivery_order_id) {
-            return response()->json(['success' => false, 'message' => 'Packing List sudah dimuat Delivery Order. Keluarkan dari DO dulu.'], 422);
+            return response()->json(['success' => false, 'message' => 'The Packing List is already loaded on a Delivery Order. Remove it from the DO first.'], 422);
         }
 
         $pl->update(['status' => PackingList::STATUS_DRAFT, 'ready_by' => null, 'ready_at' => null]);
 
-        return response()->json(['success' => true, 'message' => 'Packing List dibuka kembali menjadi Draft. Pesanan stok dilepas.']);
+        return response()->json(['success' => true, 'message' => 'Packing List reopened as Draft. The stock reservation was released.']);
     }
 
     public function pdf(Request $request, $id)
@@ -301,10 +301,10 @@ class PackingListController extends Controller
             'boxes.*.stocks.*.stock_id' => 'required|integer',
             'boxes.*.stocks.*.qty' => 'required|numeric|gt:0',
         ], [
-            'boxes.required' => 'Tambahkan minimal satu koli.',
-            'boxes.*.description.required' => 'Deskripsi setiap koli wajib diisi.',
-            'boxes.*.stocks.required' => 'Setiap koli wajib berisi minimal satu barang dari stok.',
-            'boxes.*.stocks.min' => 'Setiap koli wajib berisi minimal satu barang dari stok.',
+            'boxes.required' => 'Add at least one package.',
+            'boxes.*.description.required' => 'Each package requires a description.',
+            'boxes.*.stocks.required' => 'Each package must contain at least one item from stock.',
+            'boxes.*.stocks.min' => 'Each package must contain at least one item from stock.',
         ]);
 
         try {

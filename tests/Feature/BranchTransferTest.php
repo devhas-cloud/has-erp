@@ -116,7 +116,7 @@ class BranchTransferTest extends TestCase
         $this->assertSame(2, StockLog::where('type', StockLog::TYPE_SHIP_OUT)->count());
 
         $this->actingAs($this->sender)->get(route('branch-transfer.pdf', $id))->assertOk();
-        $this->actingAs($this->headOffice)->get(route('stock-report.index'))->assertOk()->assertSee('Dalam Pengiriman Antar Branch')->assertSee('BT-26110001');
+        $this->actingAs($this->headOffice)->get(route('stock-report.index'))->assertOk()->assertSee('In Transit Between Branches')->assertSee('BT-26110001');
 
         // Pengirim tidak bisa menerima; penerima memeriksa, satu barang kurang -> tidak bisa diselesaikan.
         $items = $transfer->items()->orderBy('sort_order')->get();
@@ -149,7 +149,7 @@ class BranchTransferTest extends TestCase
             'to_warehouse_id' => $this->bdgWarehouse->id,
             'items' => [['id' => $items[0]->id, 'received_qty' => 40, 'condition_ok' => 1, 'receive_note' => null]],
         ])->assertOk()->assertJsonPath('ready', true);
-        $this->actingAs($this->receiver)->get(route('branch-transfer.show', $id))->assertOk()->assertSee('Selesaikan Penerimaan');
+        $this->actingAs($this->receiver)->get(route('branch-transfer.show', $id))->assertOk()->assertSee('Complete Receipt');
         $this->actingAs($this->receiver)->postJson(route('branch-transfer.receive', $id))->assertOk();
 
         $transfer->refresh();
@@ -163,13 +163,13 @@ class BranchTransferTest extends TestCase
         $this->assertSame(2, StockLog::where('type', StockLog::TYPE_SHIP_IN)->count());
         // Detail: material masuk saldo gudang tujuan (link kartu stok), barang ber-SN per unit.
         $this->actingAs($this->receiver)->get(route('branch-transfer.show', $transfer->id))->assertOk()
-            ->assertSee('Masuk saldo '.$this->bdgWarehouse->code)->assertSee('kartu stok')->assertSee('1 material')->assertSee('1 unit SN');
+            ->assertSee('Added to '.$this->bdgWarehouse->code.' balance')->assertSee('stock card')->assertSee('1 material')->assertSee('1 serialized unit(s)');
 
         // Dokumen terkunci.
         $this->actingAs($this->receiver)->postJson(route('branch-transfer.receive', $id))->assertStatus(422);
         $this->actingAs($this->receiver)->postJson(route('branch-transfer.photos.store', [$id, $items[1]->id]), ['files' => [UploadedFile::fake()->image('x.jpg')]])->assertStatus(422);
         $this->actingAs($this->sender)->deleteJson(route('branch-transfer.destroy', $id))->assertStatus(422);
-        $this->actingAs($this->sender)->get(route('branch-transfer.show', $id))->assertOk()->assertSee('Diterima');
+        $this->actingAs($this->sender)->get(route('branch-transfer.show', $id))->assertOk()->assertSee('Received');
     }
 
     public function test_branch_scoping_and_draft_editing(): void

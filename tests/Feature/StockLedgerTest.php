@@ -111,7 +111,7 @@ class StockLedgerTest extends TestCase
         $this->actingAs($this->user)->postJson(route('goods-receipt.store'), [
             'source_type' => 'po', 'source_id' => $po2->id, 'warehouse_id' => $this->warehouse->id,
             'items' => [['source_line_id' => $po2->items->first()->id, 'qty' => 1, 'destination' => 'warehouse', 'serial_numbers' => ['A2']]],
-        ])->assertStatus(422)->assertJsonPath('message', 'SN INV-5 sudah terdaftar: A2.');
+        ])->assertStatus(422)->assertJsonPath('message', 'Serial numbers of INV-5 already registered: A2.');
         $this->assertSame(1, GoodsReceipt::count());
     }
 
@@ -119,7 +119,7 @@ class StockLedgerTest extends TestCase
     {
         [$a, $b] = $this->seedStock($this->warehouse->id, $this->inverter, 2, [], ['SN-1'])->all();
 
-        $this->actingAs($this->user)->get(route('stock-detail.index'))->assertOk()->assertSee('Lengkapi Data Stok');
+        $this->actingAs($this->user)->get(route('stock-detail.index'))->assertOk()->assertSee('Complete Stock Data');
         $this->actingAs($this->user)->getJson(route('stock-detail.data', ['show' => 'missing_serial']))
             ->assertOk()->assertJsonPath('recordsTotal', 1)->assertJsonPath('data.0.id', $b->id);
 
@@ -142,7 +142,7 @@ class StockLedgerTest extends TestCase
         app(StockService::class)->take($a->fresh('masterProduct'), 1, StockLog::TYPE_OUT, []);
         $this->actingAs($this->user)->postJson(route('stock-detail.save'), ['rows' => [['id' => $a->id, 'batch_number' => 'LATE']]])->assertStatus(422);
 
-        $this->actingAs($this->user)->get(route('stock-detail.show', $a->id))->assertOk()->assertSee('SN-1')->assertSee('Keluar');
+        $this->actingAs($this->user)->get(route('stock-detail.show', $a->id))->assertOk()->assertSee('SN-1')->assertSee('Issue');
     }
 
     public function test_unit_without_serial_cannot_leave_but_can_be_transferred_whole(): void
@@ -154,7 +154,7 @@ class StockLedgerTest extends TestCase
             $service->take($unit->fresh('masterProduct'), 1, StockLog::TYPE_OUT, []);
             $this->fail('Unit tanpa SN seharusnya tidak bisa keluar.');
         } catch (StockException $e) {
-            $this->assertStringContainsString('belum punya SN', $e->getMessage());
+            $this->assertStringContainsString('has no serial number', $e->getMessage());
         }
 
         // Transfer boleh tanpa SN dan tidak memecah baris.
@@ -291,7 +291,7 @@ class StockLedgerTest extends TestCase
             $this->seedStock($this->warehouse->id, $this->inverter, StockService::MAX_SERIAL_UNITS + 1);
             $this->fail('Qty besar barang ber-SN seharusnya ditolak.');
         } catch (StockException $e) {
-            $this->assertStringContainsString('ubah ke Material', $e->getMessage());
+            $this->assertStringContainsString('change it to Material', $e->getMessage());
         }
 
         $this->seedStock($this->warehouse->id, $this->inverter, 1, [], ['SN-1']);
@@ -325,6 +325,6 @@ class StockLedgerTest extends TestCase
         $this->assertEquals(50, $response->viewData('openingQty'));
         $this->assertEquals(5000, $response->viewData('openingValue'));
         $this->assertCount(1, $response->viewData('rows'));
-        $response->assertSee('Saldo akhir: 70');
+        $response->assertSee('Closing balance: 70');
     }
 }

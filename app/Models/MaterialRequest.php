@@ -32,10 +32,10 @@ class MaterialRequest extends Model
     public const STATUS_COMPLETED = 'completed';
 
     public const STATUS_LABELS = [
-        self::STATUS_WAITING_APPROVAL => 'Menunggu Approval',
-        self::STATUS_APPROVED => 'Disetujui',
-        self::STATUS_REJECTED => 'Ditolak',
-        self::STATUS_COMPLETED => 'Selesai',
+        self::STATUS_WAITING_APPROVAL => 'Pending Approval',
+        self::STATUS_APPROVED => 'Approved',
+        self::STATUS_REJECTED => 'Rejected',
+        self::STATUS_COMPLETED => 'Completed',
     ];
 
     protected $fillable = [

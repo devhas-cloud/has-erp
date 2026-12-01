@@ -98,7 +98,7 @@ class MaterialHandoverController extends Controller
         $mr = null;
         if ($request->integer('material_request_id')) {
             $mr = $requests->firstWhere('id', $request->integer('material_request_id'));
-            abort_unless($mr, 404, 'Material Request tidak ditemukan, belum disetujui, atau sudah diserahkan semua.');
+            abort_unless($mr, 404, 'Material Request not found, not yet approved, or already fully handed over.');
         }
 
         return view('material-handover.form', [
@@ -120,28 +120,28 @@ class MaterialHandoverController extends Controller
             'items.*.stock_id' => 'required|integer|distinct',
             'items.*.qty' => 'required|numeric|gt:0',
         ], [
-            'items.required' => 'Isi qty minimal satu material yang diserahkan.',
-            'received_by_name.required' => 'Isi nama penerima barang.',
-            'items.*.stock_id.distinct' => 'Baris stok yang sama tidak boleh dipilih dua kali.',
+            'items.required' => 'Enter a handover qty for at least one material.',
+            'received_by_name.required' => 'Enter the name of the recipient.',
+            'items.*.stock_id.distinct' => 'The same stock line cannot be selected twice.',
         ]);
 
         $mr = MaterialRequest::visibleTo(Auth::user())->with(['project', 'items.masterProduct', 'items.handoverItems'])->findOrFail($validated['material_request_id']);
         if (! $mr->isApproved()) {
-            return response()->json(['success' => false, 'message' => 'Material Request belum disetujui atau sudah selesai.'], 422);
+            return response()->json(['success' => false, 'message' => 'The Material Request is not approved yet or is already completed.'], 422);
         }
         if (! Auth::user()->canAccessBranch($mr->branch_id)) {
-            return response()->json(['success' => false, 'message' => 'Material Request bukan milik branch Anda.'], 403);
+            return response()->json(['success' => false, 'message' => 'The Material Request does not belong to your branch.'], 403);
         }
 
         $requestItems = $mr->items->keyBy('id');
         foreach (collect($validated['items'])->groupBy('material_request_item_id') as $itemId => $rows) {
             $item = $requestItems->get((int) $itemId);
             if (! $item) {
-                return response()->json(['success' => false, 'message' => 'Item bukan bagian dari Material Request ini.'], 422);
+                return response()->json(['success' => false, 'message' => 'The item is not part of this Material Request.'], 422);
             }
             $total = StockService::round($rows->sum(fn ($r) => (float) $r['qty']));
             if ($total - $item->remainingQty() > Stock::EPSILON) {
-                return response()->json(['success' => false, 'message' => 'Qty '.$item->masterProduct?->code.' ('.StockCost::qty($total).') melebihi sisa permintaan ('.StockCost::qty($item->remainingQty()).').'], 422);
+                return response()->json(['success' => false, 'message' => 'Qty '.$item->masterProduct?->code.' ('.StockCost::qty($total).') exceeds the open request quantity ('.StockCost::qty($item->remainingQty()).').'], 422);
             }
         }
 
@@ -164,16 +164,16 @@ class MaterialHandoverController extends Controller
                     $requestItem = $requestItems->get((int) $row['material_request_item_id']);
                     $stock = $stocks->get((int) $row['stock_id']);
                     if (! $stock || (int) $stock->master_product_id !== (int) $requestItem->master_product_id) {
-                        throw new StockException('Baris stok yang dipilih bukan produk '.$requestItem->masterProduct?->code.'.');
+                        throw new StockException('The selected stock line is not product '.$requestItem->masterProduct?->code.'.');
                     }
                     if ($stock->project_id && (int) $stock->project_id !== (int) $mr->project_id) {
-                        throw new StockException($service->label($stock).' milik project lain.');
+                        throw new StockException($service->label($stock).' belongs to another project.');
                     }
                     if ((int) Warehouse::whereKey($stock->warehouse_id)->value('branch_id') !== (int) $mr->branch_id) {
-                        throw new StockException($service->label($stock).' tidak berada di gudang branch '.$mr->branch?->name.'.');
+                        throw new StockException($service->label($stock).' is not in a warehouse of branch '.$mr->branch?->name.'.');
                     }
                     if (! $stock->canLeave()) {
-                        throw new StockException('Unit '.$service->label($stock).' belum punya SN. Lengkapi SN sebelum diserahkan ke produksi.');
+                        throw new StockException('Unit '.$service->label($stock).' has no serial number. Enter it before handing over to production.');
                     }
 
                     $item = $handover->items()->create([
@@ -209,7 +209,7 @@ class MaterialHandoverController extends Controller
 
         Log::record('create_material_handover', 'Serah Terima '.$handover->handover_number.' untuk '.$mr->request_number.' oleh '.Auth::user()->display_name, 'MOD_MATERIAL_HANDOVER', $handover);
 
-        return response()->json(['success' => true, 'message' => 'Serah Terima '.$handover->handover_number.' tersimpan. Material menjadi Material di Produksi.', 'id' => $handover->id]);
+        return response()->json(['success' => true, 'message' => 'Handover '.$handover->handover_number.' saved. The materials are now Materials at Production.', 'id' => $handover->id]);
     }
 
     public function show($id)

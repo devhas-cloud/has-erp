@@ -56,7 +56,7 @@
         <span><i class="fa-solid fa-boxes-stacked me-2" style="color:var(--accent)"></i>{{ $editorTitle ?? 'Material' }} <span class="badge rounded-pill ms-1" style="background:var(--accent-subtle,#ecfdf5);color:var(--accent);font-size:11px" id="mr-count-badge">0</span></span>
         <div class="d-flex gap-2 flex-wrap">
             {!! $editorExtraButtons ?? '' !!}
-            <button type="button" class="btn btn-sm btn-primary" onclick="MrPicker.open()"><i class="fa fa-magnifying-glass-plus me-1"></i>Pilih Produk</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="MrPicker.open()"><i class="fa fa-magnifying-glass-plus me-1"></i>Select Products</button>
         </div>
     </div>
     <div class="card-body-custom p-2">
@@ -65,10 +65,10 @@
                 <thead>
                     <tr>
                         <th style="width:40px" class="text-center">#</th>
-                        <th>Produk</th>
-                        <th style="width:110px">Jenis</th>
+                        <th>Product</th>
+                        <th style="width:110px">Type</th>
                         <th style="width:190px" class="text-end">Qty</th>
-                        <th style="width:230px">Catatan</th>
+                        <th style="width:230px">Note</th>
                         <th style="width:44px"></th>
                     </tr>
                 </thead>
@@ -83,40 +83,40 @@
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title"><i class="fa-solid fa-box-open me-2" style="color:var(--accent)"></i>Pilih Produk</h6>
+                <h6 class="modal-title"><i class="fa-solid fa-box-open me-2" style="color:var(--accent)"></i>Select Products</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mr-pp-toolbar mb-2">
                     <div class="mr-pp-search">
                         <i class="fa fa-magnifying-glass"></i>
-                        <input type="text" class="form-control form-control-sm" id="mr-pp-search" placeholder="Cari kode, nama, merek, atau deskripsi…" autocomplete="off">
+                        <input type="text" class="form-control form-control-sm" id="mr-pp-search" placeholder="Search code, name, brand or description…" autocomplete="off">
                     </div>
                     <select id="mr-pp-kind" class="form-select form-select-sm">
-                        <option value="">Semua jenis</option>
+                        <option value="">All types</option>
                         <option value="material">Material (per qty)</option>
-                        <option value="serial">Barang ber-SN</option>
+                        <option value="serial">Serialized</option>
                     </select>
                     <select id="mr-pp-category" class="form-select form-select-sm">
-                        <option value="">Semua kategori</option>
+                        <option value="">All categories</option>
                     </select>
                 </div>
                 <div class="mr-pp-chips" id="mr-pp-chips"></div>
                 <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-                    <span class="mr-pp-info" id="mr-pp-info">Memuat…</span>
+                    <span class="mr-pp-info" id="mr-pp-info">Loading…</span>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="mr-pp-badge" id="mr-pp-selected">0 dipilih</span>
-                        <button type="button" class="btn btn-link btn-sm p-0" id="mr-pp-clear" style="display:none">Kosongkan pilihan</button>
+                        <span class="mr-pp-badge" id="mr-pp-selected">0 selected</span>
+                        <button type="button" class="btn btn-link btn-sm p-0" id="mr-pp-clear" style="display:none">Clear selection</button>
                     </div>
                 </div>
                 <div class="mr-pp-table-wrap">
                     <table class="table table-custom align-middle mb-0">
                         <thead>
                             <tr>
-                                <th style="width:36px" class="text-center"><input type="checkbox" id="mr-pp-check-all" title="Pilih semua di halaman ini"></th>
-                                <th style="width:160px">Kode</th>
-                                <th>Nama / Deskripsi</th>
-                                <th style="width:130px">Jenis / Satuan</th>
+                                <th style="width:36px" class="text-center"><input type="checkbox" id="mr-pp-check-all" title="Select all on this page"></th>
+                                <th style="width:160px">Code</th>
+                                <th>Name / Description</th>
+                                <th style="width:130px">Type / Unit</th>
                             </tr>
                         </thead>
                         <tbody id="mr-pp-body"></tbody>
@@ -137,11 +137,11 @@
                 </div>
             </div>
             <div class="modal-footer justify-content-between">
-                <small style="color:var(--text-muted);font-size:12px"><i class="fa fa-circle-info me-1"></i>Klik baris untuk memilih · Shift+klik untuk memilih rentang · Enter untuk menambahkan</small>
+                <small style="color:var(--text-muted);font-size:12px"><i class="fa fa-circle-info me-1"></i>Click a row to select · Shift+click to select a range · Enter to add</small>
                 <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                     <button type="button" class="btn btn-primary btn-sm" id="mr-pp-apply" disabled>
-                        <i class="fa fa-plus me-1"></i> Tambahkan <span id="mr-pp-apply-count">0</span> Produk
+                        <i class="fa fa-plus me-1"></i> Add <span id="mr-pp-apply-count">0</span> Product(s)
                     </button>
                 </div>
             </div>
@@ -162,8 +162,8 @@ var MrItems = (function() {
 
     function kindBadge(isMaterial) {
         return isMaterial
-            ? '<span class="mr-kind mr-kind-material" title="Stok per jumlah — qty boleh desimal">Material</span>'
-            : '<span class="mr-kind mr-kind-serial" title="Barang ber-SN — qty bilangan bulat">Ber-SN</span>';
+            ? '<span class="mr-kind mr-kind-material" title="Quantity-based stock — decimal qty allowed">Material</span>'
+            : '<span class="mr-kind mr-kind-serial" title="Serialized item — whole-number qty">Serialized</span>';
     }
 
     function render(newIds) {
@@ -172,11 +172,11 @@ var MrItems = (function() {
         if (!items.length) {
             $body.html('<tr><td colspan="6"><div class="mr-empty">'
                 + '<div class="mr-empty-icon"><i class="fa-solid fa-boxes-stacked"></i></div>'
-                + '<div class="mr-empty-title">Belum ada material</div>'
-                + '<div class="mr-empty-sub">Pilih produk dari master, atau ambil isi template yang sudah ada.</div>'
+                + '<div class="mr-empty-title">No materials yet</div>'
+                + '<div class="mr-empty-sub">Select products from the master, or take the contents of an existing template.</div>'
                 + '<div class="d-flex justify-content-center gap-2 flex-wrap">'
-                + '<button type="button" class="btn btn-primary btn-sm" onclick="MrPicker.open()"><i class="fa fa-magnifying-glass-plus me-1"></i>Pilih Produk</button>'
-                + (window.MrTemplatePicker ? '<button type="button" class="btn btn-outline-primary btn-sm" onclick="MrTemplatePicker.open()"><i class="fa fa-layer-group me-1"></i>Ambil dari Template</button>' : '')
+                + '<button type="button" class="btn btn-primary btn-sm" onclick="MrPicker.open()"><i class="fa fa-magnifying-glass-plus me-1"></i>Select Products</button>'
+                + (window.MrTemplatePicker ? '<button type="button" class="btn btn-outline-primary btn-sm" onclick="MrTemplatePicker.open()"><i class="fa fa-layer-group me-1"></i>Take from Template</button>' : '')
                 + '</div></div></td></tr>');
         } else {
             var html = '';
@@ -188,8 +188,8 @@ var MrItems = (function() {
                     + '<td><div class="input-group input-group-sm mr-qty-group">'
                     + '<input type="text" inputmode="decimal" class="form-control mr-qty" placeholder="0" value="' + (it.qty != null && it.qty !== '' ? mrEsc(it.qty) : '') + '">'
                     + '<span class="input-group-text">' + mrEsc(it.unit || '—') + '</span></div></td>'
-                    + '<td><input type="text" class="form-control form-control-sm mr-item-note" maxlength="255" placeholder="Opsional" value="' + mrEsc(it.note || '') + '"></td>'
-                    + '<td class="text-center"><button type="button" class="btn-icon danger mr-remove" title="Hapus baris"><i class="fa fa-trash"></i></button></td>'
+                    + '<td><input type="text" class="form-control form-control-sm mr-item-note" maxlength="255" placeholder="Optional" value="' + mrEsc(it.note || '') + '"></td>'
+                    + '<td class="text-center"><button type="button" class="btn-icon danger mr-remove" title="Remove line"><i class="fa fa-trash"></i></button></td>'
                     + '</tr>';
             });
             $body.html(html);
@@ -285,8 +285,8 @@ var MrItems = (function() {
                 }
                 out.push({ master_product_id: it.master_product_id, qty: qty, note: it.note || '' });
             });
-            if (!items.length) return { error: 'Tambahkan minimal satu material.' };
-            if (firstBad) { firstBad.trigger('focus'); return { error: 'Isi qty (lebih dari 0) untuk baris yang ditandai merah.' }; }
+            if (!items.length) return { error: 'Add at least one material.' };
+            if (firstBad) { firstBad.trigger('focus'); return { error: 'Enter a qty (greater than 0) for the lines marked in red.' }; }
             return { items: out };
         }
     };
@@ -307,7 +307,7 @@ var MrPicker = (function() {
         $('#mr-pp-apply').prop('disabled', n === 0);
         var chips = '';
         order.forEach(function(id) {
-            chips += '<span class="mr-pp-chip">' + mrEsc(selected[id].code) + '<button type="button" data-unpick="' + id + '" title="Batalkan">&times;</button></span>';
+            chips += '<span class="mr-pp-chip">' + mrEsc(selected[id].code) + '<button type="button" data-unpick="' + id + '" title="Unselect">&times;</button></span>';
         });
         $('#mr-pp-chips').html(chips).toggle(n > 0);
         var $checks = $('#mr-pp-body .mr-pp-check');
@@ -326,24 +326,24 @@ var MrPicker = (function() {
 
     function renderRows(meta) {
         if (!rows.length) {
-            $('#mr-pp-body').html('<tr><td colspan="4" class="mr-pp-empty"><i class="fa-solid fa-inbox me-1"></i>Produk tidak ditemukan. Coba kata kunci atau filter lain.</td></tr>');
+            $('#mr-pp-body').html('<tr><td colspan="4" class="mr-pp-empty"><i class="fa-solid fa-inbox me-1"></i>No products found. Try other keywords or filters.</td></tr>');
         } else {
             var html = '';
             rows.forEach(function(p, idx) {
                 var added = isAdded(p.id), picked = !!selected[String(p.id)];
                 html += '<tr data-idx="' + idx + '" class="' + (added ? 'is-added' : (picked ? 'is-selected' : '')) + '">'
                     + '<td class="text-center">' + (added ? '<i class="fa fa-check" style="color:var(--accent)"></i>' : '<input type="checkbox" class="mr-pp-check"' + (picked ? ' checked' : '') + '>') + '</td>'
-                    + '<td><code style="font-size:12.5px">' + mrEsc(p.code) + '</code>' + (added ? '<div><span class="mr-pp-existing">Sudah ditambahkan</span></div>' : '') + '</td>'
+                    + '<td><code style="font-size:12.5px">' + mrEsc(p.code) + '</code>' + (added ? '<div><span class="mr-pp-existing">Already added</span></div>' : '') + '</td>'
                     + '<td><div style="font-weight:600;font-size:13px">' + mrEsc(p.name || '—') + '</div>'
                     + (p.description ? '<div class="mr-pp-desc">' + mrEsc(p.description) + '</div>' : '')
                     + ((p.brand || p.category) ? '<div style="font-size:11.5px;color:var(--text-muted)">' + mrEsc([p.brand, p.category].filter(Boolean).join(' · ')) + '</div>' : '') + '</td>'
-                    + '<td><span class="mr-kind ' + (p.is_material ? 'mr-kind-material">Material' : 'mr-kind-serial">Ber-SN') + '</span>'
-                    + '<div style="font-size:11.5px;color:var(--text-muted);margin-top:3px">' + mrEsc(p.unit || 'tanpa satuan') + '</div></td>'
+                    + '<td><span class="mr-kind ' + (p.is_material ? 'mr-kind-material">Material' : 'mr-kind-serial">Serialized') + '</span>'
+                    + '<div style="font-size:11.5px;color:var(--text-muted);margin-top:3px">' + mrEsc(p.unit || 'no unit') + '</div></td>'
                     + '</tr>';
             });
             $('#mr-pp-body').html(html);
         }
-        $('#mr-pp-info').text(meta && meta.total ? 'Menampilkan ' + meta.from + '–' + meta.to + ' dari ' + meta.total + ' produk' : '0 produk');
+        $('#mr-pp-info').text(meta && meta.total ? 'Showing ' + meta.from + '–' + meta.to + ' of ' + meta.total + ' products' : '0 products');
         renderPager(meta);
         sync();
     }
@@ -367,14 +367,14 @@ var MrPicker = (function() {
         page = p || 1;
         lastIdx = null;
         if (xhr) xhr.abort();
-        $('#mr-pp-body').html('<tr><td colspan="4" class="mr-pp-empty"><span class="spinner-border spinner-border-sm me-1"></span>Memuat…</td></tr>');
+        $('#mr-pp-body').html('<tr><td colspan="4" class="mr-pp-empty"><span class="spinner-border spinner-border-sm me-1"></span>Loading…</td></tr>');
         xhr = $.getJSON(url, {
             q: $('#mr-pp-search').val(), kind: $('#mr-pp-kind').val(), category: $('#mr-pp-category').val(),
             per_page: $('#mr-pp-per-page').val(), page: page, with_categories: categoriesLoaded ? 0 : 1
         }).done(function(res) {
             rows = res.data || [];
             if (!categoriesLoaded && res.categories) {
-                var opts = '<option value="">Semua kategori</option>';
+                var opts = '<option value="">All categories</option>';
                 res.categories.forEach(function(c) { opts += '<option value="' + mrEsc(c) + '">' + mrEsc(c) + '</option>'; });
                 $('#mr-pp-category').html(opts);
                 categoriesLoaded = true;
@@ -382,7 +382,7 @@ var MrPicker = (function() {
             renderRows(res.meta);
         }).fail(function(x) {
             if (x.statusText === 'abort') return;
-            $('#mr-pp-body').html('<tr><td colspan="4" class="mr-pp-empty"><i class="fa-solid fa-triangle-exclamation me-1"></i>Gagal memuat produk.</td></tr>');
+            $('#mr-pp-body').html('<tr><td colspan="4" class="mr-pp-empty"><i class="fa-solid fa-triangle-exclamation me-1"></i>Failed to load products.</td></tr>');
         });
     }
 
@@ -394,7 +394,7 @@ var MrPicker = (function() {
         });
         var res = MrItems.add(list);
         modal.hide();
-        toastr.success(res.added + ' produk ditambahkan. Isi qty-nya.');
+        toastr.success(res.added + ' product(s) added. Enter their qty.');
     }
 
     $(document).on('click', '#mr-pp-body tr[data-idx]', function(e) {

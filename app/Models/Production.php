@@ -25,8 +25,8 @@ class Production extends Model
     public const STATUS_CANCELLED = 'cancelled';
 
     public const STATUS_LABELS = [
-        self::STATUS_POSTED => 'Selesai',
-        self::STATUS_CANCELLED => 'Dibatalkan',
+        self::STATUS_POSTED => 'Completed',
+        self::STATUS_CANCELLED => 'Voided',
     ];
 
     protected $fillable = [

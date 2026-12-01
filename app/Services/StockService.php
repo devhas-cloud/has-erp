@@ -80,7 +80,7 @@ class StockService
     {
         $qty = self::round($qty);
         if ($qty <= 0) {
-            throw new StockException('Qty '.$product->code.' harus lebih dari 0.');
+            throw new StockException('Qty of '.$product->code.' must be greater than 0.');
         }
 
         $serials = self::parseSerials($serials);
@@ -93,7 +93,7 @@ class StockService
 
         if ($product->isMaterial()) {
             if ($serials) {
-                throw new StockException($product->code.' adalah material (dihitung per jumlah) dan tidak memakai SN.');
+                throw new StockException($product->code.' is a material (quantity-based) and does not use serial numbers.');
             }
             $balance = $this->addToBalance($product, $qty, (int) $attrs['warehouse_id'], isset($attrs['project_id']) ? (int) $attrs['project_id'] : null, (float) ($attrs['unit_cost'] ?? 0), $attrs, $type, $log);
 
@@ -101,7 +101,7 @@ class StockService
         } else {
             $units = $this->assertWholeUnits($product, $qty);
             if (count($serials) > $units) {
-                throw new StockException('Jumlah SN '.$product->code.' ('.count($serials).') melebihi qty ('.$units.').');
+                throw new StockException('Number of serial numbers for '.$product->code.' ('.count($serials).') exceeds the qty ('.$units.').');
             }
             $this->assertSerialsAvailable($product, $serials);
             for ($i = 0; $i < $units; $i++) {
@@ -128,7 +128,7 @@ class StockService
     {
         $qty = $this->assertTakeable($stock, $qty);
         if ($requireSerial && ! $stock->canLeave()) {
-            throw new StockException('Unit '.$this->label($stock).' belum punya SN. Lengkapi SN di halaman Lengkapi Data Stok sebelum dikeluarkan.');
+            throw new StockException('Unit '.$this->label($stock).' has no serial number. Enter it on the Complete Stock Data page before issuing.');
         }
 
         $before = (float) $stock->qty;
@@ -153,7 +153,7 @@ class StockService
     {
         $qty = $this->assertTakeable($stock, $qty);
         if ((int) $stock->warehouse_id === $warehouseId && (int) $stock->project_id === (int) $projectId) {
-            throw new StockException('Gudang dan project tujuan '.$this->label($stock).' sama dengan asal.');
+            throw new StockException('The target warehouse and project of '.$this->label($stock).' are the same as the source.');
         }
 
         [$outType, $inType] = $kind === StockLog::TYPE_ALLOCATE
@@ -202,7 +202,7 @@ class StockService
         if ($delta < 0) {
             $this->assertNotOnLoan($stock);
             if ($stock->qty + $delta < -Stock::EPSILON) {
-                throw new StockException('Penyesuaian '.$this->label($stock).' membuat stok minus (sisa sekarang '.self::round($stock->qty).', selisih '.$delta.').');
+                throw new StockException('The adjustment of '.$this->label($stock).' would make stock negative (current balance '.self::round($stock->qty).', variance '.$delta.').');
             }
             $reserved = PackingListItem::reservedQty($stock->id);
             if ($stock->qty + $delta < $reserved - Stock::EPSILON) {
@@ -238,7 +238,7 @@ class StockService
             return null;
         }
         if ($stock->isSerialized()) {
-            throw new StockException('Unit '.$this->label($stock).' adalah barang ber-SN; qty-nya tidak bisa lebih dari 1.');
+            throw new StockException('Unit '.$this->label($stock).' is a serialized item; its qty cannot exceed 1.');
         }
 
         $child = $this->split($stock, $rest, []);
@@ -254,7 +254,7 @@ class StockService
     public function reactivate(Stock $stock, int $warehouseId, ?int $projectId, string $type, array $log): Stock
     {
         if ($stock->qty > Stock::EPSILON) {
-            throw new StockException($this->label($stock).' masih tercatat di stok.');
+            throw new StockException($this->label($stock).' is still in stock.');
         }
 
         $stock->update(['qty' => 1, 'warehouse_id' => $warehouseId, 'project_id' => $projectId]);
@@ -272,7 +272,7 @@ class StockService
     {
         $qty = self::round($qty);
         if ($qty <= 0) {
-            throw new StockException('Qty '.$this->label($origin).' harus lebih dari 0.');
+            throw new StockException('Qty of '.$this->label($origin).' must be greater than 0.');
         }
 
         if ($origin->isSerialized()) {
@@ -361,10 +361,10 @@ class StockService
     public function updateDetails(Stock $stock, array $changes, array $log): ?StockLog
     {
         if (! $stock->is_open) {
-            throw new StockException('Data '.$this->label($stock).' tidak bisa diubah karena barang sudah keluar.');
+            throw new StockException('Data '.$this->label($stock).' cannot be changed because the item has been issued.');
         }
 
-        $labels = ['serial_number' => 'SN', 'batch_number' => 'Batch', 'expiry_date' => 'Kedaluwarsa', 'warranty_until' => 'Garansi'];
+        $labels = ['serial_number' => 'SN', 'batch_number' => 'Batch', 'expiry_date' => 'Expiry', 'warranty_until' => 'Warranty'];
         $diff = [];
         foreach (array_intersect_key($changes, $labels) as $field => $value) {
             $value = is_string($value) ? trim($value) : $value;
@@ -375,7 +375,7 @@ class StockService
             }
             if ($field === 'serial_number') {
                 if (! $stock->isSerialized() && $value !== null) {
-                    throw new StockException($stock->masterProduct?->code.' adalah material dan tidak memakai SN.');
+                    throw new StockException($stock->masterProduct?->code.' is a material and does not use serial numbers.');
                 }
                 if ($value !== null) {
                     $this->assertSerialsAvailable($stock->masterProduct, [$value], $stock->id);
@@ -401,29 +401,29 @@ class StockService
     public function assertPosition(Stock $stock, ?int $warehouseId, int|false|null $projectId): void
     {
         if ($warehouseId !== null && (int) $stock->warehouse_id !== $warehouseId) {
-            throw new StockException($this->label($stock).' tidak berada di gudang yang dipilih.');
+            throw new StockException($this->label($stock).' is not in the selected warehouse.');
         }
         if ($projectId === false) {
             return;
         }
         if ((int) $stock->project_id !== (int) $projectId) {
-            throw new StockException($this->label($stock).($projectId ? ' bukan milik project yang dipilih.' : ' bukan stok bebas (sudah milik project).'));
+            throw new StockException($this->label($stock).($projectId ? ' does not belong to the selected project.' : ' is not general stock (already project-owned).'));
         }
     }
 
     public function label(Stock $stock): string
     {
-        return trim(($stock->masterProduct?->code ?? 'Barang').' '.$stock->identity_label);
+        return trim(($stock->masterProduct?->code ?? 'Item').' '.$stock->identity_label);
     }
 
     private function assertTakeable(Stock $stock, float $qty): float
     {
         $qty = self::round($qty);
         if ($qty <= 0) {
-            throw new StockException('Qty '.$this->label($stock).' harus lebih dari 0.');
+            throw new StockException('Qty of '.$this->label($stock).' must be greater than 0.');
         }
         if ($qty > $stock->qty + Stock::EPSILON) {
-            throw new StockException('Sisa '.$this->label($stock).' tinggal '.self::round($stock->qty).' (diminta '.$qty.').');
+            throw new StockException('Only '.self::round($stock->qty).' of '.$this->label($stock).' remains (requested '.$qty.').');
         }
         $this->assertNotOnLoan($stock);
         $reserved = PackingListItem::reservedQty($stock->id);
@@ -431,7 +431,7 @@ class StockService
             throw new StockException($this->reservedMessage($stock, $reserved));
         }
         if ($stock->isSerialized() && abs($qty - $stock->qty) >= Stock::EPSILON) {
-            throw new StockException($this->label($stock).' adalah barang ber-SN dan harus diambil utuh.');
+            throw new StockException($this->label($stock).' is a serialized item and must be taken whole.');
         }
 
         return min($qty, $stock->qty);
@@ -459,24 +459,24 @@ class StockService
     {
         $loanItem = ItemLoanItem::activeFor($stock->id);
         if ($loanItem) {
-            throw new StockException($this->label($stock).' sedang dipinjam ('.$loanItem->itemLoan->loan_number.' · '
-                .$loanItem->itemLoan->borrowerLabel().'). Catat pengembaliannya dulu di Item Loan.');
+            throw new StockException($this->label($stock).' is on loan ('.$loanItem->itemLoan->loan_number.' · '
+                .$loanItem->itemLoan->borrowerLabel().'). Record its return in Item Loan first.');
         }
     }
 
     private function reservedMessage(Stock $stock, float $reserved): string
     {
-        return $this->label($stock).': '.self::round($reserved).' dari sisa '.self::round($stock->qty).' sedang dipesan Packing List Siap Kirim. Buka kembali Packing List-nya dulu bila ingin dipakai.';
+        return $this->label($stock).': '.self::round($reserved).' of the remaining '.self::round($stock->qty).' is reserved by a Ready to Ship Packing List. Reopen that Packing List first to use it.';
     }
 
     private function assertWholeUnits(MasterProduct $product, float $qty): int
     {
         if (abs($qty - round($qty)) >= Stock::EPSILON) {
-            throw new StockException('Qty '.$product->code.' harus bilangan bulat karena tercatat sebagai barang ber-SN.');
+            throw new StockException('Qty of '.$product->code.' must be a whole number because it is a serialized item.');
         }
         $units = (int) round($qty);
         if ($units > self::MAX_SERIAL_UNITS) {
-            throw new StockException($product->code.' tercatat sebagai barang ber-SN (1 baris per unit), qty '.$units.' terlalu besar. Kalau barang ini dihitung per jumlah, ubah ke Material di master produk.');
+            throw new StockException($product->code.' is a serialized item (1 line per unit); qty '.$units.' is too large. If this item is quantity-based, change it to Material in the product master.');
         }
 
         return $units;
@@ -493,7 +493,7 @@ class StockService
 
         $dupes = array_keys(array_filter(array_count_values($serials), fn ($n) => $n > 1));
         if ($dupes) {
-            throw new StockException('SN '.$product->code.' diisi lebih dari sekali: '.implode(', ', $dupes).'.');
+            throw new StockException('Serial numbers of '.$product->code.' entered more than once: '.implode(', ', $dupes).'.');
         }
 
         $taken = Stock::where('master_product_id', $product->id)
@@ -501,7 +501,7 @@ class StockService
             ->when($exceptStockId, fn ($q) => $q->whereKeyNot($exceptStockId))
             ->pluck('serial_number')->all();
         if ($taken) {
-            throw new StockException('SN '.$product->code.' sudah terdaftar: '.implode(', ', $taken).'.');
+            throw new StockException('Serial numbers of '.$product->code.' already registered: '.implode(', ', $taken).'.');
         }
     }
 

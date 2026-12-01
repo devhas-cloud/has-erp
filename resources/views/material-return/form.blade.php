@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Catat Retur Material')
-@section('page-title', 'Catat Retur Material')
+@section('title', 'New Material Return')
+@section('page-title', 'New Material Return')
 
 @section('styles')
 <style>
@@ -29,11 +29,11 @@
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Catat Retur Material</h1>
-        <p class="page-header-sub">Pilih branch dan material sisa produksi yang dikembalikan ke gudang asal sebagai stok bebas. Retur menunggu approval sebelum stok masuk.</p>
+        <h1 class="page-header-title">New Material Return</h1>
+        <p class="page-header-sub">Select the branch and the leftover production materials returned to their source warehouse as general stock. The return needs approval before stock is received.</p>
     </div>
     <div class="page-header-actions">
-        <a href="{{ route('material-return.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
+        <a href="{{ route('material-return.index') }}" class="btn btn-secondary btn-sm">Back</a>
     </div>
 </div>
 
@@ -46,17 +46,17 @@
                     <div class="col-lg-8">
                         <label class="form-label" for="mr-branch">Branch <span class="text-danger">*</span></label>
                         <select id="mr-branch" class="form-select">
-                            <option value="">— Pilih Branch —</option>
+                            <option value="">— Select Branch —</option>
                             @foreach($groups as $g)
-                                <option value="{{ $g['branch_id'] }}">{{ $g['label'] }} ({{ $g['lines'] }} baris)</option>
+                                <option value="{{ $g['branch_id'] }}">{{ $g['label'] }} ({{ $g['lines'] }} lines)</option>
                             @endforeach
                         </select>
                         @if($groups->isEmpty())
-                            <small style="color:var(--text-muted)">Belum ada Material di Produksi yang bisa diretur. Material masuk lewat Serah Terima Material.</small>
+                            <small style="color:var(--text-muted)">No materials at production to return yet. Materials arrive via Material Handover.</small>
                         @endif
                     </div>
                     <div class="col-lg-4">
-                        <label class="form-label" for="mr-date">Tanggal <span class="text-danger">*</span></label>
+                        <label class="form-label" for="mr-date">Date <span class="text-danger">*</span></label>
                         <input type="date" id="mr-date" class="form-control" value="{{ now()->toDateString() }}">
                     </div>
                 </div>
@@ -64,38 +64,38 @@
         </div>
 
         <div class="card-custom fade-in mb-3">
-            <div class="card-header-custom"><span>2. Material Diretur</span></div>
+            <div class="card-header-custom"><span>2. Returned Materials</span></div>
             <div class="card-body-custom p-2">
                 <div class="mr-toolbar">
-                    <input type="search" id="mr-filter" class="form-control form-control-sm mr-search" placeholder="Cari kode, nama, SN, serah terima…" autocomplete="off" aria-label="Cari material">
-                    <select id="mr-f-project" class="form-select form-select-sm" aria-label="Project asal"><option value="">Semua project asal</option></select>
-                    <select id="mr-f-kind" class="form-select form-select-sm" aria-label="Jenis barang">
-                        <option value="">Semua jenis</option>
+                    <input type="search" id="mr-filter" class="form-control form-control-sm mr-search" placeholder="Search code, name, serial, handover…" autocomplete="off" aria-label="Search materials">
+                    <select id="mr-f-project" class="form-select form-select-sm" aria-label="Source project"><option value="">All source projects</option></select>
+                    <select id="mr-f-kind" class="form-select form-select-sm" aria-label="Item type">
+                        <option value="">All types</option>
                         <option value="material">Material</option>
-                        <option value="serial">Barang ber-SN</option>
+                        <option value="serial">Serialized</option>
                     </select>
-                    <span class="mr-count"><span id="mr-count">0</span> dipilih <button type="button" class="btn btn-link btn-sm p-0 ms-1" id="mr-clear" style="display:none">Hapus pilihan</button></span>
+                    <span class="mr-count"><span id="mr-count">0</span> selected <button type="button" class="btn btn-link btn-sm p-0 ms-1" id="mr-clear" style="display:none">Clear selection</button></span>
                 </div>
-                <div id="mr-pool"><div class="text-center py-4" style="color:var(--text-muted)">Pilih branch terlebih dahulu.</div></div>
-                <div class="px-2 pt-2" style="font-size:12px;color:var(--text-muted)">Klik baris untuk memilih. Material boleh diretur sebagian; barang ber-SN diretur utuh. Material kembali ke gudang asal sebagai stok bebas dengan harga modal saat diserahkan.</div>
+                <div id="mr-pool"><div class="text-center py-4" style="color:var(--text-muted)">Select a branch first.</div></div>
+                <div class="px-2 pt-2" style="font-size:12px;color:var(--text-muted)">Click a row to select. Materials may be returned partially; serialized items are returned whole. Materials go back to the source warehouse as general stock at the unit cost when handed over.</div>
             </div>
         </div>
     </div>
 
     <div class="col-xl-3">
         <div class="card-custom fade-in" style="position:sticky;top:80px">
-            <div class="card-header-custom"><span>Ringkasan</span></div>
+            <div class="card-header-custom"><span>Summary</span></div>
             <div class="card-body-custom">
                 <table class="info-table" style="width:100%">
                     <tr><td>Material</td><td class="text-end fw-semibold" id="mr-sum-lines">0</td></tr>
-                    <tr><td>Total nilai</td><td class="text-end fw-semibold" id="mr-sum-cost">0</td></tr>
+                    <tr><td>Total value</td><td class="text-end fw-semibold" id="mr-sum-cost">0</td></tr>
                 </table>
                 <div class="mt-3">
-                    <label class="form-label" for="mr-note">Catatan</label>
-                    <input type="text" id="mr-note" class="form-control" maxlength="2000" placeholder="Opsional">
+                    <label class="form-label" for="mr-note">Note</label>
+                    <input type="text" id="mr-note" class="form-control" maxlength="2000" placeholder="Optional">
                 </div>
-                <button type="button" class="btn btn-primary w-100 mt-3" id="mr-save" onclick="mrSave()">Ajukan Retur</button>
-                <div style="font-size:11px;color:var(--text-muted);margin-top:8px">Nilai dari harga modal material saat diserahkan. Retur tidak bisa dibatalkan.</div>
+                <button type="button" class="btn btn-primary w-100 mt-3" id="mr-save" onclick="mrSave()">Submit Return</button>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:8px">Value at the material's unit cost when handed over. A return cannot be cancelled.</div>
             </div>
         </div>
     </div>
@@ -151,18 +151,18 @@ function mrRenderPool() {
     if (!mrRows.length) return;
     var rows = mrVisibleRows();
     if (!rows.length) {
-        $('#mr-pool').html('<div class="text-center py-3" style="color:var(--text-muted)">Tidak ada material yang cocok dengan pencarian / filter.</div>');
+        $('#mr-pool').html('<div class="text-center py-3" style="color:var(--text-muted)">No materials match the search / filters.</div>');
         return;
     }
 
     var html = '<div class="table-responsive" style="max-height:380px;overflow:auto"><table class="table table-sm mr-pool mb-0"><thead><tr>'
-        + '<th style="width:34px" class="text-center"><input type="checkbox" id="mr-check-all" aria-label="Pilih semua yang tampil"></th>'
-        + '<th>Material</th><th>Serah Terima</th><th>Project Asal</th><th>Gudang Asal</th><th class="mr-num">Sisa</th><th class="mr-num">Retur</th></tr></thead><tbody>';
+        + '<th style="width:34px" class="text-center"><input type="checkbox" id="mr-check-all" aria-label="Select all shown"></th>'
+        + '<th>Material</th><th>Handover</th><th>Source Project</th><th>Source Warehouse</th><th class="mr-num">Remaining</th><th class="mr-num">Return</th></tr></thead><tbody>';
     rows.forEach(function(r) {
         html += '<tr data-id="' + r.id + '"' + (r.checked ? ' class="is-selected"' : '') + '>';
-        html += '<td class="text-center"><input type="checkbox" class="form-check-input mr-check" aria-label="Pilih ' + mrEsc(r.product_code) + '"' + (r.checked ? ' checked' : '') + '></td>';
+        html += '<td class="text-center"><input type="checkbox" class="form-check-input mr-check" aria-label="Select ' + mrEsc(r.product_code) + '"' + (r.checked ? ' checked' : '') + '></td>';
         html += '<td><div class="fw-semibold">' + mrEsc(r.product_code) + ' <span style="font-weight:400;color:var(--text-muted)">' + mrEsc(r.product_name) + '</span></div>'
-            + '<span class="mr-kind ' + (r.serialized ? 'serial' : 'material') + '">' + (r.serialized ? 'Ber-SN' : 'Material') + '</span> '
+            + '<span class="mr-kind ' + (r.serialized ? 'serial' : 'material') + '">' + (r.serialized ? 'Serialized' : 'Material') + '</span> '
             + (r.serialized ? '<span class="mr-sn">' + mrEsc(r.identity) + '</span>' : '') + '</td>';
         html += '<td style="color:var(--text-muted)">' + mrEsc(r.handover_number) + '</td>';
         html += '<td style="color:var(--text-muted);font-size:12px">' + mrEsc(r.project_label) + '</td>';
@@ -170,7 +170,7 @@ function mrRenderPool() {
         html += '<td class="mr-num">' + mrEsc(r.remaining_label) + ' <span style="color:var(--text-muted)">' + mrEsc(r.unit || '') + '</span></td>';
         html += '<td class="mr-num">' + (r.serialized
             ? '<span style="color:var(--text-muted)">1 unit</span>'
-            : '<input type="text" inputmode="decimal" class="form-control form-control-sm text-end mr-qty d-inline-block" aria-label="Qty retur ' + mrEsc(r.product_code) + '" value="' + r.qty + '">') + '</td>';
+            : '<input type="text" inputmode="decimal" class="form-control form-control-sm text-end mr-qty d-inline-block" aria-label="Return qty ' + mrEsc(r.product_code) + '" value="' + r.qty + '">') + '</td>';
         html += '</tr>';
     });
     $('#mr-pool').html(html + '</tbody></table></div>');
@@ -194,26 +194,26 @@ function mrLoadPool() {
     $('#mr-filter').val('');
     $('#mr-f-project, #mr-f-kind').val('');
     if (!branchId) {
-        $('#mr-pool').html('<div class="text-center py-4" style="color:var(--text-muted)">Pilih branch terlebih dahulu.</div>');
+        $('#mr-pool').html('<div class="text-center py-4" style="color:var(--text-muted)">Select a branch first.</div>');
         mrSummary();
         return;
     }
-    $('#mr-pool').html('<div class="text-center py-3" style="color:var(--text-muted)"><span class="spinner-border spinner-border-sm me-1"></span>Memuat material...</div>');
+    $('#mr-pool').html('<div class="text-center py-3" style="color:var(--text-muted)"><span class="spinner-border spinner-border-sm me-1"></span>Loading materials...</div>');
     $.get(mrPoolUrl, { branch_id: branchId }).done(function(res) {
         mrRows = (res.data || []).map(function(r) { r.qty = r.remaining; r.checked = false; return r; });
 
         var projects = {};
         mrRows.forEach(function(r) { if (r.project_id) projects[r.project_id] = r.project_label; });
-        mrFillOptions($('#mr-f-project'), 'Semua project asal', Object.keys(projects).map(function(k) { return [k, projects[k]]; }).sort(function(a, b) { return a[1].localeCompare(b[1]); }));
+        mrFillOptions($('#mr-f-project'), 'All source projects', Object.keys(projects).map(function(k) { return [k, projects[k]]; }).sort(function(a, b) { return a[1].localeCompare(b[1]); }));
 
         if (!mrRows.length) {
-            $('#mr-pool').html('<div class="text-center py-3" style="color:var(--text-muted)">Tidak ada sisa material di branch ini.</div>');
+            $('#mr-pool').html('<div class="text-center py-3" style="color:var(--text-muted)">No remaining materials at this branch.</div>');
         } else {
             mrRenderPool();
         }
         mrSummary();
     }).fail(function(xhr) {
-        $('#mr-pool').html('<div class="text-danger py-2" style="font-size:13px">' + mrEsc(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal memuat material.') + '</div>');
+        $('#mr-pool').html('<div class="text-danger py-2" style="font-size:13px">' + mrEsc(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to load materials.') + '</div>');
     });
 }
 
@@ -255,9 +255,9 @@ $(document).on('input', '.mr-qty', function() {
 
 function mrSave() {
     var branchId = $('#mr-branch').val();
-    if (!branchId) { toastr.error('Pilih branch.'); return; }
+    if (!branchId) { toastr.error('Select a branch.'); return; }
     var picks = mrPicks();
-    if (!picks.length) { toastr.error('Pilih minimal satu material yang diretur.'); return; }
+    if (!picks.length) { toastr.error('Select at least one material to return.'); return; }
 
     var payload = {
         branch_id: branchId,
@@ -266,16 +266,16 @@ function mrSave() {
         items: picks.map(function(p) { return { material_handover_item_id: p.material_handover_item_id, qty: p.qty }; })
     };
 
-    $('#mr-save').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
+    $('#mr-save').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
     $.ajax({
         url: '{{ route("material-return.store") }}', method: 'POST', contentType: 'application/json',
         headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
         data: JSON.stringify(payload)
     }).done(function(res) {
-        toastr.success(res.message || 'Tersimpan.');
+        toastr.success(res.message || 'Saved.');
         setTimeout(function() { window.location.href = mrShowUrl.replace('__ID__', res.id); }, 600);
     }).fail(function(xhr) {
-        var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menyimpan.';
+        var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to save.';
         if (xhr.responseJSON && xhr.responseJSON.errors) msg = xhr.responseJSON.errors[Object.keys(xhr.responseJSON.errors)[0]][0];
         toastr.error(msg);
         $('#mr-save').prop('disabled', false).html(mrSaveLabel);

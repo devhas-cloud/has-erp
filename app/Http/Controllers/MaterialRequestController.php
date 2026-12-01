@@ -118,7 +118,7 @@ class MaterialRequestController extends Controller
 
         Log::record('create_material_request', 'Material Request '.$mr->request_number.' diajukan oleh '.Auth::user()->display_name, MaterialRequest::MODULE_CODE, $mr);
 
-        return response()->json(['success' => true, 'message' => 'Material Request '.$mr->request_number.' diajukan untuk approval.', 'id' => $mr->id]);
+        return response()->json(['success' => true, 'message' => 'Material Request '.$mr->request_number.' submitted for approval.', 'id' => $mr->id]);
     }
 
     public function show($id)
@@ -151,7 +151,7 @@ class MaterialRequestController extends Controller
     public function edit($id)
     {
         $mr = $this->find($id, ['items.masterProduct']);
-        abort_unless($mr->isEditable() && $this->canManage($mr, Auth::user()), 403, 'Material Request ini tidak bisa diubah.');
+        abort_unless($mr->isEditable() && $this->canManage($mr, Auth::user()), 403, 'This Material Request cannot be edited.');
 
         return view('material-request.form', $this->formData($mr));
     }
@@ -160,7 +160,7 @@ class MaterialRequestController extends Controller
     {
         $mr = $this->find($id);
         if (! $mr->isEditable() || ! $this->canManage($mr, Auth::user())) {
-            return response()->json(['success' => false, 'message' => 'Hanya Material Request yang belum disetujui yang bisa diubah oleh pembuat atau approver.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Material Requests not yet approved can be edited, by the creator or an approver.'], 422);
         }
 
         $validated = $this->validateRequest($request);
@@ -187,7 +187,7 @@ class MaterialRequestController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Material Request '.$mr->request_number.($resubmit ? ' diperbaiki dan diajukan ulang.' : ' diperbarui.'),
+            'message' => 'Material Request '.$mr->request_number.($resubmit ? ' revised and resubmitted.' : ' updated.'),
             'id' => $mr->id,
         ]);
     }
@@ -196,35 +196,35 @@ class MaterialRequestController extends Controller
     {
         $mr = $this->find($id);
         if (! $mr->isEditable() || ! $this->canManage($mr, Auth::user())) {
-            return response()->json(['success' => false, 'message' => 'Hanya Material Request yang belum disetujui yang bisa dihapus oleh pembuat atau approver.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Material Requests not yet approved can be deleted, by the creator or an approver.'], 422);
         }
 
         $number = $mr->request_number;
         $mr->delete();
         Log::record('delete_material_request', 'Material Request '.$number.' dihapus oleh '.Auth::user()->display_name, MaterialRequest::MODULE_CODE);
 
-        return response()->json(['success' => true, 'message' => 'Material Request '.$number.' dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Material Request '.$number.' deleted.']);
     }
 
     public function approve($id): JsonResponse
     {
         $mr = $this->find($id);
         if ($mr->status !== MaterialRequest::STATUS_WAITING_APPROVAL) {
-            return response()->json(['success' => false, 'message' => 'Material Request ini tidak sedang menunggu approval.'], 422);
+            return response()->json(['success' => false, 'message' => 'This Material Request is not pending approval.'], 422);
         }
 
         $mr->update(['status' => MaterialRequest::STATUS_APPROVED, 'approved_by' => Auth::id(), 'approved_at' => now()]);
         Log::record('approve_material_request', 'Material Request '.$mr->request_number.' disetujui oleh '.Auth::user()->display_name, MaterialRequest::MODULE_CODE, $mr);
 
-        return response()->json(['success' => true, 'message' => 'Material Request disetujui. Gudang bisa menyerahkan material.']);
+        return response()->json(['success' => true, 'message' => 'Material Request approved. The warehouse can hand over the materials.']);
     }
 
     public function reject(Request $request, $id): JsonResponse
     {
-        $validated = $request->validate(['reason' => 'required|string|max:255'], ['reason.required' => 'Alasan penolakan wajib diisi.']);
+        $validated = $request->validate(['reason' => 'required|string|max:255'], ['reason.required' => 'A rejection reason is required.']);
         $mr = $this->find($id);
         if ($mr->status !== MaterialRequest::STATUS_WAITING_APPROVAL) {
-            return response()->json(['success' => false, 'message' => 'Material Request ini tidak sedang menunggu approval.'], 422);
+            return response()->json(['success' => false, 'message' => 'This Material Request is not pending approval.'], 422);
         }
 
         $mr->update([
@@ -235,7 +235,7 @@ class MaterialRequestController extends Controller
         ]);
         Log::record('reject_material_request', 'Material Request '.$mr->request_number.' ditolak oleh '.Auth::user()->display_name.': '.$validated['reason'], MaterialRequest::MODULE_CODE, $mr);
 
-        return response()->json(['success' => true, 'message' => 'Material Request ditolak.']);
+        return response()->json(['success' => true, 'message' => 'Material Request rejected.']);
     }
 
     /** Tutup sisa permintaan yang tidak dilanjutkan. */
@@ -243,13 +243,13 @@ class MaterialRequestController extends Controller
     {
         $mr = $this->find($id);
         if (! $mr->isApproved() || ! $this->canManage($mr, Auth::user())) {
-            return response()->json(['success' => false, 'message' => 'Hanya Material Request Disetujui yang bisa ditutup oleh pembuat atau approver.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Approved Material Requests can be closed, by the creator or an approver.'], 422);
         }
 
         $mr->update(['status' => MaterialRequest::STATUS_COMPLETED, 'closed_by' => Auth::id(), 'closed_at' => now()]);
         Log::record('close_material_request', 'Material Request '.$mr->request_number.' ditutup oleh '.Auth::user()->display_name, MaterialRequest::MODULE_CODE, $mr);
 
-        return response()->json(['success' => true, 'message' => 'Material Request ditutup. Sisa permintaan tidak akan diserahkan.']);
+        return response()->json(['success' => true, 'message' => 'Material Request closed. The remaining quantity will not be handed over.']);
     }
 
     /**
@@ -335,26 +335,26 @@ class MaterialRequestController extends Controller
             'items.*.qty' => 'required|numeric|gt:0',
             'items.*.note' => 'nullable|string|max:255',
         ], [
-            'items.required' => 'Tambahkan minimal satu material.',
-            'items.*.master_product_id.distinct' => 'Material yang sama tidak boleh diminta dua kali dalam satu MR.',
+            'items.required' => 'Add at least one material.',
+            'items.*.master_product_id.distinct' => 'The same material cannot be requested twice in one MR.',
         ]);
 
         $fail = fn (string $message) => abort(response()->json(['success' => false, 'message' => $message], 422));
 
         $project = Project::find($validated['project_id']);
         if ($project->status !== Project::STATUS_ACTIVE) {
-            $fail('Material Request hanya untuk project yang masih aktif.');
+            $fail('Material Requests are only for active projects.');
         }
         $branch = Branch::active()->find($validated['branch_id']);
         if (! $branch || ! Auth::user()->canAccessBranch($branch->id)) {
-            $fail('Branch tidak aktif atau bukan branch Anda.');
+            $fail('The branch is inactive or not your branch.');
         }
 
         $products = MasterProduct::whereIn('id', collect($validated['items'])->pluck('master_product_id'))->get()->keyBy('id');
         foreach ($validated['items'] as $row) {
             $product = $products[$row['master_product_id']];
             if (! $product->isMaterial() && abs($row['qty'] - round($row['qty'])) >= 0.00005) {
-                $fail($product->code.' adalah barang ber-SN; qty harus bilangan bulat.');
+                $fail($product->code.' is a serialized item; qty must be a whole number.');
             }
         }
         return $validated;

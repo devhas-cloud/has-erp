@@ -218,7 +218,7 @@ class ProductionFlowTest extends TestCase
         $this->assertSame(MaterialRequest::STATUS_APPROVED, $mr->fresh()->status);
         // Masih ada sisa -> detail menawarkan serah terima lanjutan & menampilkan sisanya.
         $this->actingAs($this->requester)->get(route('material-handover.show', $firstId))->assertOk()
-            ->assertSee('Serah Terima Lagi')->assertSee('Sisa Permintaan')->assertSee('LMP-1');
+            ->assertSee('Another Handover')->assertSee('Open Request Quantities')->assertSee('LMP-1');
         $this->assertEquals(50, $this->stockBalance($this->jktMain->id, $this->cable->id));
         $this->assertEquals(0, $this->stockBalance($this->jktMain->id, $this->cable->id, $this->project->id));
         $this->assertEquals(0, $this->stockBalance($this->jktMain->id, $this->panel->id));
@@ -293,7 +293,7 @@ class ProductionFlowTest extends TestCase
         }
         $this->actingAs($this->requester)->get(route('material-request.show', $mr->id))->assertOk()->assertSee('MH-26110002');
         $this->actingAs($this->requester)->get(route('material-handover.show', $id))->assertOk()->assertSee('SN-L2')
-            ->assertSee('Budi Produksi')->assertSee('Cetak Bukti Serah Terima');
+            ->assertSee('Budi Produksi')->assertSee('Print Handover Slip');
         $this->actingAs($this->requester)->get(route('material-handover.pdf', $id))->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->actingAs($this->requester)->get(route('production.show', $first->id))->assertOk()->assertSee('SN-L1');
         $this->actingAs($this->requester)->get(route('production.show', $second->id))->assertOk()->assertSee('salah rakit');
@@ -392,7 +392,7 @@ class ProductionFlowTest extends TestCase
         // Form: kebutuhan per item + stok yang bisa diserahkan (hanya stok bebas / milik
         // project MR di gudang branch MR; unit tanpa SN tidak ikut, dihitung terpisah).
         $lines = $this->actingAs($this->requester)->get(route('material-handover.create', ['material_request_id' => $mr->id]))
-            ->assertOk()->assertSee('Isi semua sesuai sisa')->viewData('lines')->keyBy('id');
+            ->assertOk()->assertSee('Fill all with open qty')->viewData('lines')->keyBy('id');
         $this->assertSame([$freeCable->id], collect($lines[$cableItem]['stocks'])->pluck('id')->all());
         $this->assertEquals(10, $lines[$cableItem]['remaining']);
         $this->assertSame([], collect($lines[$lampItem]['stocks'])->all());

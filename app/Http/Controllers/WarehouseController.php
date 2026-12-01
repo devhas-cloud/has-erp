@@ -65,7 +65,7 @@ class WarehouseController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Gudang '.$warehouse->name.' berhasil ditambahkan.',
+            'message' => 'Warehouse '.$warehouse->name.' added.',
         ]);
     }
 
@@ -86,7 +86,7 @@ class WarehouseController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Gudang '.$warehouse->name.' berhasil diupdate.',
+            'message' => 'Warehouse '.$warehouse->name.' updated.',
         ]);
     }
 
@@ -97,7 +97,7 @@ class WarehouseController extends Controller
         if (GoodsReceipt::where('warehouse_id', $id)->exists() || Stock::where('warehouse_id', $id)->exists()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gudang masih dipakai transaksi stok dan tidak dapat dihapus.',
+                'message' => 'The warehouse is used by stock transactions and cannot be deleted.',
             ], 422);
         }
 
@@ -106,7 +106,7 @@ class WarehouseController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Gudang '.$name.' berhasil dihapus.',
+            'message' => 'Warehouse '.$name.' deleted.',
         ]);
     }
 

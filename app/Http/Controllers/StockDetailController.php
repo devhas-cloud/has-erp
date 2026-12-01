@@ -140,7 +140,7 @@ class StockDetailController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $changed ? $changed.' perubahan disimpan.' : 'Tidak ada perubahan.',
+            'message' => $changed ? $changed.' change(s) saved.' : 'No changes.',
             'missing_total' => Stock::missingSerial()->count(),
         ]);
     }

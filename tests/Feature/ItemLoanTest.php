@@ -107,7 +107,7 @@ class ItemLoanTest extends TestCase
             app(StockService::class)->take($a->fresh(), 1, StockLog::TYPE_OUT, []);
             $this->fail('Unit dipinjam tidak boleh diambil.');
         } catch (StockException $e) {
-            $this->assertStringContainsString('sedang dipinjam', $e->getMessage());
+            $this->assertStringContainsString('is on loan', $e->getMessage());
         }
         $this->lend([$a->id])->assertStatus(422);
 
@@ -118,7 +118,7 @@ class ItemLoanTest extends TestCase
         // Laporan & detail stok menandai unit yang sedang dipinjam.
         $admin = User::create(['username' => 'admin', 'email' => 'adm@has.com', 'password' => bcrypt('x'), 'role' => 'Admin']);
         $this->actingAs($admin)->getJson(route('stock-report.data', ['draw' => 1]))->assertOk()->assertJsonPath('data.0.on_loan', 1);
-        $this->actingAs($admin)->get(route('stock-detail.show', $a->id))->assertOk()->assertSee('Sedang dipinjam')->assertSee($loan->loan_number);
+        $this->actingAs($admin)->get(route('stock-detail.show', $a->id))->assertOk()->assertSee('On loan')->assertSee($loan->loan_number);
     }
 
     public function test_only_serial_units_with_sn_can_be_lent(): void

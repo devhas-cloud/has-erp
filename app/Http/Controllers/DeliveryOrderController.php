@@ -181,7 +181,7 @@ class DeliveryOrderController extends Controller
 
         Log::record('create_delivery_order', 'Delivery Order '.$order->do_number.' dibuat oleh '.Auth::user()->display_name, 'MOD_DELIVERY_ORDER', $order);
 
-        return response()->json(['success' => true, 'message' => 'Delivery Order '.$order->do_number.' disimpan sebagai draft.', 'id' => $order->id]);
+        return response()->json(['success' => true, 'message' => 'Delivery Order '.$order->do_number.' saved as draft.', 'id' => $order->id]);
     }
 
     public function show($id)
@@ -197,7 +197,7 @@ class DeliveryOrderController extends Controller
     public function edit($id)
     {
         $order = DeliveryOrder::with(['items.stocks', 'packingLists'])->findOrFail($id);
-        abort_unless($order->isDraft(), 403, 'Delivery Order yang sudah terkirim tidak bisa diubah.');
+        abort_unless($order->isDraft(), 403, 'A shipped Delivery Order cannot be changed.');
 
         return view('delivery-order.form', $this->formData($order, $order->project_id));
     }
@@ -206,7 +206,7 @@ class DeliveryOrderController extends Controller
     {
         $order = DeliveryOrder::findOrFail($id);
         if (! $order->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Delivery Order yang sudah terkirim tidak bisa diubah.'], 422);
+            return response()->json(['success' => false, 'message' => 'A shipped Delivery Order cannot be changed.'], 422);
         }
 
         $validated = $this->validateOrder($request, $order->id);
@@ -217,14 +217,14 @@ class DeliveryOrderController extends Controller
             $this->syncLines($order, $validated);
         });
 
-        return response()->json(['success' => true, 'message' => 'Delivery Order '.$order->do_number.' diperbarui.', 'id' => $order->id]);
+        return response()->json(['success' => true, 'message' => 'Delivery Order '.$order->do_number.' updated.', 'id' => $order->id]);
     }
 
     public function destroy($id): JsonResponse
     {
         $order = DeliveryOrder::findOrFail($id);
         if (! $order->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Delivery Order yang sudah terkirim tidak bisa dihapus.'], 422);
+            return response()->json(['success' => false, 'message' => 'A shipped Delivery Order cannot be deleted.'], 422);
         }
 
         DB::transaction(function () use ($order) {
@@ -232,7 +232,7 @@ class DeliveryOrderController extends Controller
             $order->delete();
         });
 
-        return response()->json(['success' => true, 'message' => 'Delivery Order dihapus. Packing List yang dimuat kembali Siap Kirim.']);
+        return response()->json(['success' => true, 'message' => 'Delivery Order deleted. Loaded Packing Lists are back to Ready to Ship.']);
     }
 
     /**
@@ -243,7 +243,7 @@ class DeliveryOrderController extends Controller
     {
         $order = DeliveryOrder::with(['items.stocks', 'packingLists.items'])->findOrFail($id);
         if (! $order->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Delivery Order sudah terkirim.'], 422);
+            return response()->json(['success' => false, 'message' => 'The Delivery Order is already shipped.'], 422);
         }
 
         $service = app(StockService::class);
@@ -254,11 +254,11 @@ class DeliveryOrderController extends Controller
                 if ($order->uses_packing_list) {
                     $lists = PackingList::whereIn('id', $order->packingLists->pluck('id'))->lockForUpdate()->get();
                     if ($lists->isEmpty()) {
-                        throw new StockException('Delivery Order belum memuat Packing List.');
+                        throw new StockException('The Delivery Order has no Packing List loaded.');
                     }
                     foreach ($lists as $pl) {
                         if (! $pl->isReady()) {
-                            throw new StockException('Packing List '.$pl->packing_number.' tidak lagi Siap Kirim.');
+                            throw new StockException('Packing List '.$pl->packing_number.' is no longer Ready to Ship.');
                         }
                         $pl->update(['status' => PackingList::STATUS_SHIPPED]);
                     }
@@ -269,14 +269,14 @@ class DeliveryOrderController extends Controller
                         ->map(fn ($row) => [$row->stock_id, $row->qty, StockLog::REF_DELIVERY_ORDER_ITEM_STOCK, $row->id]);
                 }
                 if ($picks->isEmpty()) {
-                    throw new StockException('Delivery Order belum berisi barang dari stok.');
+                    throw new StockException('The Delivery Order has no items from stock.');
                 }
 
                 $stocks = $service->lock($picks->pluck(0));
                 foreach ($picks as [$stockId, $qty, $refType, $refId]) {
                     $stock = $stocks->get($stockId);
                     if (! $stock) {
-                        throw new StockException('Baris stok tidak ditemukan.');
+                        throw new StockException('Stock line not found.');
                     }
                     $service->assertPosition($stock, (int) $order->warehouse_id, (int) $order->project_id);
                     $service->take($stock, (float) $qty, StockLog::TYPE_OUT, [
@@ -299,7 +299,7 @@ class DeliveryOrderController extends Controller
 
         Log::record('post_delivery_order', 'Delivery Order '.$order->do_number.' diposting (terkirim) oleh '.Auth::user()->display_name, 'MOD_DELIVERY_ORDER', $order);
 
-        return response()->json(['success' => true, 'message' => 'Delivery Order '.$order->do_number.' diposting. Stok project berkurang.']);
+        return response()->json(['success' => true, 'message' => 'Delivery Order '.$order->do_number.' posted. Project stock reduced.']);
     }
 
     public function pdf($id)
@@ -367,13 +367,13 @@ class DeliveryOrderController extends Controller
             'lines.*.stocks.*.stock_id' => 'required|integer',
             'lines.*.stocks.*.qty' => 'required|numeric|gt:0',
         ], [
-            'packing_list_ids.required' => 'Pilih minimal satu Packing List Siap Kirim.',
-            'packing_list_ids.prohibited' => 'DO Langsung tidak memuat Packing List.',
-            'lines.required' => 'Tambahkan minimal satu baris barang.',
-            'lines.*.description.required' => 'Deskripsi setiap baris wajib diisi.',
-            'lines.*.stocks.required' => 'Setiap baris DO Langsung wajib berisi minimal satu barang dari stok.',
-            'lines.*.stocks.min' => 'Setiap baris DO Langsung wajib berisi minimal satu barang dari stok.',
-            'lines.*.stocks.prohibited' => 'DO dengan Packing List tidak berisi barang langsung — isi barang ada di Packing List.',
+            'packing_list_ids.required' => 'Select at least one Ready to Ship Packing List.',
+            'packing_list_ids.prohibited' => 'A Direct DO cannot load Packing Lists.',
+            'lines.required' => 'Add at least one item line.',
+            'lines.*.description.required' => 'Each line requires a description.',
+            'lines.*.stocks.required' => 'Each Direct DO line must contain at least one item from stock.',
+            'lines.*.stocks.min' => 'Each Direct DO line must contain at least one item from stock.',
+            'lines.*.stocks.prohibited' => 'A DO with Packing Lists has no direct items — the contents are in the Packing Lists.',
         ]);
 
         $fail = fn (string $message) => abort(response()->json(['success' => false, 'message' => $message], 422));
@@ -381,17 +381,17 @@ class DeliveryOrderController extends Controller
         if ($usesPacking) {
             $lists = PackingList::whereIn('id', $validated['packing_list_ids'])->get();
             if ($lists->count() !== count($validated['packing_list_ids'])) {
-                $fail('Packing List tidak ditemukan.');
+                $fail('Packing List not found.');
             }
             foreach ($lists as $pl) {
                 if (! $pl->isReady()) {
-                    $fail('Packing List '.$pl->packing_number.' belum Siap Kirim.');
+                    $fail('Packing List '.$pl->packing_number.' is not Ready to Ship.');
                 }
                 if ((int) $pl->project_id !== (int) $validated['project_id'] || (int) $pl->warehouse_id !== (int) $validated['warehouse_id']) {
-                    $fail('Packing List '.$pl->packing_number.' bukan untuk project dan gudang DO ini.');
+                    $fail('Packing List '.$pl->packing_number.' does not belong to this DO\'s project and warehouse.');
                 }
                 if ($pl->delivery_order_id && (int) $pl->delivery_order_id !== (int) $orderId) {
-                    $fail('Packing List '.$pl->packing_number.' sudah dimuat Delivery Order lain.');
+                    $fail('Packing List '.$pl->packing_number.' is already loaded on another Delivery Order.');
                 }
             }
             $validated['units'] = [];

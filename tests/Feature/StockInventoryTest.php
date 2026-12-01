@@ -252,10 +252,10 @@ class StockInventoryTest extends TestCase
             ->assertOk()->assertJsonPath('recordsFiltered', 1);
 
         $this->actingAs($this->user)->get(route('stock-report.card', ['productId' => $this->product()->id, 'ownership' => 'free']))
-            ->assertOk()->assertSee('Saldo akhir: 7')->assertSee('Masuk');
+            ->assertOk()->assertSee('Closing balance: 7')->assertSee('Receipt');
 
         // Saldo awal dihitung mundur: periode setelah semua pergerakan -> saldo awal = 7, tanpa baris.
         $this->actingAs($this->user)->get(route('stock-report.card', ['productId' => $this->product()->id, 'ownership' => 'free', 'from' => now()->addDay()->toDateString(), 'to' => now()->addDays(2)->toDateString()]))
-            ->assertOk()->assertSee('Saldo akhir: 7')->assertSee('Tidak ada pergerakan stok pada periode ini');
+            ->assertOk()->assertSee('Closing balance: 7')->assertSee('No stock movements in this period');
     }
 }

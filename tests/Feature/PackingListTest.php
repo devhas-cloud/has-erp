@@ -162,7 +162,7 @@ class PackingListTest extends TestCase
             app(StockService::class)->move($units[0]->fresh(), 1, $this->other->id, $this->project->id, StockLog::TYPE_TRANSFER_OUT, ['note' => 'pindah']);
             $this->fail('Unit yang dipesan PKL tidak boleh dipindah.');
         } catch (StockException $e) {
-            $this->assertStringContainsString('dipesan Packing List', $e->getMessage());
+            $this->assertStringContainsString('reserved by a Ready to Ship Packing List', $e->getMessage());
         }
         app(StockService::class)->take($roll->fresh(), 60, StockLog::TYPE_OUT, ['note' => 'sisa bebas']);
         $this->assertEquals(40, $roll->fresh()->qty);
