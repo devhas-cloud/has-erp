@@ -330,7 +330,7 @@ class ProductImportService
                     $divisionKey = mb_strtolower($divisionInput);
                     if (! isset($this->divisionLookup[$divisionKey])) {
                         $failed++;
-                        $errors[] = "Line {$lineNumber}: Divisi '{$divisionInput}' tidak dikenal atau bukan tipe Internal. Gunakan salah satu dari: ".implode(', ', array_keys($this->divisionLookup)).'.';
+                        $errors[] = "Line {$lineNumber}: Division '{$divisionInput}' is unknown or not of type Internal. Use one of: ".implode(', ', array_keys($this->divisionLookup)).'.';
 
                         continue;
                     }
@@ -347,7 +347,7 @@ class ProductImportService
                     $currencyKey = mb_strtolower($currencyInput);
                     if (! isset($this->currencyLookup[$currencyKey])) {
                         $failed++;
-                        $errors[] = "Line {$lineNumber}: Kode currency '{$currencyInput}' tidak dikenal. Gunakan salah satu dari: ".implode(', ', array_keys($this->currencyLookup)).'.';
+                        $errors[] = "Line {$lineNumber}: Currency code '{$currencyInput}' is unknown. Use one of: ".implode(', ', array_keys($this->currencyLookup)).'.';
 
                         continue;
                     }
@@ -360,7 +360,7 @@ class ProductImportService
                     $nameKey = mb_strtolower($name);
                     if (isset($this->nameMap[$nameKey]) && $this->nameMap[$nameKey] !== $data['code']) {
                         $failed++;
-                        $errors[] = "Line {$lineNumber}: Nama produk '{$name}' sudah dipakai oleh produk dengan code {$this->nameMap[$nameKey]}.";
+                        $errors[] = "Line {$lineNumber}: Product name '{$name}' is already used by the product with code {$this->nameMap[$nameKey]}.";
 
                         continue;
                     }
@@ -381,7 +381,7 @@ class ProductImportService
                     };
                     if ($isMaterial === 'invalid') {
                         $failed++;
-                        $errors[] = "Line {$lineNumber}: Nilai material '{$data['material']}' tidak valid. Gunakan ya / tidak.";
+                        $errors[] = "Line {$lineNumber}: Material value '{$data['material']}' is invalid. Use ya (yes) / tidak (no).";
 
                         continue;
                     }
@@ -414,14 +414,14 @@ class ProductImportService
 
                 if ($existing && $this->scopedDivisionId && (int) $existing->division_id !== $this->scopedDivisionId) {
                     $failed++;
-                    $errors[] = "Line {$lineNumber}: Produk {$data['code']} milik divisi lain — Anda hanya bisa mengubah produk divisi Anda sendiri.";
+                    $errors[] = "Line {$lineNumber}: Product {$data['code']} belongs to another division — you can only change products of your own division.";
 
                     continue;
                 }
 
                 if ($existing && $isMaterial !== null && $isMaterial !== $existing->isMaterial() && $existing->hasStock()) {
                     $failed++;
-                    $errors[] = "Line {$lineNumber}: Jenis stok {$data['code']} tidak bisa diubah karena produk masih punya stok.";
+                    $errors[] = "Line {$lineNumber}: The stock type of {$data['code']} cannot be changed because the product still has stock.";
 
                     continue;
                 }

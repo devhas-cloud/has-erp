@@ -552,15 +552,15 @@ class IhConfigurationApprovalTest extends TestCase
         $this->actingAs($this->creator)
             ->get(route('ih-configuration.show', ['ih_configuration' => $quotation->id, 'back' => 'task-'.$taskId]))
             ->assertOk()
-            ->assertSee('Kembali ke Task')
+            ->assertSee('Back to Task')
             ->assertSee(route('task-planner.show', $taskId));
 
         // Tanpa back => tombol "Kembali" ke daftar configuration
         $this->actingAs($this->creator)
             ->get(route('ih-configuration.show', $quotation->id))
             ->assertOk()
-            ->assertSee('Kembali')
-            ->assertDontSee('Kembali ke Task');
+            ->assertSee('Back')
+            ->assertDontSee('Back to Task');
     }
 
     public function test_create_page_renders_form(): void
@@ -568,10 +568,10 @@ class IhConfigurationApprovalTest extends TestCase
         $this->actingAs($this->creator)
             ->get(route('ih-configuration.create'))
             ->assertOk()
-            ->assertSee('Buat IH Configuration')
-            ->assertSee('Pilih Task Quote')
-            ->assertSee('Produk (Part Number)')
-            ->assertSee('Pilih Part Instrument');
+            ->assertSee('New IH Configuration')
+            ->assertSee('Select Quote Task')
+            ->assertSee('Product (Part Number)')
+            ->assertSee('Select Instrument Parts');
     }
 
     public function test_create_page_only_lists_incomplete_tasks(): void

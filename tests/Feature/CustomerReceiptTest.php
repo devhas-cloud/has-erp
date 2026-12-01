@@ -269,7 +269,7 @@ class CustomerReceiptTest extends TestCase
 
         // Detail invoice: tautan ke draft penerimaan / tombol catat penerimaan.
         $this->actingAs($this->approver)->get(route('invoice.show', $invoice->id))->assertOk()
-            ->assertSee('Penerimaan '.$receipt->receipt_number.' (Draft)');
+            ->assertSee('Receipt '.$receipt->receipt_number.' (Draft)');
         $this->actingAs($this->approver)->get(route('invoice.show', $other->id))->assertOk()
             ->assertSee(route('customer-receipt.create', ['invoice_id' => $other->id]), false);
     }

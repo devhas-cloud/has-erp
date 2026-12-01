@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $project ? 'Edit IMS Project' : 'Tambah IMS Project')
-@section('page-title', $project ? 'Edit IMS Project' : 'Tambah IMS Project')
+@section('title', $project ? 'Edit IMS Project' : 'New IMS Project')
+@section('page-title', $project ? 'Edit IMS Project' : 'New IMS Project')
 
 @section('styles')
 <style>
@@ -38,18 +38,18 @@
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">{{ $project ? 'Edit IMS Project' : 'Tambah IMS Project' }}</h1>
+        <h1 class="page-header-title">{{ $project ? 'Edit IMS Project' : 'New IMS Project' }}</h1>
         <p class="page-header-sub">
             @if($project)
                 {{ $project->project_number }} &middot; {{ $project->project_name }}
             @else
-                Input project hybrid yang sudah berjalan: data PO, dokumen, dan masa garansi.
+                Enter an ongoing hybrid project: PO data, documents and warranty period.
             @endif
         </p>
     </div>
     <div class="page-header-actions">
         <a href="{{ $project ? route('ims-project.show', $project->id) : route('ims-project.index') }}" class="btn btn-secondary btn-sm">
-            <i class="fa fa-arrow-left me-1"></i> Kembali
+            <i class="fa fa-arrow-left me-1"></i> Back
         </a>
     </div>
 </div>
@@ -59,17 +59,17 @@
         {{-- 1. Informasi project --}}
         <div class="card-custom fade-in mb-3">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-circle-info me-2" style="color:var(--accent)"></i>Informasi Project</span>
+                <span><i class="fa-solid fa-circle-info me-2" style="color:var(--accent)"></i>Project Information</span>
             </div>
             <div class="card-body-custom">
                 <div class="row g-3">
                     <div class="col-12">
-                        <label class="form-label" for="ip-project-name">Nama Project <span class="text-danger">*</span></label>
+                        <label class="form-label" for="ip-project-name">Project Name <span class="text-danger">*</span></label>
                         <input type="text" id="ip-project-name" class="form-control" value="{{ $project?->project_name }}" maxlength="255">
                     </div>
                     <div class="col-12">
-                        <label class="form-label" for="ip-project-description">Deskripsi Project</label>
-                        <textarea id="ip-project-description" class="form-control" rows="3" placeholder="Ruang lingkup, lokasi, perangkat terpasang...">{{ $project?->project_description }}</textarea>
+                        <label class="form-label" for="ip-project-description">Project Description</label>
+                        <textarea id="ip-project-description" class="form-control" rows="3" placeholder="Scope, location, installed devices...">{{ $project?->project_description }}</textarea>
                     </div>
                 </div>
             </div>
@@ -87,38 +87,38 @@
                         <select id="ip-company" class="form-select" style="width:100%"></select>
                         <input type="hidden" id="ip-company-id" value="{{ $project?->company_id }}">
                         @if($project?->quotation_id)
-                            <div class="ip-hint mt-1"><i class="fa fa-lock me-1"></i> Terkunci mengikuti opportunity quotation {{ $project->quotation?->quotation_number }}.</div>
+                            <div class="ip-hint mt-1"><i class="fa fa-lock me-1"></i> Locked to the opportunity of quotation {{ $project->quotation?->quotation_number }}.</div>
                         @endif
                     </div>
                     <div class="col-md-5">
-                        <label class="form-label" for="ip-po-number">No PO Customer <span class="text-danger">*</span></label>
-                        <input type="text" id="ip-po-number" class="form-control" value="{{ $project?->po_number_company }}" maxlength="100" placeholder="Contoh: 016/PK/DSDA/2025">
+                        <label class="form-label" for="ip-po-number">Customer PO No. <span class="text-danger">*</span></label>
+                        <input type="text" id="ip-po-number" class="form-control" value="{{ $project?->po_number_company }}" maxlength="100" placeholder="e.g. 016/PK/DSDA/2025">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" for="ip-po-date">Tanggal PO <span class="text-danger">*</span></label>
+                        <label class="form-label" for="ip-po-date">PO Date <span class="text-danger">*</span></label>
                         <input type="date" id="ip-po-date" class="form-control" value="{{ $project?->po_date?->format('Y-m-d') }}">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" for="ip-po-date-received">Tanggal PO Diterima <span class="text-danger">*</span></label>
+                        <label class="form-label" for="ip-po-date-received">PO Received Date <span class="text-danger">*</span></label>
                         <input type="date" id="ip-po-date-received" class="form-control" value="{{ $project?->po_date_received?->format('Y-m-d') ?? now()->toDateString() }}">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" for="ip-po-due-date">Jatuh Tempo <span class="text-danger">*</span></label>
+                        <label class="form-label" for="ip-po-due-date">Due Date <span class="text-danger">*</span></label>
                         <input type="date" id="ip-po-due-date" class="form-control" value="{{ $project?->po_due_date?->format('Y-m-d') }}">
                         <div class="ip-hint mt-1" id="ip-due-hint"></div>
                     </div>
                     <div class="col-12">
-                        <label class="form-label" for="ip-po-file">Dokumen PO <span class="ip-hint">opsional</span></label>
+                        <label class="form-label" for="ip-po-file">PO Document <span class="ip-hint">optional</span></label>
                         <input type="file" id="ip-po-file" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
                         <div class="ip-hint mt-1">
-                            PDF, JPG, atau PNG, maksimal 10MB.
+                            PDF, JPG or PNG, max 10MB.
                             @if($project?->hasPoDocument()) Pilih file baru hanya bila ingin mengganti. @endif
                         </div>
                         @if($project?->hasPoDocument())
                         <a href="{{ route('ims-project.po', $project->id) }}" target="_blank" class="ip-file-current text-decoration-none">
                             <i class="fa fa-file-pdf"></i>
                             <span>{{ $project->po_document_name }}</span>
-                            <span class="ms-auto ip-hint">Lihat <i class="fa fa-arrow-up-right-from-square ms-1" style="color:inherit"></i></span>
+                            <span class="ms-auto ip-hint">View <i class="fa fa-arrow-up-right-from-square ms-1" style="color:inherit"></i></span>
                         </a>
                         @endif
                     </div>
@@ -129,7 +129,7 @@
         {{-- 3. Dokumen pendukung --}}
         <div class="card-custom fade-in mb-3">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-file-signature me-2" style="color:var(--accent)"></i>Dokumen Pendukung <span class="ip-hint ms-1">opsional, bisa lebih dari satu</span></span>
+                <span><i class="fa-solid fa-file-signature me-2" style="color:var(--accent)"></i>Supporting Documents <span class="ip-hint ms-1">optional, multiple allowed</span></span>
             </div>
             <div class="card-body-custom">
                 <div class="ip-doc-list mb-2" id="ip-agreement-list">
@@ -140,9 +140,9 @@
                                 <div class="name">{{ $doc['file_name'] }}</div>
                                 <div class="meta">{{ $doc['notes'] ? $doc['notes'].' · ' : '' }}{{ $doc['size'] }} · {{ $doc['uploaded_by'] ?? '—' }}, {{ $doc['uploaded_at'] }}</div>
                             </div>
-                            <a href="{{ $doc['view_url'] }}" target="_blank" class="btn-icon" title="Lihat"><i class="fa fa-eye"></i></a>
+                            <a href="{{ $doc['view_url'] }}" target="_blank" class="btn-icon" title="View"><i class="fa fa-eye"></i></a>
                             @if($canDelete ?? false)
-                                <button type="button" class="btn-icon text-danger" title="Hapus" onclick="ipDeleteAgreement(this, '{{ $doc['delete_url'] }}')"><i class="fa fa-trash"></i></button>
+                                <button type="button" class="btn-icon text-danger" title="Delete" onclick="ipDeleteAgreement(this, '{{ $doc['delete_url'] }}')"><i class="fa fa-trash"></i></button>
                             @endif
                         </div>
                     @endforeach
@@ -150,10 +150,10 @@
                 <div class="row g-2">
                     <div class="col-md-7">
                         <input type="file" id="ip-agreement-files" class="form-control" accept=".pdf,.jpg,.jpeg,.png" multiple>
-                        <div class="ip-hint mt-1">PDF, JPG, atau PNG, maksimal 10MB per file. Bisa pilih beberapa file sekaligus.</div>
+                        <div class="ip-hint mt-1">PDF, JPG or PNG, max 10MB per file. Several files can be selected at once.</div>
                     </div>
                     <div class="col-md-5">
-                        <input type="text" id="ip-agreement-notes" class="form-control" maxlength="255" placeholder="Keterangan, mis. BAST / Kontrak maintenance">
+                        <input type="text" id="ip-agreement-notes" class="form-control" maxlength="255" placeholder="Notes, e.g. handover certificate (BAST) / maintenance contract">
                     </div>
                 </div>
                 <div class="ip-doc-list mt-2" id="ip-agreement-pending"></div>
@@ -163,27 +163,27 @@
         {{-- 4. Masa garansi --}}
         <div class="card-custom fade-in">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-shield-halved me-2" style="color:var(--accent)"></i>Masa Garansi <span class="ip-hint ms-1">opsional</span></span>
+                <span><i class="fa-solid fa-shield-halved me-2" style="color:var(--accent)"></i>Warranty Period <span class="ip-hint ms-1">optional</span></span>
             </div>
             <div class="card-body-custom">
                 <div class="row g-3 align-items-start">
                     <div class="col-md-4">
-                        <label class="form-label" for="ip-warranty-start">Mulai Garansi</label>
+                        <label class="form-label" for="ip-warranty-start">Warranty Start</label>
                         <input type="date" id="ip-warranty-start" class="form-control" value="{{ $project?->warranty?->start_date?->format('Y-m-d') }}">
-                        <div class="ip-hint mt-1">Mis. tanggal instalasi selesai / BAST.</div>
+                        <div class="ip-hint mt-1">E.g. installation completion / BAST date.</div>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" for="ip-warranty-end">Akhir Garansi</label>
+                        <label class="form-label" for="ip-warranty-end">Warranty End</label>
                         <input type="date" id="ip-warranty-end" class="form-control" value="{{ $project?->warranty?->end_date?->format('Y-m-d') }}">
                         <div class="ip-hint mt-1" id="ip-warranty-hint"></div>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">Durasi cepat</label>
+                        <label class="form-label">Quick duration</label>
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="ip-chip" onclick="ipWarrantyMonths(6)">6 bulan</button>
-                            <button type="button" class="ip-chip" onclick="ipWarrantyMonths(12)">1 tahun</button>
-                            <button type="button" class="ip-chip" onclick="ipWarrantyMonths(24)">2 tahun</button>
-                            <button type="button" class="ip-chip" onclick="ipClearWarranty()" title="Kosongkan masa garansi"><i class="fa fa-xmark"></i> Kosongkan</button>
+                            <button type="button" class="ip-chip" onclick="ipWarrantyMonths(6)">6 months</button>
+                            <button type="button" class="ip-chip" onclick="ipWarrantyMonths(12)">1 year</button>
+                            <button type="button" class="ip-chip" onclick="ipWarrantyMonths(24)">2 years</button>
+                            <button type="button" class="ip-chip" onclick="ipClearWarranty()" title="Clear the warranty period"><i class="fa fa-xmark"></i> Clear</button>
                         </div>
                     </div>
                 </div>
@@ -198,16 +198,16 @@
                     <i class="fa fa-circle-info"></i>
                     <div>
                         @if(! $project || $project->isImsHybrid())
-                            Project {{ $project ? 'ini belum punya' : 'dibuat tanpa' }} <strong>nilai kontrak dan sales</strong>, jadi belum bisa ditagih dan tidak masuk achievement.
-                            Nilai kontrak, sales, dan timeline penagihan dilengkapi lewat modul <strong>Project</strong>.
+                            {{ $project ? 'This project has no' : 'The project is created without a' }} <strong>contract value and sales</strong>, so it cannot be billed yet and does not count toward achievement.
+                            The contract value, sales and billing schedule are completed in the <strong>Project</strong> module.
                         @else
-                            Di sini hanya data PO, dokumen, dan masa garansi yang diubah. Nilai kontrak, sales, dan timeline penagihan tetap dikelola di modul <strong>Project</strong>.
+                            Only PO data, documents and the warranty period are changed here. The contract value, sales and billing schedule are managed in the <strong>Project</strong> module.
                         @endif
                     </div>
                 </div>
                 <button type="button" id="ip-save-btn" class="btn-accent w-100 justify-content-center" onclick="ipSave()">
                     <i class="fa fa-floppy-disk"></i>
-                    <span>{{ $project ? 'Simpan Perubahan' : 'Simpan Project' }}</span>
+                    <span>{{ $project ? 'Save Changes' : 'Save Project' }}</span>
                 </button>
             </div>
         </div>
@@ -238,7 +238,7 @@ function ipInitCompany() {
     $('#ip-company').select2({
         theme: 'bootstrap-5',
         width: '100%',
-        placeholder: 'Cari company...',
+        placeholder: 'Search company...',
         allowClear: true,
         ajax: {
             url: ipSearchCompanyUrl,
@@ -271,9 +271,9 @@ function ipUpdateDueHint() {
 
     var days = Math.round((new Date(due + 'T00:00:00') - new Date(po + 'T00:00:00')) / 86400000);
     if (days < 0) {
-        $hint.html('<span class="text-danger"><i class="fa fa-triangle-exclamation me-1"></i>Sebelum tanggal PO.</span>');
+        $hint.html('<span class="text-danger"><i class="fa fa-triangle-exclamation me-1"></i>Before the PO date.</span>');
     } else {
-        $hint.text(days + ' hari dari tanggal PO.');
+        $hint.text(days + ' days from the PO date.');
     }
 }
 
@@ -281,7 +281,7 @@ function ipUpdateDueHint() {
 function ipWarrantyMonths(months) {
     var start = $('#ip-warranty-start').val();
     if (!start) {
-        toastr.info('Isi tanggal mulai garansi dulu.');
+        toastr.info('Enter the warranty start date first.');
         $('#ip-warranty-start').trigger('focus');
         return;
     }
@@ -303,18 +303,18 @@ function ipUpdateWarrantyHint() {
     var start = $('#ip-warranty-start').val();
     var end = $('#ip-warranty-end').val();
     var $hint = $('#ip-warranty-hint');
-    if (!start || !end) { $hint.text(start || end ? 'Isi kedua tanggal.' : ''); return; }
+    if (!start || !end) { $hint.text(start || end ? 'Fill in both dates.' : ''); return; }
 
     var s = new Date(start + 'T00:00:00');
     var e = new Date(end + 'T00:00:00');
     if (e < s) {
-        $hint.html('<span class="text-danger"><i class="fa fa-triangle-exclamation me-1"></i>Sebelum tanggal mulai.</span>');
+        $hint.html('<span class="text-danger"><i class="fa fa-triangle-exclamation me-1"></i>Before the start date.</span>');
         return;
     }
     var months = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()) - (e.getDate() < s.getDate() ? 1 : 0);
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var left = Math.round((e - today) / 86400000);
-    var status = today < s ? 'belum mulai' : (left < 0 ? 'sudah berakhir' : 'sisa ' + left + ' hari');
+    var status = today < s ? 'not started' : (left < 0 ? 'ended' : left + ' days left');
     $hint.text((months > 0 ? '± ' + months + ' bulan' : Math.round((e - s) / 86400000) + ' hari') + ' · ' + status + '.');
 }
 
@@ -326,29 +326,29 @@ function ipRenderPendingAgreements() {
         var kb = files[i].size / 1024;
         html += '<div class="ip-doc-row pending"><i class="fa fa-cloud-arrow-up" style="color:var(--accent)"></i>'
             + '<div style="min-width:0;flex:1"><div class="name">' + ipEsc(files[i].name) + '</div>'
-            + '<div class="meta">' + (kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(kb)) + ' KB') + ' · akan diupload saat disimpan</div></div></div>';
+            + '<div class="meta">' + (kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(kb)) + ' KB') + ' · will be uploaded on save</div></div></div>';
     }
     $('#ip-agreement-pending').html(html);
 }
 
 function ipDeleteAgreement(btn, url) {
     Swal.fire({
-        title: 'Hapus dokumen?',
-        text: 'File dokumen pendukung ini akan dihapus permanen.',
+        title: 'Delete document?',
+        text: 'This supporting document will be permanently deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal',
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel',
         confirmButtonColor: '#dc2626'
     }).then(function(r) {
         if (!r.isConfirmed) return;
         $.ajax({ url: url, method: 'DELETE', data: { _token: '{{ csrf_token() }}' } })
             .done(function(res) {
                 $(btn).closest('.ip-doc-row').remove();
-                toastr.success(res.message || 'Dokumen dihapus.');
+                toastr.success(res.message || 'Document deleted.');
             })
             .fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus dokumen.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete the document.');
             });
     });
 }
@@ -378,28 +378,28 @@ function ipFail(selector, message) {
 function ipValidate() {
     $('.is-invalid').removeClass('is-invalid');
 
-    if (!$.trim($('#ip-project-name').val())) return ipFail('#ip-project-name', 'Nama project wajib diisi.');
-    if (!$('#ip-company-id').val()) return ipFail('#ip-company', 'Company wajib dipilih.');
-    if (!$.trim($('#ip-po-number').val())) return ipFail('#ip-po-number', 'No PO customer wajib diisi.');
-    if (!$('#ip-po-date').val()) return ipFail('#ip-po-date', 'Tanggal PO wajib diisi.');
-    if (!$('#ip-po-date-received').val()) return ipFail('#ip-po-date-received', 'Tanggal PO diterima wajib diisi.');
-    if (!$('#ip-po-due-date').val()) return ipFail('#ip-po-due-date', 'Jatuh tempo wajib diisi.');
-    if ($('#ip-po-due-date').val() < $('#ip-po-date').val()) return ipFail('#ip-po-due-date', 'Jatuh tempo tidak boleh sebelum tanggal PO.');
+    if (!$.trim($('#ip-project-name').val())) return ipFail('#ip-project-name', 'The project name is required.');
+    if (!$('#ip-company-id').val()) return ipFail('#ip-company', 'A company is required.');
+    if (!$.trim($('#ip-po-number').val())) return ipFail('#ip-po-number', 'The customer PO no. is required.');
+    if (!$('#ip-po-date').val()) return ipFail('#ip-po-date', 'The PO date is required.');
+    if (!$('#ip-po-date-received').val()) return ipFail('#ip-po-date-received', 'The PO received date is required.');
+    if (!$('#ip-po-due-date').val()) return ipFail('#ip-po-due-date', 'The due date is required.');
+    if ($('#ip-po-due-date').val() < $('#ip-po-date').val()) return ipFail('#ip-po-due-date', 'The due date cannot be before the PO date.');
 
     var file = document.getElementById('ip-po-file').files[0];
-    if (file && file.size > ipMaxFileSize) return ipFail('#ip-po-file', 'Ukuran file tidak boleh lebih dari 10MB.');
+    if (file && file.size > ipMaxFileSize) return ipFail('#ip-po-file', 'The file must not exceed 10MB.');
 
     var agreementFiles = document.getElementById('ip-agreement-files').files;
-    if (agreementFiles.length > 10) return ipFail('#ip-agreement-files', 'Maksimal 10 file sekali upload.');
+    if (agreementFiles.length > 10) return ipFail('#ip-agreement-files', 'At most 10 files per upload.');
     for (var f = 0; f < agreementFiles.length; f++) {
-        if (agreementFiles[f].size > ipMaxFileSize) return ipFail('#ip-agreement-files', 'File "' + agreementFiles[f].name + '" lebih dari 10MB.');
+        if (agreementFiles[f].size > ipMaxFileSize) return ipFail('#ip-agreement-files', 'File "' + agreementFiles[f].name + '" exceeds 10MB.');
     }
 
     var wStart = $('#ip-warranty-start').val();
     var wEnd = $('#ip-warranty-end').val();
-    if (wStart && !wEnd) return ipFail('#ip-warranty-end', 'Tanggal akhir garansi wajib diisi bila tanggal mulai diisi.');
-    if (wEnd && !wStart) return ipFail('#ip-warranty-start', 'Tanggal mulai garansi wajib diisi bila tanggal akhir diisi.');
-    if (wStart && wEnd && wEnd < wStart) return ipFail('#ip-warranty-end', 'Tanggal akhir garansi tidak boleh sebelum tanggal mulai.');
+    if (wStart && !wEnd) return ipFail('#ip-warranty-end', 'The warranty end date is required when a start date is entered.');
+    if (wEnd && !wStart) return ipFail('#ip-warranty-start', 'The warranty start date is required when an end date is entered.');
+    if (wStart && wEnd && wEnd < wStart) return ipFail('#ip-warranty-end', 'The warranty end date cannot be before the start date.');
 
     return true;
 }
@@ -408,7 +408,7 @@ function ipSetSaving(saving) {
     var $btn = $('#ip-save-btn');
     if (saving) {
         $btn.data('label', $btn.html());
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
     } else {
         $btn.prop('disabled', false).html($btn.data('label'));
     }
@@ -447,13 +447,13 @@ function ipSave() {
         processData: false,
         contentType: false
     }).done(function(res) {
-        toastr.success(res.message || 'Project tersimpan.');
+        toastr.success(res.message || 'Project saved.');
         var id = ipIsEdit ? ipProjectId : res.id;
         setTimeout(function() { window.location.href = ipShowUrl.replace('__ID__', id); }, 700);
     }).fail(function(xhr) {
         ipSetSaving(false);
         var json = xhr.responseJSON || {};
-        var message = json.message || 'Gagal menyimpan project.';
+        var message = json.message || 'Failed to save the project.';
         if (json.errors) {
             var first = Object.keys(json.errors)[0];
             if (first) message = json.errors[first][0];

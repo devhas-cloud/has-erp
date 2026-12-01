@@ -173,7 +173,7 @@
                 @endif
                 @if($activeReceipt && $activeReceipt->isDraft())
                     <a href="{{ route('customer-receipt.show', $activeReceipt->id) }}" class="btn btn-soft btn-sm">
-                        <i class="fa fa-hand-holding-dollar me-1"></i> Penerimaan {{ $activeReceipt->receipt_number }} (Draft)
+                        <i class="fa fa-hand-holding-dollar me-1"></i> Receipt {{ $activeReceipt->receipt_number }} (Draft)
                     </a>
                 @elseif(($canCreateReceipt ?? false) && $invoice->awaitsReceipt())
                     <a href="{{ route('customer-receipt.create', ['invoice_id' => $invoice->id]) }}" class="btn btn-success btn-sm">

@@ -83,11 +83,11 @@
         <thead>
             <tr>
                 <th style="width:50px">No</th>
-                <th style="width:120px">Produk (Part Number)</th>
-                <th style="width:120px">Kategori</th>
-                <th style="width:300px">Deskripsi</th>
+                <th style="width:120px">Product (Part Number)</th>
+                <th style="width:120px">Category</th>
+                <th style="width:300px">Description</th>
                 <th style="width:55px">Qty</th>
-                <th class="text-center" style="width:150px">Aksi</th>
+                <th class="text-center" style="width:150px">Actions</th>
             </tr>
         </thead>
         <tbody id="wc-items-body">
@@ -112,12 +112,12 @@
                     echo '<input type="hidden" class="wc-category-data" value="'.e($item->category).'">';
                     echo '<code class="wc-part-display" style="color:var(--accent)">'.e($item->part_number ?: ($item->product?->code ?: '—')).'</code></td>';
                     if ($isParent) {
-                        echo '<td><div class="form-control form-control-sm wc-cat" contenteditable="true" data-placeholder="Kategori">'.e($item->category).'</div></td>';
+                        echo '<td><div class="form-control form-control-sm wc-cat" contenteditable="true" data-placeholder="Category">'.e($item->category).'</div></td>';
                     } else {
                         echo '<td></td>';
                     }
                     echo '<td><div class="wc-desc-wrap" style="margin-left:'.($depth * 18).'px">';
-                    echo '<div class="form-control form-control-sm wc-desc" contenteditable="true" data-placeholder="Deskripsi item (wajib)">'.\App\Models\Quotation::renderDescription($item->description).'</div>';
+                    echo '<div class="form-control form-control-sm wc-desc" contenteditable="true" data-placeholder="Item description (required)">'.\App\Models\Quotation::renderDescription($item->description).'</div>';
                     echo '<div class="wc-desc-toolbar">';
                     echo '<button type="button" data-cmd="bold" title="Bold"><b>B</b></button>';
                     echo '<button type="button" data-cmd="italic" title="Italic"><i>I</i></button>';
@@ -126,10 +126,10 @@
                     echo '<td class="text-center"><input type="number" class="form-control form-control-sm wc-qty text-center" value="'.$item->qty.'"></td>';
                     echo '<td class="text-center">';
                     echo '<div class="d-flex justify-content-center gap-1">';
-                    echo '<button type="button" class="btn btn-sm btn-soft wc-move-up" title="Naik"><i class="fa fa-chevron-up"></i></button>';
-                    echo '<button type="button" class="btn btn-sm btn-soft wc-move-down" title="Turun"><i class="fa fa-chevron-down"></i></button>';
-                    echo '<button type="button" class="btn btn-sm btn-soft" onclick="openProductPicker(this)" title="Tambah Item di bawah baris ini"><i class="fa fa-plus" style="color:var(--accent)"></i></button>';
-                    echo '<button type="button" class="btn btn-sm btn-soft" onclick="removeItemRow(this)" title="Hapus"><i class="fa fa-trash" style="color:var(--danger)"></i></button>';
+                    echo '<button type="button" class="btn btn-sm btn-soft wc-move-up" title="Move up"><i class="fa fa-chevron-up"></i></button>';
+                    echo '<button type="button" class="btn btn-sm btn-soft wc-move-down" title="Move down"><i class="fa fa-chevron-down"></i></button>';
+                    echo '<button type="button" class="btn btn-sm btn-soft" onclick="openProductPicker(this)" title="Add an item below this line"><i class="fa fa-plus" style="color:var(--accent)"></i></button>';
+                    echo '<button type="button" class="btn btn-sm btn-soft" onclick="removeItemRow(this)" title="Delete"><i class="fa fa-trash" style="color:var(--danger)"></i></button>';
                     echo '</div></td></tr>';
                     foreach (($wcByParent[$item->id] ?? []) as $child) {
                         $wcRenderItem($child, $depth + 1, $wcByParent, $rendered);
@@ -149,7 +149,7 @@
 </div>
 
 @push('modals')
-@include('configuration.partials._product-picker-modal', ['ppColumns' => ['Part Number', 'Brand', 'Category', 'Deskripsi']])
+@include('configuration.partials._product-picker-modal', ['ppColumns' => ['Part Number', 'Brand', 'Category', 'Description']])
 @endpush
 
 @push('page-scripts')
@@ -170,7 +170,7 @@ function openProductPicker(btn) {
         var $row = $(btn).closest('tr.wc-item-row');
         ppTargetParentKey = $row.attr('data-key');
         var part = $row.find('.wc-part').val() || $row.find('.wc-part-display').text().trim();
-        $('#pp-target-label').text('→ sebagai item di bawah ' + (part || 'baris ini'));
+        $('#pp-target-label').text('→ as an item below ' + (part || 'this line'));
     }
 
     ppSelected = {};
@@ -190,7 +190,7 @@ function openProductPicker(btn) {
 
 function openProductPickerAsParent() {
     ppTargetParentKey = null;
-    $('#pp-target-label').text('→ sebagai parent (baris utama)');
+    $('#pp-target-label').text('→ as a parent (main line)');
 
     ppSelected = {};
     existingProductIds = [];
@@ -230,12 +230,12 @@ function addItemRow(item, parentKey) {
     html += '<input type="hidden" class="wc-category-data" value="' + (item.category || '') + '">';
     html += '<code class="wc-part-display" style="color:var(--accent)">' + (item.code || item.part_number || '—') + '</code></td>';
     if (isParent) {
-        html += '<td><div class="form-control form-control-sm wc-cat" contenteditable="true" data-placeholder="Kategori">' + (item.category || '') + '</div></td>';
+        html += '<td><div class="form-control form-control-sm wc-cat" contenteditable="true" data-placeholder="Category">' + (item.category || '') + '</div></td>';
     } else {
         html += '<td></td>';
     }
     html += '<td><div class="wc-desc-wrap" style="margin-left:' + (depth * 18) + 'px">';
-    html += '<div class="form-control form-control-sm wc-desc" contenteditable="true" data-placeholder="Deskripsi item (wajib)">' + (item.description || item.name || '') + '</div>';
+    html += '<div class="form-control form-control-sm wc-desc" contenteditable="true" data-placeholder="Item description (required)">' + (item.description || item.name || '') + '</div>';
     html += '<div class="wc-desc-toolbar">';
     html += '<button type="button" data-cmd="bold" title="Bold"><b>B</b></button>';
     html += '<button type="button" data-cmd="italic" title="Italic"><i>I</i></button>';
@@ -243,10 +243,10 @@ function addItemRow(item, parentKey) {
     html += '</div></div></td>';
     html += '<td class="text-center"><input type="number" class="form-control form-control-sm wc-qty text-center" value="' + (item.qty != null && item.qty !== '' ? item.qty : 1) + '"></td>';
     html += '<td class="text-center"><div class="d-flex justify-content-center gap-1">';
-    html += '<button type="button" class="btn btn-sm btn-soft wc-move-up" title="Naik"><i class="fa fa-chevron-up"></i></button>';
-    html += '<button type="button" class="btn btn-sm btn-soft wc-move-down" title="Turun"><i class="fa fa-chevron-down"></i></button>';
-    html += '<button type="button" class="btn btn-sm btn-soft" onclick="openProductPicker(this)" title="Tambah Item di bawah baris ini"><i class="fa fa-plus" style="color:var(--accent)"></i></button>';
-    html += '<button type="button" class="btn btn-sm btn-soft" onclick="removeItemRow(this)" title="Hapus"><i class="fa fa-trash" style="color:var(--danger)"></i></button>';
+    html += '<button type="button" class="btn btn-sm btn-soft wc-move-up" title="Move up"><i class="fa fa-chevron-up"></i></button>';
+    html += '<button type="button" class="btn btn-sm btn-soft wc-move-down" title="Move down"><i class="fa fa-chevron-down"></i></button>';
+    html += '<button type="button" class="btn btn-sm btn-soft" onclick="openProductPicker(this)" title="Add an item below this line"><i class="fa fa-plus" style="color:var(--accent)"></i></button>';
+    html += '<button type="button" class="btn btn-sm btn-soft" onclick="removeItemRow(this)" title="Delete"><i class="fa fa-trash" style="color:var(--danger)"></i></button>';
     html += '</div></td>';
     html += '</tr>';
 
@@ -310,7 +310,7 @@ function setEmptyState() {
     if ($('#wc-items-body tr.wc-item-row').length === 0) {
         if ($empty.length === 0) {
             $('#wc-items-body').html(
-                '<tr class="wc-empty-row"><td colspan="6" class="text-center" style="padding:24px;color:var(--text-muted);font-size:13px">Belum ada item. Klik <strong>Tambah Baris Manual</strong> atau gunakan tombol <strong>＋</strong> pada baris.</td></tr>'
+                '<tr class="wc-empty-row"><td colspan="6" class="text-center" style="padding:24px;color:var(--text-muted);font-size:13px">No items yet. Click <strong>Add Manual Line</strong> or use the <strong>＋</strong> button on a line.</td></tr>'
             );
         }
     } else if ($empty.length) {
@@ -468,7 +468,7 @@ $(document).ready(function() {
         var selected = Object.values(ppSelected);
 
         if (selected.length === 0) {
-            toastr.error('Pilih minimal 1 part terlebih dahulu.');
+            toastr.error('Select at least 1 part first.');
             return;
         }
 
@@ -477,7 +477,7 @@ $(document).ready(function() {
         });
 
         refreshItems();
-        toastr.success(selected.length + ' part ditambahkan' + (ppTargetParentKey ? ' sebagai item child.' : ' sebagai parent.'));
+        toastr.success(selected.length + ' part(s) added' + (ppTargetParentKey ? ' as child items.' : ' as parents.'));
         if (ppModalInstance) {
             ppModalInstance.hide();
         }

@@ -86,7 +86,7 @@
     $today = now()->startOfDay();
 
     $dueDays = $project->po_due_date ? (int) $today->diffInDays($project->po_due_date->copy()->startOfDay(), false) : null;
-    $dueText = $dueDays === null ? null : ($dueDays < 0 ? 'Lewat '.abs($dueDays).' hari' : ($dueDays === 0 ? 'Hari ini' : $dueDays.' hari lagi'));
+    $dueText = $dueDays === null ? null : ($dueDays < 0 ? abs($dueDays).' days overdue' : ($dueDays === 0 ? 'Today' : 'in '.$dueDays.' days'));
 
     $warrantyPct = null;
     if ($warranty) {
@@ -97,10 +97,10 @@
 
     $docCount = count($agreements) + ($project->hasPoDocument() ? 1 : 0);
     $checklist = [
-        ['ok' => $project->hasPoDocument(), 'label' => 'Dokumen PO'],
-        ['ok' => count($agreements) > 0, 'label' => 'Dokumen pendukung'],
-        ['ok' => (bool) $warranty, 'label' => 'Masa garansi'],
-        ['ok' => ! $isHybrid, 'label' => 'Nilai kontrak & sales', 'project' => true],
+        ['ok' => $project->hasPoDocument(), 'label' => 'PO document'],
+        ['ok' => count($agreements) > 0, 'label' => 'Supporting documents'],
+        ['ok' => (bool) $warranty, 'label' => 'Warranty period'],
+        ['ok' => ! $isHybrid, 'label' => 'Contract value & sales', 'project' => true],
     ];
     $doneCount = collect($checklist)->where('ok', true)->count();
 @endphp
@@ -112,7 +112,7 @@
     </div>
     <div class="page-header-actions">
         <a href="{{ route('ims-project.index') }}" class="btn btn-secondary btn-sm">
-            <i class="fa fa-arrow-left me-1"></i> Kembali
+            <i class="fa fa-arrow-left me-1"></i> Back
         </a>
     </div>
 </div>
@@ -123,28 +123,28 @@
         <div class="ip-statusbar">
             {!! $project->statusBadgeHtml() !!}
             @if($isHybrid)
-                <span class="ip-pill warn" title="Nilai kontrak & sales belum diisi"><i class="fa-solid fa-triangle-exclamation"></i>Belum lengkap</span>
+                <span class="ip-pill warn" title="Contract value & sales not filled"><i class="fa-solid fa-triangle-exclamation"></i>Incomplete</span>
             @elseif($project->quotation)
                 <span class="ip-pill muted"><i class="fa-solid fa-file-lines"></i>{{ $project->quotation->quotation_number }}</span>
             @else
                 <span class="ip-pill muted"><i class="fa-solid fa-pen-ruler"></i>Project manual</span>
             @endif
             @if($warranty)
-                <span class="ip-pill {{ $warrantyMeta['class'] }}"><i class="fa-solid fa-shield-halved"></i>Garansi {{ $warrantyMeta['label'] }}</span>
+                <span class="ip-pill {{ $warrantyMeta['class'] }}"><i class="fa-solid fa-shield-halved"></i>Warranty {{ $warrantyMeta['label'] }}</span>
             @endif
             <div class="spacer"></div>
             @if($canCompleteProject && $isHybrid)
-                <a href="{{ route('project.edit', $project->id) }}" class="btn btn-soft btn-sm" title="Isi nilai kontrak, sales, dan timeline penagihan di modul Project">
-                    <i class="fa fa-diagram-project me-1"></i> Lengkapi di Project
+                <a href="{{ route('project.edit', $project->id) }}" class="btn btn-soft btn-sm" title="Fill in the contract value, sales and billing schedule in the Project module">
+                    <i class="fa fa-diagram-project me-1"></i> Complete in Project
                 </a>
             @elseif($canCompleteProject)
-                <a href="{{ route('project.show', $project->id) }}" class="btn btn-soft btn-sm" title="Lihat nilai, timeline penagihan, dan invoice di modul Project">
-                    <i class="fa fa-diagram-project me-1"></i> Buka di Project
+                <a href="{{ route('project.show', $project->id) }}" class="btn btn-soft btn-sm" title="View values, billing schedule and invoices in the Project module">
+                    <i class="fa fa-diagram-project me-1"></i> Open in Project
                 </a>
             @endif
             @if(($canCreateTask ?? false) && ($projectActive ?? false))
                 <button type="button" class="btn btn-soft btn-sm" onclick="ptkOpen()">
-                    <i class="fa fa-list-check me-1"></i> Tambah Task
+                    <i class="fa fa-list-check me-1"></i> Add Task
                 </button>
             @endif
             @if($canUpdate ?? false)
@@ -159,34 +159,34 @@
 {{-- Ringkasan --}}
 <div class="ip-stats mb-3 fade-in">
     <div class="ip-stat">
-        <div class="k"><i class="fa-solid fa-file-invoice"></i>No PO Customer</div>
+        <div class="k"><i class="fa-solid fa-file-invoice"></i>Customer PO No.</div>
         <div class="v" title="{{ $project->po_number_company }}">{{ $project->po_number_company }}</div>
         <div class="s">{{ $project->po_date?->format('d M Y') ?? '—' }}</div>
     </div>
     <div class="ip-stat">
-        <div class="k"><i class="fa-solid fa-hourglass-half"></i>Jatuh Tempo</div>
+        <div class="k"><i class="fa-solid fa-hourglass-half"></i>Due Date</div>
         <div class="v">{{ $project->po_due_date?->format('d M Y') ?? '—' }}</div>
         <div class="s {{ $dueDays !== null && $dueDays < 0 ? 'danger' : ($dueDays !== null && $dueDays <= 7 ? 'warn' : '') }}">{{ $dueText ?? 'Belum diisi' }}</div>
     </div>
     <div class="ip-stat">
-        <div class="k"><i class="fa-solid fa-shield-halved"></i>Akhir Garansi</div>
+        <div class="k"><i class="fa-solid fa-shield-halved"></i>Warranty End</div>
         <div class="v">{{ $warranty?->end_date->format('d M Y') ?? '—' }}</div>
         <div class="s {{ $warrantyMeta['class'] ?? '' }}">
             @if(! $warranty)
-                Belum diisi
+                Not filled
             @elseif($warranty->status() === \App\Models\ProjectWarranty::STATUS_UPCOMING)
                 Mulai {{ $warranty->start_date->format('d M Y') }}
             @elseif($warranty->status() === \App\Models\ProjectWarranty::STATUS_EXPIRED)
-                Berakhir {{ abs($warranty->daysLeft()) }} hari lalu
+                Ended {{ abs($warranty->daysLeft()) }} days ago
             @else
-                {{ $warranty->daysLeft() === 0 ? 'Berakhir hari ini' : 'Sisa '.$warranty->daysLeft().' hari' }}
+                {{ $warranty->daysLeft() === 0 ? 'Ends today' : $warranty->daysLeft().' days left' }}
             @endif
         </div>
     </div>
     <div class="ip-stat">
         <div class="k"><i class="fa-solid fa-list-check"></i>Task IMS</div>
         <div class="v">{{ $project->tasks->count() }}</div>
-        <div class="s">{{ $project->tasks->whereNotIn('status', ['done', 'cancelled'])->count() }} belum selesai</div>
+        <div class="s">{{ $project->tasks->whereNotIn('status', ['done', 'cancelled'])->count() }} open</div>
     </div>
 </div>
 
@@ -195,11 +195,11 @@
         {{-- Project & PO --}}
         {{-- <div class="card-custom fade-in mb-3">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-circle-info me-2" style="color:var(--accent)"></i>Informasi Project &amp; PO</span>
+                <span><i class="fa-solid fa-circle-info me-2" style="color:var(--accent)"></i>Project &amp; PO Information</span>
             </div>
             <div class="card-body-custom">
                 <div class="mb-3">
-                    <div class="ip-label">Deskripsi</div>
+                    <div class="ip-label">Description</div>
                     @if($project->project_description)
                         <div style="white-space:pre-line;font-size:13.5px;color:var(--text-secondary)">{{ $project->project_description }}</div>
                     @else
@@ -212,7 +212,7 @@
                         <div class="ip-value">{{ $project->company?->account_name ?? '—' }}</div>
                     </div>
                     <div class="col-md-6">
-                        <div class="ip-label">No PO Customer</div>
+                        <div class="ip-label">Customer PO No.</div>
                         <div class="ip-value">{{ $project->po_number_company }}</div>
                     </div>
                 </div>
@@ -220,17 +220,17 @@
                 <div class="ip-timeline">
                     <div class="step">
                         <span class="dot"></span>
-                        <div class="ip-muted">Tanggal PO</div>
+                        <div class="ip-muted">PO Date</div>
                         <div class="when">{{ $project->po_date?->format('d M Y') ?? '—' }}</div>
                     </div>
                     <div class="step {{ $project->po_date_received && $project->po_date_received->isFuture() ? 'future' : '' }}">
                         <span class="dot"></span>
-                        <div class="ip-muted">PO Diterima</div>
+                        <div class="ip-muted">PO Received</div>
                         <div class="when">{{ $project->po_date_received?->format('d M Y') ?? '—' }}</div>
                     </div>
                     <div class="step {{ $dueDays === null || $dueDays > 0 ? 'future' : ($dueDays < 0 ? 'late' : '') }}">
                         <span class="dot"></span>
-                        <div class="ip-muted">Jatuh Tempo</div>
+                        <div class="ip-muted">Due Date</div>
                         <div class="when">{{ $project->po_due_date?->format('d M Y') ?? '—' }}</div>
                     </div>
                 </div>
@@ -240,14 +240,14 @@
         {{-- Dokumen --}}
         <div class="card-custom fade-in mb-3">
             <div class="card-header-custom d-flex justify-content-between align-items-center">
-                <span><i class="fa-solid fa-folder-open me-2" style="color:var(--accent)"></i>Dokumen <span class="ip-muted">({{ $docCount }})</span></span>
+                <span><i class="fa-solid fa-folder-open me-2" style="color:var(--accent)"></i>Documents <span class="ip-muted">({{ $docCount }})</span></span>
                 @if($canUpdate ?? false)
                     <a href="{{ route('ims-project.edit', $project->id) }}" class="ip-muted text-decoration-none"><i class="fa fa-upload me-1"></i>Upload</a>
                 @endif
             </div>
             <div class="card-body-custom">
                 <div class="ip-doc-group">
-                    <div class="ip-label mb-1">Dokumen PO</div>
+                    <div class="ip-label mb-1">PO Document</div>
                     @if($project->hasPoDocument())
                         <a href="{{ route('ims-project.po', $project->id) }}" target="_blank" class="ip-doc-row">
                             <i class="fa fa-file-pdf"></i>
@@ -259,11 +259,11 @@
                             <i class="fa fa-arrow-up-right-from-square" style="color:var(--text-muted);font-size:12px"></i>
                         </a>
                     @else
-                        <div class="ip-empty">Belum ada dokumen PO.</div>
+                        <div class="ip-empty">No PO document yet.</div>
                     @endif
                 </div>
                 <div class="ip-doc-group">
-                    <div class="ip-label mb-1">Dokumen Pendukung</div>
+                    <div class="ip-label mb-1">Supporting Documents</div>
                     @if(count($agreements))
                         <div class="ip-doc-list">
                             @foreach($agreements as $doc)
@@ -281,7 +281,7 @@
                             @endforeach
                         </div>
                     @else
-                        <div class="ip-empty">Belum ada dokumen pendukung (BAST, kontrak maintenance, dll.).</div>
+                        <div class="ip-empty">No supporting documents yet (BAST, maintenance contract, etc.).</div>
                     @endif
                 </div>
             </div>
@@ -294,7 +294,7 @@
         {{-- Garansi --}}
         <div class="card-custom fade-in mb-3">
             <div class="card-header-custom d-flex justify-content-between align-items-center">
-                <span><i class="fa-solid fa-shield-halved me-2" style="color:var(--accent)"></i>Masa Garansi</span>
+                <span><i class="fa-solid fa-shield-halved me-2" style="color:var(--accent)"></i>Warranty Period</span>
                 @if($warranty)
                     <span class="ip-pill {{ $warrantyMeta['class'] }}">{{ $warrantyMeta['label'] }}</span>
                 @endif
@@ -304,25 +304,25 @@
                     @php $wStatus = $warranty->status(); @endphp
                     <div class="d-flex align-items-end gap-2">
                         @if($wStatus === \App\Models\ProjectWarranty::STATUS_ACTIVE)
-                            <span class="ip-warranty-days">{{ $warranty->daysLeft() }}</span><span class="ip-muted mb-1">hari tersisa</span>
+                            <span class="ip-warranty-days">{{ $warranty->daysLeft() }}</span><span class="ip-muted mb-1">days left</span>
                         @elseif($wStatus === \App\Models\ProjectWarranty::STATUS_EXPIRED)
-                            <span class="ip-warranty-days" style="color:var(--danger)">{{ abs($warranty->daysLeft()) }}</span><span class="ip-muted mb-1">hari sejak berakhir</span>
+                            <span class="ip-warranty-days" style="color:var(--danger)">{{ abs($warranty->daysLeft()) }}</span><span class="ip-muted mb-1">days since it ended</span>
                         @else
-                            <span class="ip-warranty-days">{{ (int) $today->diffInDays($warranty->start_date->copy()->startOfDay()) }}</span><span class="ip-muted mb-1">hari lagi mulai</span>
+                            <span class="ip-warranty-days">{{ (int) $today->diffInDays($warranty->start_date->copy()->startOfDay()) }}</span><span class="ip-muted mb-1">days until it starts</span>
                         @endif
                     </div>
-                    <div class="ip-warranty-bar {{ $warrantyMeta['class'] }}" title="{{ $warrantyPct }}% masa garansi berjalan"><div style="width:{{ $warrantyPct }}%"></div></div>
+                    <div class="ip-warranty-bar {{ $warrantyMeta['class'] }}" title="{{ $warrantyPct }}% of the warranty period elapsed"><div style="width:{{ $warrantyPct }}%"></div></div>
                     <div class="d-flex justify-content-between ip-muted">
                         <span>{{ $warranty->start_date->format('d M Y') }}</span>
-                        <span>{{ $warranty->durationMonths() > 0 ? $warranty->durationMonths().' bulan' : $warranty->start_date->diffInDays($warranty->end_date).' hari' }}</span>
+                        <span>{{ $warranty->durationMonths() > 0 ? $warranty->durationMonths().' months' : $warranty->start_date->diffInDays($warranty->end_date).' days' }}</span>
                         <span>{{ $warranty->end_date->format('d M Y') }}</span>
                     </div>
                 @else
                     <div class="text-center py-2">
                         <i class="fa-solid fa-shield-halved" style="font-size:24px;color:var(--card-border)"></i>
-                        <div class="ip-empty mt-2">Masa garansi belum diisi.</div>
+                        <div class="ip-empty mt-2">Warranty period not filled.</div>
                         @if($canUpdate ?? false)
-                            <a href="{{ route('ims-project.edit', $project->id) }}#ip-warranty-start" class="btn btn-soft btn-sm mt-2"><i class="fa fa-plus me-1"></i>Isi masa garansi</a>
+                            <a href="{{ route('ims-project.edit', $project->id) }}#ip-warranty-start" class="btn btn-soft btn-sm mt-2"><i class="fa fa-plus me-1"></i>Fill in the warranty period</a>
                         @endif
                     </div>
                 @endif
@@ -332,7 +332,7 @@
         {{-- Kelengkapan data --}}
         <div class="card-custom fade-in mb-3">
             <div class="card-header-custom d-flex justify-content-between align-items-center">
-                <span><i class="fa-solid fa-clipboard-check me-2" style="color:var(--accent)"></i>Kelengkapan Data</span>
+                <span><i class="fa-solid fa-clipboard-check me-2" style="color:var(--accent)"></i>Data Completeness</span>
                 <span class="ip-muted">{{ $doneCount }}/{{ count($checklist) }}</span>
             </div>
             <div class="card-body-custom py-2">
@@ -344,12 +344,12 @@
                             @if(! $item['ok'])
                                 @if(! empty($item['project']))
                                     @if($canCompleteProject)
-                                        <a href="{{ route('project.edit', $project->id) }}" class="act">Lengkapi</a>
+                                        <a href="{{ route('project.edit', $project->id) }}" class="act">Complete</a>
                                     @else
-                                        <span class="act ip-muted">di modul Project</span>
+                                        <span class="act ip-muted">in the Project module</span>
                                     @endif
                                 @elseif($canUpdate ?? false)
-                                    <a href="{{ route('ims-project.edit', $project->id) }}" class="act">Isi</a>
+                                    <a href="{{ route('ims-project.edit', $project->id) }}" class="act">Fill in</a>
                                 @endif
                             @endif
                         </li>
@@ -361,9 +361,9 @@
         {{-- Riwayat --}}
         <div class="card-custom fade-in">
             <div class="card-body-custom py-2">
-                <div class="ip-meta-row"><span class="k">Sumber</span><span class="v">{{ $project->quotation?->quotation_number ? 'Quotation '.$project->quotation->quotation_number : ($isHybrid ? 'IMS Project / manual' : 'Project manual') }}</span></div>
-                <div class="ip-meta-row"><span class="k">Dibuat</span><span class="v">{{ $project->creator?->display_name ?? '—' }}<div class="ip-muted">{{ $project->created_at?->format('d M Y H:i') }}</div></span></div>
-                <div class="ip-meta-row"><span class="k">Diperbarui</span><span class="v">{{ $project->updater?->display_name ?? '—' }}<div class="ip-muted">{{ $project->updated_at?->format('d M Y H:i') }}</div></span></div>
+                <div class="ip-meta-row"><span class="k">Source</span><span class="v">{{ $project->quotation?->quotation_number ? 'Quotation '.$project->quotation->quotation_number : ($isHybrid ? 'IMS Project / manual' : 'Manual project') }}</span></div>
+                <div class="ip-meta-row"><span class="k">Created</span><span class="v">{{ $project->creator?->display_name ?? '—' }}<div class="ip-muted">{{ $project->created_at?->format('d M Y H:i') }}</div></span></div>
+                <div class="ip-meta-row"><span class="k">Updated</span><span class="v">{{ $project->updater?->display_name ?? '—' }}<div class="ip-muted">{{ $project->updated_at?->format('d M Y H:i') }}</div></span></div>
             </div>
         </div>
     </div>

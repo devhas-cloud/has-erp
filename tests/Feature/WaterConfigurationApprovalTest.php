@@ -553,15 +553,15 @@ class WaterConfigurationApprovalTest extends TestCase
         $this->actingAs($this->creator)
             ->get(route('water-configuration.show', ['water_configuration' => $quotation->id, 'back' => 'task-'.$taskId]))
             ->assertOk()
-            ->assertSee('Kembali ke Task')
+            ->assertSee('Back to Task')
             ->assertSee(route('task-planner.show', $taskId));
 
         // Tanpa back => tombol "Kembali" ke daftar configuration
         $this->actingAs($this->creator)
             ->get(route('water-configuration.show', $quotation->id))
             ->assertOk()
-            ->assertSee('Kembali')
-            ->assertDontSee('Kembali ke Task');
+            ->assertSee('Back')
+            ->assertDontSee('Back to Task');
     }
 
     public function test_create_page_renders_form(): void
@@ -569,10 +569,10 @@ class WaterConfigurationApprovalTest extends TestCase
         $this->actingAs($this->creator)
             ->get(route('water-configuration.create'))
             ->assertOk()
-            ->assertSee('Buat Quote Configuration')
-            ->assertSee('Pilih Task Quote')
-            ->assertSee('Produk (Part Number)')
-            ->assertSee('Pilih Part Instrument');
+            ->assertSee('New Quote Configuration')
+            ->assertSee('Select Quote Task')
+            ->assertSee('Product (Part Number)')
+            ->assertSee('Select Instrument Parts');
     }
 
     public function test_create_page_only_lists_incomplete_tasks(): void

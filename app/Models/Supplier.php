@@ -44,7 +44,7 @@ class Supplier extends Model
             return null;
         }
 
-        return $days === 0 ? 'Cash / Tunai' : 'Net '.$days.' Days';
+        return $days === 0 ? 'Cash' : 'Net '.$days.' Days';
     }
 
     public function purchaseOrders(): HasMany

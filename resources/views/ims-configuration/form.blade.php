@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $quotation ? 'Edit IMS Configuration '.$quotation->opportunity->opportunity_name : 'Buat IMS Configuration')
-@section('page-title', $quotation ? 'Edit IMS Configuration' : 'Buat IMS Configuration')
+@section('title', $quotation ? 'Edit IMS Configuration '.$quotation->opportunity->opportunity_name : 'New IMS Configuration')
+@section('page-title', $quotation ? 'Edit IMS Configuration' : 'New IMS Configuration')
 
 @section('styles')
 <style>
@@ -102,12 +102,12 @@
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">{{ $quotation ? 'Edit IMS Configuration '.$quotation->opportunity->opportunity_name : 'Buat IMS Configuration' }}</h1>
-        <p class="page-header-sub">Pilih task quote, data customer otomatis terambil. Tambahkan item part, lalu simpan sebagai draft.</p>
+        <h1 class="page-header-title">{{ $quotation ? 'Edit IMS Configuration '.$quotation->opportunity->opportunity_name : 'New IMS Configuration' }}</h1>
+        <p class="page-header-sub">Select a quote task and the customer data is filled in automatically. Add part items, then save as draft.</p>
     </div>
     <div class="page-header-actions">
         <a href="{{ route('ims-configuration.index') }}" class="btn btn-secondary btn-sm">
-            <i class="fa fa-arrow-left me-1"></i> Kembali
+            <i class="fa fa-arrow-left me-1"></i> Back
         </a>
     </div>
 </div>
@@ -122,9 +122,9 @@
         <div class="card-body-custom">
             <div class="row g-3">
                 <div class="col-md-8">
-                    <label class="form-label">Pilih Task Quote <span class="text-danger">*</span></label>
+                    <label class="form-label">Select Quote Task <span class="text-danger">*</span></label>
                     <select id="wc-task" class="form-select" style="width:100%">
-                        <option value="">— Pilih Task —</option>
+                        <option value="">— Select Task —</option>
                         @foreach($tasks as $task)
                             <option value="{{ $task->id }}"
                                 {{ ($quotation?->task_id ?? $preselectedTaskId) == $task->id ? 'selected' : '' }}>
@@ -137,7 +137,7 @@
                     <input type="hidden" name="opportunity_id" id="wc-opportunity-id" value="{{ $quotation?->opportunity_id }}">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Tanggal</label>
+                    <label class="form-label">Date</label>
                     <input type="date" id="wc-date" name="date" class="form-control" value="{{ $quotation?->date?->format('Y-m-d') }}" readonly>
                 </div>
             </div>
@@ -146,7 +146,7 @@
 
     <div class="card-custom fade-in mb-3">
         <div class="card-header-custom">
-            <span><i class="fa-solid fa-building me-2" style="color:var(--accent)"></i>Informasi Customer <small style="color:var(--text-muted);font-weight:400">(otomatis dari task)</small></span>
+            <span><i class="fa-solid fa-building me-2" style="color:var(--accent)"></i>Customer Information <small style="color:var(--text-muted);font-weight:400">(automatically from the task)</small></span>
         </div>
         <div class="card-body-custom">
             <div class="row g-3">
@@ -171,7 +171,7 @@
                     <input type="text" class="form-control" id="wc-pic-email" value="{{ $quotation?->pic_email }}" readonly>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Sales (Pemberi Task)</label>
+                    <label class="form-label">Sales (Task Owner)</label>
                     <input type="text" class="form-control" id="wc-sales" value="{{ $quotation?->sales_name }}" readonly>
                 </div>
             </div>
@@ -184,17 +184,17 @@
             <div class="d-flex gap-2 align-items-center">
                 @if(! $quotation)
                 <select id="wc-template" class="form-select form-select-sm" style="width:auto">
-                    <option value="">— Pilih Template (Configuration) —</option>
+                    <option value="">— Select Template (Configuration) —</option>
                     @foreach($templates as $tpl)
                         <option value="{{ $tpl['id'] }}">{{ $tpl['label'] }}</option>
                     @endforeach
                 </select>
                 @endif
                 <button type="button" class="btn btn-primary btn-sm" onclick="openProductPickerAsParent()">
-                    <i class="fa fa-plus me-1"></i> Tambah Item
+                    <i class="fa fa-plus me-1"></i> Add Item
                 </button>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="addItemRow({}, null)">
-                    <i class="fa fa-plus me-1"></i> Tambah Baris Manual
+                    <i class="fa fa-plus me-1"></i> Add Manual Line
                 </button>
             </div>
         </div>
@@ -204,13 +204,13 @@
                     <thead>
                         <tr>
                             <th style="width:55px">No</th>
-                            <th style="width:150px">Produk</th>
-                            <th style="width:130px">Kategori</th>
-                            <th style="width:330px">Deskripsi</th>
+                            <th style="width:150px">Product</th>
+                            <th style="width:130px">Category</th>
+                            <th style="width:330px">Description</th>
                             <th style="width:55px">Qty</th>
                             <th style="width:80px">Unit</th>
-                            <th style="width:120px">Harga</th>
-                            <th class="text-center" style="width:150px">Aksi</th>
+                            <th style="width:120px">Price</th>
+                            <th class="text-center" style="width:150px">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="wc-items-body">
@@ -239,12 +239,12 @@
                                 echo '<input type="hidden" class="wc-category-data" value="'.e($item->category).'">';
                                 echo '<code class="wc-part-display" style="color:var(--accent)">'.e($item->product?->name ?? $item->part_number ?: '—').'</code></td>';
                                 if ($isParent) {
-                                    echo '<td><div class="form-control form-control-sm wc-cat" contenteditable="true" data-placeholder="Kategori">'.e($item->category).'</div></td>';
+                                    echo '<td><div class="form-control form-control-sm wc-cat" contenteditable="true" data-placeholder="Category">'.e($item->category).'</div></td>';
                                 } else {
                                     echo '<td></td>';
                                 }
                                 echo '<td><div class="wc-desc-wrap" style="margin-left:'.($depth * 18).'px">';
-                                echo '<div class="form-control form-control-sm wc-desc" contenteditable="true" data-placeholder="Deskripsi item (wajib)">'.\App\Models\Quotation::renderDescription($item->description).'</div>';
+                                echo '<div class="form-control form-control-sm wc-desc" contenteditable="true" data-placeholder="Item description (required)">'.\App\Models\Quotation::renderDescription($item->description).'</div>';
                                 echo '<div class="wc-desc-toolbar">';
                                 echo '<button type="button" data-cmd="bold" title="Bold"><b>B</b></button>';
                                 echo '<button type="button" data-cmd="italic" title="Italic"><i>I</i></button>';
@@ -253,7 +253,7 @@
                                 echo '<td class="text-center"><div class="form-control form-control-sm wc-qty text-center" contenteditable="true" data-placeholder="0">'.$item->qty.'</div></td>';
                                 if ($item->product_id) {
                                     // Satuan murni dari master produk (mengikuti data master saat ini).
-                                    echo '<td><div class="form-control form-control-sm wc-unit wc-unit-locked" title="Satuan dari master produk — ubah di Product Management">'.e($item->product?->unit).'</div></td>';
+                                    echo '<td><div class="form-control form-control-sm wc-unit wc-unit-locked" title="Unit from the product master — change it in Product Management">'.e($item->product?->unit).'</div></td>';
                                 } else {
                                     echo '<td><div class="form-control form-control-sm wc-unit" contenteditable="true" data-placeholder="pcs/lot">'.e($item->unit).'</div></td>';
                                 }
@@ -262,10 +262,10 @@
                                 echo '<input type="text" inputmode="decimal" class="form-control form-control-sm wc-price-display text-end" value="'.($isPriceVisible ? ($price ? number_format($price, 0, '.', ',') : '') : '—').'" placeholder="0" readonly></td>';
                                 echo '<td class="text-center">';
                                 echo '<div class="d-flex justify-content-center gap-1">';
-                                echo '<button type="button" class="btn btn-sm btn-soft wc-move-up" title="Naik"><i class="fa fa-chevron-up"></i></button>';
-                                echo '<button type="button" class="btn btn-sm btn-soft wc-move-down" title="Turun"><i class="fa fa-chevron-down"></i></button>';
-                                echo '<button type="button" class="btn btn-sm btn-soft" onclick="openProductPicker(this)" title="Tambah Item di bawah baris ini"><i class="fa fa-plus" style="color:var(--accent)"></i></button>';
-                                echo '<button type="button" class="btn btn-sm btn-soft" onclick="removeItemRow(this)" title="Hapus"><i class="fa fa-trash" style="color:var(--danger)"></i></button>';
+                                echo '<button type="button" class="btn btn-sm btn-soft wc-move-up" title="Move up"><i class="fa fa-chevron-up"></i></button>';
+                                echo '<button type="button" class="btn btn-sm btn-soft wc-move-down" title="Move down"><i class="fa fa-chevron-down"></i></button>';
+                                echo '<button type="button" class="btn btn-sm btn-soft" onclick="openProductPicker(this)" title="Add an item below this line"><i class="fa fa-plus" style="color:var(--accent)"></i></button>';
+                                echo '<button type="button" class="btn btn-sm btn-soft" onclick="removeItemRow(this)" title="Delete"><i class="fa fa-trash" style="color:var(--danger)"></i></button>';
                                 echo '</div></td></tr>';
                                 foreach (($wcByParent[$item->id] ?? []) as $child) {
                                     $wcRenderItem($child, $depth + 1, $wcByParent, $rendered);
@@ -288,11 +288,11 @@
 
     <div class="card-custom fade-in mb-3">
         <div class="card-header-custom">
-            <span><i class="fa-solid fa-note-sticky me-2" style="color:var(--accent)"></i>Catatan</span>
+            <span><i class="fa-solid fa-note-sticky me-2" style="color:var(--accent)"></i>Notes</span>
         </div>
         <div class="card-body-custom">
             <div class="wc-desc-wrap">
-                <div class="form-control form-control-sm wc-desc wc-notes-editor" contenteditable="true" id="wc-notes" data-placeholder="Catatan (opsional)">{!! \App\Models\Quotation::renderDescription($quotation?->notes) !!}</div>
+                <div class="form-control form-control-sm wc-desc wc-notes-editor" contenteditable="true" id="wc-notes" data-placeholder="Notes (optional)">{!! \App\Models\Quotation::renderDescription($quotation?->notes) !!}</div>
                 <div class="wc-desc-toolbar">
                     <button type="button" data-cmd="bold" title="Bold"><b>B</b></button>
                     <button type="button" data-cmd="italic" title="Italic"><i>I</i></button>
@@ -303,16 +303,16 @@
     </div>
 
     <div class="d-flex justify-content-end gap-2 mb-4">
-        <a href="{{ route('ims-configuration.index') }}" class="btn btn-secondary">Batal</a>
+        <a href="{{ route('ims-configuration.index') }}" class="btn btn-secondary">Cancel</a>
         <button type="button" class="btn-accent" id="btn-save-wc">
-            <i class="fa fa-save me-1"></i> Simpan Draft
+            <i class="fa fa-save me-1"></i> Save Draft
         </button>
     </div>
 </form>
 @endsection
 
 @push('modals')
-@include('configuration.partials._product-picker-modal', ['ppColumns' => ['Part Number', 'Name Produk', 'Brand', 'Category', 'Deskripsi']])
+@include('configuration.partials._product-picker-modal', ['ppColumns' => ['Part Number', 'Product Name', 'Brand', 'Category', 'Description']])
 @endpush
 
 @section('scripts')
@@ -363,7 +363,7 @@ $(document).on('change', '#wc-task', function() {
             applyTaskData(res.data || {});
         },
         error: function(xhr) {
-            var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal memuat data task.';
+            var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to load the task data.';
             toastr.error(msg);
         }
     });
@@ -376,7 +376,7 @@ function openProductPicker(btn) {
         var $row = $(btn).closest('tr.wc-item-row');
         ppTargetParentKey = $row.attr('data-key');
         var part = $row.find('.wc-part').val() || $row.find('.wc-part-display').text().trim();
-        $('#pp-target-label').text('→ sebagai item di bawah ' + (part || 'baris ini'));
+        $('#pp-target-label').text('→ as an item below ' + (part || 'this line'));
     }
     ppSelected = {};
     existingProductIds = [];
@@ -393,7 +393,7 @@ function openProductPicker(btn) {
 
 function openProductPickerAsParent() {
     ppTargetParentKey = null;
-    $('#pp-target-label').text('→ sebagai parent (baris utama)');
+    $('#pp-target-label').text('→ as a parent (main line)');
     ppSelected = {};
     existingProductIds = [];
     $('#wc-items-body .wc-product-id').each(function() {
@@ -441,12 +441,12 @@ function addItemRow(item, parentKey) {
     html += '<input type="hidden" class="wc-category-data" value="' + (item.category || '') + '">';
     html += '<code class="wc-part-display" style="color:var(--accent)">' + (item.name || item.code || item.part_number || '—') + '</code></td>';
     if (isParent) {
-        html += '<td><div class="form-control form-control-sm wc-cat" contenteditable="true" data-placeholder="Kategori">' + (item.category || '') + '</div></td>';
+        html += '<td><div class="form-control form-control-sm wc-cat" contenteditable="true" data-placeholder="Category">' + (item.category || '') + '</div></td>';
     } else {
         html += '<td></td>';
     }
     html += '<td><div class="wc-desc-wrap" style="margin-left:' + (depth * 18) + 'px">';
-    html += '<div class="form-control form-control-sm wc-desc" contenteditable="true" data-placeholder="Deskripsi item (wajib)">' + (item.description || item.name || '') + '</div>';
+    html += '<div class="form-control form-control-sm wc-desc" contenteditable="true" data-placeholder="Item description (required)">' + (item.description || item.name || '') + '</div>';
     html += '<div class="wc-desc-toolbar">';
     html += '<button type="button" data-cmd="bold" title="Bold"><b>B</b></button>';
     html += '<button type="button" data-cmd="italic" title="Italic"><i>I</i></button>';
@@ -456,16 +456,16 @@ function addItemRow(item, parentKey) {
     // Item ber-produk: satuan murni dari master produk (dikunci). Baris manual: bisa diisi.
     var unitText = $('<div>').text(item.unit || '').html();
     html += (item.id || item.product_id)
-        ? '<td><div class="form-control form-control-sm wc-unit wc-unit-locked" title="Satuan dari master produk — ubah di Product Management">' + unitText + '</div></td>'
+        ? '<td><div class="form-control form-control-sm wc-unit wc-unit-locked" title="Unit from the product master — change it in Product Management">' + unitText + '</div></td>'
         : '<td><div class="form-control form-control-sm wc-unit" contenteditable="true" data-placeholder="pcs/lot">' + unitText + '</div></td>';
     html += '<td><input type="hidden" class="wc-price" value="' + priceRaw + '" readonly>';
     html += '<input type="hidden" class="wc-purchase-price" value="' + purchaseRaw + '" readonly>';
     html += '<input type="text" inputmode="decimal" class="form-control form-control-sm wc-price-display text-end" value="' + (isPriceVisible ? (priceRaw !== '' ? priceDisplayOf(priceRaw) : '') : '—') + '" placeholder="0" readonly></td>';
     html += '<td class="text-center"><div class="d-flex justify-content-center gap-1">';
-    html += '<button type="button" class="btn btn-sm btn-soft wc-move-up" title="Naik"><i class="fa fa-chevron-up"></i></button>';
-    html += '<button type="button" class="btn btn-sm btn-soft wc-move-down" title="Turun"><i class="fa fa-chevron-down"></i></button>';
-    html += '<button type="button" class="btn btn-sm btn-soft" onclick="openProductPicker(this)" title="Tambah Item di bawah baris ini"><i class="fa fa-plus" style="color:var(--accent)"></i></button>';
-    html += '<button type="button" class="btn btn-sm btn-soft" onclick="removeItemRow(this)" title="Hapus"><i class="fa fa-trash" style="color:var(--danger)"></i></button>';
+    html += '<button type="button" class="btn btn-sm btn-soft wc-move-up" title="Move up"><i class="fa fa-chevron-up"></i></button>';
+    html += '<button type="button" class="btn btn-sm btn-soft wc-move-down" title="Move down"><i class="fa fa-chevron-down"></i></button>';
+    html += '<button type="button" class="btn btn-sm btn-soft" onclick="openProductPicker(this)" title="Add an item below this line"><i class="fa fa-plus" style="color:var(--accent)"></i></button>';
+    html += '<button type="button" class="btn btn-sm btn-soft" onclick="removeItemRow(this)" title="Delete"><i class="fa fa-trash" style="color:var(--danger)"></i></button>';
     html += '</div></td>';
     html += '</tr>';
 
@@ -523,7 +523,7 @@ function setEmptyState() {
     if ($('#wc-items-body tr.wc-item-row').length === 0) {
         if ($empty.length === 0) {
             $('#wc-items-body').html(
-                '<tr class="wc-empty-row"><td colspan="8" class="text-center" style="padding:24px;color:var(--text-muted);font-size:13px">Belum ada item. Klik <strong>Tambah Baris Manual</strong> atau gunakan tombol <strong>＋</strong> pada baris.</td></tr>'
+                '<tr class="wc-empty-row"><td colspan="8" class="text-center" style="padding:24px;color:var(--text-muted);font-size:13px">No items yet. Click <strong>Add Manual Line</strong> or use the <strong>＋</strong> button on a line.</td></tr>'
             );
         }
     } else if ($empty.length) {
@@ -627,13 +627,13 @@ function getNotes() {
 $('#btn-save-wc').on('click', function() {
     var taskId = $('#wc-task-id').val();
     if (!taskId) {
-        toastr.error('Pilih Task Quote terlebih dahulu.');
+        toastr.error('Select a quote task first.');
         return;
     }
 
     var items = collectItems();
     if (!items) {
-        toastr.error('Deskripsi item wajib diisi.');
+        toastr.error('The item description is required.');
         return;
     }
 
@@ -649,7 +649,7 @@ $('#btn-save-wc').on('click', function() {
     var url = isEdit ? wcUpdateUrl.replace('__ID__', id) : wcStoreUrl;
     var method = isEdit ? 'PUT' : 'POST';
 
-    $('#btn-save-wc').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Menyimpan...');
+    $('#btn-save-wc').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
 
     $.ajax({
         url: url,
@@ -659,13 +659,13 @@ $('#btn-save-wc').on('click', function() {
         dataType: 'json',
         headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
     }).done(function(res) {
-        toastr.success(res.message || 'Berhasil disimpan.');
+        toastr.success(res.message || 'Saved.');
         setTimeout(function() { window.location.href = wcIndexUrl; }, 600);
     }).fail(function(xhr) {
-        var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Terjadi kesalahan saat menyimpan.';
+        var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'An error occurred while saving.';
         toastr.error(msg);
     }).always(function() {
-        $('#btn-save-wc').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Simpan Draft');
+        $('#btn-save-wc').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Save Draft');
     });
 });
 
@@ -673,7 +673,7 @@ $(document).ready(function() {
     $('#wc-task').select2({
         theme: 'bootstrap-5',
         width: '100%',
-        placeholder: '— Pilih Task —',
+        placeholder: '— Select Task —',
         allowClear: true
     });
 
@@ -684,16 +684,16 @@ $(document).ready(function() {
         $.get(wcFetchTemplateUrl.replace('__ID__', configId), function(res) {
             var items = res.items || [];
             if (items.length === 0) {
-                toastr.info('Template tidak memiliki item.');
+                toastr.info('The template has no items.');
             }
             items.forEach(function(p) {
                 addItemRow(p, p.parent_key || null);
             });
             $('#wc-notes').html(res.notes || '');
-            toastr.success(items.length + ' item (parent & children) dimuat dari template.');
+            toastr.success(items.length + ' item(s) (parents & children) loaded from the template.');
             $('#wc-template').val('');
         }).fail(function(xhr) {
-            var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal memuat template.';
+            var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to load the template.';
             toastr.error(msg);
             refreshItems();
         });
@@ -791,12 +791,12 @@ $(document).ready(function() {
     $(document).on('click', '#btn-pp-add', function() {
         var selected = Object.values(ppSelected);
         if (selected.length === 0) {
-            toastr.error('Pilih minimal 1 part terlebih dahulu.');
+            toastr.error('Select at least 1 part first.');
             return;
         }
         selected.forEach(function(p) { addItemRow(p, ppTargetParentKey); });
         refreshItems();
-        toastr.success(selected.length + ' part ditambahkan' + (ppTargetParentKey ? ' sebagai item child.' : ' sebagai parent.'));
+        toastr.success(selected.length + ' part(s) added' + (ppTargetParentKey ? ' as child items.' : ' as parents.'));
         if (ppModalInstance) ppModalInstance.hide();
     });
 

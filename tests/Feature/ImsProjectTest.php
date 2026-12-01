@@ -245,15 +245,15 @@ class ImsProjectTest extends TestCase
         $project = Project::firstOrFail();
 
         $this->actingAs($this->ims)->get(route('ims-project.index'))->assertOk()->assertSee('IMS Project');
-        $this->actingAs($this->ims)->get(route('ims-project.create'))->assertOk()->assertSee('Tanggal PO Diterima');
+        $this->actingAs($this->ims)->get(route('ims-project.create'))->assertOk()->assertSee('PO Received Date');
         $this->actingAs($this->ims)->get(route('ims-project.edit', $project->id))->assertOk()->assertSee('PO-HYB-001');
         $this->actingAs($this->ims)->get(route('ims-project.show', $project->id))->assertOk()
             ->assertSee('Hybrid PLTS Gresik')
             ->assertSee('bast.pdf')
-            ->assertDontSee('Lengkapi di Project');
+            ->assertDontSee('Complete in Project');
 
-        $this->actingAs($this->admin)->get(route('ims-project.show', $project->id))->assertSee('Lengkapi di Project');
-        $this->actingAs($this->admin)->get(route('project.show', $project->id))->assertOk()->assertSee('Nilai &amp; sales belum diisi', false);
+        $this->actingAs($this->admin)->get(route('ims-project.show', $project->id))->assertSee('Complete in Project');
+        $this->actingAs($this->admin)->get(route('project.show', $project->id))->assertOk()->assertSee('Value &amp; sales not yet filled', false);
         $this->actingAs($this->admin)->get(route('project.edit', $project->id))->assertOk();
     }
 

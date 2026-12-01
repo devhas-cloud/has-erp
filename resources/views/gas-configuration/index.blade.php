@@ -7,17 +7,17 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">Quote Configuration</h1>
-        <p class="page-header-sub">Kelola konfigurasi quotation (pH, Ammonia, COD, TSS dan Debit) dari task quote serta template part instrument.</p>
+        <p class="page-header-sub">Manage quotation configurations (pH, Ammonia, COD, TSS and Flow) from quote tasks, plus instrument part templates.</p>
     </div>
     <div class="page-header-actions">
         @if($canCreate)
         <a href="{{ route('gas-configuration.create') }}" class="btn-accent" id="btn-create-config">
             <i class="fa fa-plus"></i>
-            <span>Buat Configuration</span>
+            <span>New Configuration</span>
         </a>
         <a href="{{ route('gas-configuration.template-create') }}" class="btn-accent d-none" id="btn-create-template">
             <i class="fa fa-plus"></i>
-            <span>Buat Template</span>
+            <span>New Template</span>
         </a>
         @endif
     </div>
@@ -36,7 +36,7 @@
     <div class="tab-pane fade show active" id="tab-config" role="tabpanel">
         <div class="card-custom fade-in">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-droplet me-2" style="color:var(--accent)"></i>Daftar Configuration</span>
+                <span><i class="fa-solid fa-droplet me-2" style="color:var(--accent)"></i>Configuration List</span>
             </div>
             <div class="card-body-custom p-2">
                 <div class="table-responsive">
@@ -46,11 +46,11 @@
                                 <th style="width:50px">#</th>
                                 <th>Opportunity</th>
                                 <th>To (Company)</th>
-                                <th>Tanggal</th>
+                                <th>Date</th>
                                 <th>Item</th>
-                                <th>Dibuat Oleh</th>
+                                <th>Created By</th>
                                 <th>Status</th>
-                                <th class="text-center" style="width:150px">Aksi</th>
+                                <th class="text-center" style="width:150px">Actions</th>
                             </tr>
                         </thead>
                     </table>
@@ -62,7 +62,7 @@
     <div class="tab-pane fade" id="tab-template" role="tabpanel">
         <div class="card-custom fade-in mt-0">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-bookmark me-2" style="color:var(--accent)"></i>Daftar Template</span>
+                <span><i class="fa-solid fa-bookmark me-2" style="color:var(--accent)"></i>Template List</span>
             </div>
             <div class="card-body-custom p-2">
                 <div class="table-responsive">
@@ -70,12 +70,12 @@
                         <thead>
                             <tr>
                                 <th style="width:50px">#</th>
-                                <th>Nama</th>
-                                <th>Deskripsi</th>
+                                <th>Name</th>
+                                <th>Description</th>
                                 <th>Item</th>
-                                <th>Dibuat Oleh</th>
-                                <th>Tanggal</th>
-                                <th class="text-center" style="width:150px">Aksi</th>
+                                <th>Created By</th>
+                                <th>Date</th>
+                                <th class="text-center" style="width:150px">Actions</th>
                             </tr>
                         </thead>
                     </table>
@@ -92,17 +92,17 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Tolak Quotation</h6>
+                <h6 class="modal-title">Reject Configuration</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-2">
-                    <label class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
-                    <textarea id="wc-reject-note" class="form-control" rows="3" placeholder="Wajib diisi alasan penolakan"></textarea>
+                    <label class="form-label">Rejection Reason <span class="text-danger">*</span></label>
+                    <textarea id="wc-reject-note" class="form-control" rows="3" placeholder="A rejection reason is required"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-danger btn-sm" id="btn-reject-wc">
                     <i class="fa fa-xmark me-1"></i> Tolak
                 </button>
@@ -116,7 +116,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2" style="color:var(--accent)"></i>Riwayat Versi</h6>
+                <h6 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2" style="color:var(--accent)"></i>Version History</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -124,18 +124,18 @@
                     <table class="table table-custom align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Versi</th>
+                                <th>Version</th>
                                 <th>Status</th>
-                                <th>Tanggal Dibuat</th>
+                                <th>Created Date</th>
                                 <th>Item</th>
-                                <th>Dibuat Oleh</th>
-                                <th class="text-center">Aksi</th>
+                                <th>Created By</th>
+                                <th class="text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="wc-track-body">
                             <tr>
                                 <td colspan="6" class="config-card-empty">
-                                    <span class="config-spinner"></span>Memuat...
+                                    <span class="config-spinner"></span>Loading...
                                 </td>
                             </tr>
                         </tbody>
@@ -173,18 +173,18 @@ const canUpdate = {{ $canUpdate ? 'true' : 'false' }};
 const canDelete = {{ $canDelete ? 'true' : 'false' }};
 
 function openTrackModal(id) {
-    $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Memuat...</td></tr>');
+    $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Loading...</td></tr>');
 
     $.get(wcVersionsUrl.replace('__ID__', id), function(res) {
         var versions = res.versions || [];
         if (versions.length === 0) {
-            $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-inbox"></i>Belum ada riwayat versi.</td></tr>');
+            $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-inbox"></i>No version history yet.</td></tr>');
         } else {
             var html = '';
             versions.forEach(function(v) {
                 var current = v.is_current ? ' <span class="badge" style="background:var(--accent);color:#fff;font-size:10px">AKTIF</span>' : '';
                 html += '<tr>';
-                html += '<td><strong>Versi ' + v.version + '</strong>' + current + '</td>';
+                html += '<td><strong>Version ' + v.version + '</strong>' + current + '</td>';
                 html += '<td>' + v.status_badge + '</td>';
                 html += '<td>' + v.date + '</td>';
                 html += '<td class="text-center">' + v.item_count + '</td>';
@@ -195,7 +195,7 @@ function openTrackModal(id) {
             $('#wc-track-body').html(html);
         }
     }).fail(function() {
-        $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-triangle-exclamation"></i>Gagal memuat riwayat.</td></tr>');
+        $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-triangle-exclamation"></i>Failed to load the history.</td></tr>');
     });
 
     if (!wcTrackModalInstance) {
@@ -233,12 +233,12 @@ function initWcTable() {
                 data: 'id', orderable: false, searchable: false, className: 'text-center',
                 render: function(data, type, row) {
                     var btn = '<div class="d-flex justify-content-center gap-1">';
-                    btn += '<button class="btn-icon" title="Track / Riwayat" onclick="openTrackModal(' + data + ')"><i class="fa fa-clock-rotate-left"></i></button>';
+                    btn += '<button class="btn-icon" title="Track / History" onclick="openTrackModal(' + data + ')"><i class="fa fa-clock-rotate-left"></i></button>';
                     btn += '<a href="' + wcShowUrl.replace('__ID__', data) + '" class="btn-icon" title="Detail"><i class="fa fa-eye"></i></a>';
                     if (row.status === 'draft') {
                         btn += '<a href="' + wcEditUrl.replace('__ID__', data) + '" class="btn-icon" title="Edit"><i class="fa fa-pen"></i></a>';
                         btn += '<button class="btn-icon" title="Submit Approval" onclick="submitWc(' + data + ')"><i class="fa fa-paper-plane"></i></button>';
-                        btn += '<button class="btn-icon" title="Hapus" onclick="deleteWc(' + data + ')"><i class="fa fa-trash"></i></button>';
+                        btn += '<button class="btn-icon" title="Delete" onclick="deleteWc(' + data + ')"><i class="fa fa-trash"></i></button>';
                     }
                     btn += '</div>';
                     return btn;
@@ -281,7 +281,7 @@ function initTplTable() {
                         btn += '<a href="' + tplEditUrl.replace('__ID__', data) + '" class="btn-icon" title="Edit"><i class="fa fa-pen"></i></a>';
                     }
                     if (canDelete) {
-                        btn += '<button class="btn-icon" title="Hapus" onclick="deleteTemplate(' + data + ')"><i class="fa fa-trash"></i></button>';
+                        btn += '<button class="btn-icon" title="Delete" onclick="deleteTemplate(' + data + ')"><i class="fa fa-trash"></i></button>';
                     }
                     btn += '</div>';
                     return btn;
@@ -293,12 +293,12 @@ function initTplTable() {
 
 function deleteWc(id) {
     Swal.fire({
-        title: 'Hapus Configuration?',
-        text: 'Configuration #' + id + ' akan dihapus permanen.',
+        title: 'Delete Configuration?',
+        text: 'Configuration #' + id + ' will be permanently deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
@@ -308,10 +308,10 @@ function deleteWc(id) {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
         }).done(function(res) {
-            toastr.success(res.message || 'Quotation dihapus.');
+            toastr.success(res.message || 'Configuration deleted.');
             wcTable.ajax.reload();
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete.');
         });
     });
 }
@@ -319,33 +319,33 @@ function deleteWc(id) {
 function duplicateTemplate(id) {
     Swal.fire({
         title: 'Duplicate Template?',
-        text: 'Template #' + id + ' akan disalin dengan nama "( copy )".',
+        text: 'Template #' + id + ' will be copied with the name "( copy )".',
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Ya, Duplicate',
-        cancelButtonText: 'Batal'
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
         }
         $.post(tplDuplicateUrl.replace('__ID__', id), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Template diduplikat.');
+                toastr.success(res.message || 'Template duplicated.');
                 tplTable.ajax.reload();
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal duplikat.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to duplicate.');
             });
     });
 }
 
 function deleteTemplate(id) {
     Swal.fire({
-        title: 'Hapus Template?',
-        text: 'Template #' + id + ' akan dihapus permanen.',
+        title: 'Delete Template?',
+        text: 'Template #' + id + ' will be permanently deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
@@ -355,10 +355,10 @@ function deleteTemplate(id) {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
         }).done(function(res) {
-            toastr.success(res.message || 'Template dihapus.');
+            toastr.success(res.message || 'Template deleted.');
             tplTable.ajax.reload();
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete.');
         });
     });
 }
@@ -366,21 +366,21 @@ function deleteTemplate(id) {
 function submitWc(id) {
     Swal.fire({
         title: 'Submit Approval?',
-        text: 'Quotation akan dikirim untuk approval. Setelah di-submit tidak bisa diedit.',
+        text: 'The configuration will be submitted for approval. It cannot be edited after submission.',
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Ya, Submit',
-        cancelButtonText: 'Batal'
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
         }
         $.post(wcSubmitUrl.replace('__ID__', id), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Quotation dikirim untuk approval.');
+                toastr.success(res.message || 'Configuration submitted for approval.');
                 wcTable.ajax.reload();
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal submit.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to submit.');
             });
     });
 }
@@ -388,21 +388,21 @@ function submitWc(id) {
 function approveWc(id) {
     Swal.fire({
         title: 'Approve Quotation?',
-        text: 'Anda yakin menyetujui quotation ini?',
+        text: 'Are you sure you want to approve this configuration?',
         icon: 'success',
         showCancelButton: true,
         confirmButtonText: 'Ya, Approve',
-        cancelButtonText: 'Batal'
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
         }
         $.post(wcApproveUrl.replace('__ID__', id), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Quotation disetujui.');
+                toastr.success(res.message || 'Configuration approved.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal approve.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to approve.');
             });
     });
 }
@@ -419,7 +419,7 @@ function openRejectModal(id) {
 $(document).on('click', '#btn-reject-wc', function() {
     var note = $('#wc-reject-note').val().trim();
     if (!note) {
-        toastr.error('Alasan penolakan wajib diisi.');
+        toastr.error('A rejection reason is required.');
         return;
     }
 
@@ -430,11 +430,11 @@ $(document).on('click', '#btn-reject-wc', function() {
         method: 'POST',
         data: { _token: '{{ csrf_token() }}', approval_note: note }
     }).done(function(res) {
-        toastr.success(res.message || 'Quotation ditolak.');
+        toastr.success(res.message || 'Configuration rejected.');
         wcRejectModalInstance.hide();
         setTimeout(function() { window.location.reload(); }, 800);
     }).fail(function(xhr) {
-        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menolak.');
+        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to reject.');
     }).always(function() {
         $('#btn-reject-wc').prop('disabled', false);
     });

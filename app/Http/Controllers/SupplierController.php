@@ -107,7 +107,7 @@ class SupplierController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Supplier '.$supplier->name.' berhasil ditambahkan.',
+            'message' => 'Supplier '.$supplier->name.' added.',
             'id' => $supplier->id,
         ]);
     }
@@ -132,7 +132,7 @@ class SupplierController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Supplier '.$supplier->name.' berhasil diupdate.',
+            'message' => 'Supplier '.$supplier->name.' updated.',
         ]);
     }
 
@@ -147,7 +147,7 @@ class SupplierController extends Controller
 
         $validated = $request->validate([
             'max_advance_percent' => 'required|numeric|min:0|max:100',
-        ], ['max_advance_percent.max' => 'Batas uang muka maksimal 100%.']);
+        ], ['max_advance_percent.max' => 'The down payment limit cannot exceed 100%.']);
 
         $before = $supplier->max_advance_percent;
         $supplier->update(['max_advance_percent' => round((float) $validated['max_advance_percent'], 2)]);
@@ -161,7 +161,7 @@ class SupplierController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Batas uang muka '.$supplier->name.' menjadi '.rtrim(rtrim(number_format($supplier->max_advance_percent, 2), '0'), '.').'%.',
+            'message' => 'Down payment limit of '.$supplier->name.' set to '.rtrim(rtrim(number_format($supplier->max_advance_percent, 2), '0'), '.').'%.',
         ]);
     }
 
@@ -172,7 +172,7 @@ class SupplierController extends Controller
         if (PurchaseOrder::where('supplier_id', $id)->exists() || DirectPurchase::where('supplier_id', $id)->exists()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Supplier masih dipakai oleh Purchase Order / Direct Purchase dan tidak dapat dihapus. Ubah statusnya menjadi Inactive.',
+                'message' => 'The supplier is used by Purchase Orders / Direct Purchases and cannot be deleted. Change its status to Inactive.',
             ], 422);
         }
 
@@ -181,7 +181,7 @@ class SupplierController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Supplier '.$name.' berhasil dihapus.',
+            'message' => 'Supplier '.$name.' deleted.',
         ]);
     }
 

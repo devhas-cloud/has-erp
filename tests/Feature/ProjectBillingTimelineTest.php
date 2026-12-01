@@ -598,7 +598,7 @@ class ProjectBillingTimelineTest extends TestCase
         $this->actingAs($this->staff)->deleteJson(route('project.destroy', $project->id))
             ->assertStatus(422)
             ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'Project tidak bisa dihapus karena sudah memiliki 1 invoice yang sudah diajukan / disetujui. Bila project batal, ubah statusnya menjadi Cancelled agar riwayat transaksi tetap utuh.');
+            ->assertJsonPath('message', 'The project cannot be deleted because it already has 1 submitted / approved invoice(s). If the project is cancelled, change its status to Cancelled so the transaction history stays intact.');
         $this->assertNotNull($project->fresh());
         $this->assertSame(1, CustomerReceipt::count());
 

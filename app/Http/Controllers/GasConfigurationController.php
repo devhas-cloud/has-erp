@@ -271,7 +271,7 @@ class GasConfigurationController extends Controller
             ->exists()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Divisi ini sudah memiliki configuration untuk task tersebut. Tidak bisa membuat configuration ganda.',
+                'message' => 'This division already has a configuration for that task. A duplicate configuration cannot be created.',
             ], 422);
         }
 
@@ -318,13 +318,13 @@ class GasConfigurationController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Quote configuration berhasil dibuat. Silakan submit untuk approval.',
+                'message' => 'Quote configuration created. Please submit it for approval.',
                 'id' => $quotation->id,
             ]);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menyimpan quote configuration: '.$e->getMessage(),
+                'message' => 'Failed to save the quote configuration: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -339,7 +339,7 @@ class GasConfigurationController extends Controller
 
         if ($quotation->status !== QuoteConfiguration::STATUS_DRAFT) {
             return redirect()->route('gas-configuration.index')
-                ->with('error', 'Quote configuration yang bukan Draft tidak bisa diedit langsung. Gunakan Buat Revisi.');
+                ->with('error', 'A quote configuration that is not a Draft cannot be edited directly. Use Create Revision.');
         }
 
         $categories = $this->categorySuggestions();
@@ -435,7 +435,7 @@ class GasConfigurationController extends Controller
         if ($quotation->status !== QuoteConfiguration::STATUS_DRAFT) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya configuration berstatus Draft yang bisa diedit. Gunakan Buat Revisi untuk configuration yang ditolak/approved.',
+                'message' => 'Only Draft configurations can be edited. Use Create Revision for rejected/approved configurations.',
             ], 422);
         }
 
@@ -468,7 +468,7 @@ class GasConfigurationController extends Controller
             ->exists()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Divisi ini sudah memiliki configuration untuk task tersebut. Tidak bisa membuat configuration ganda.',
+                'message' => 'This division already has a configuration for that task. A duplicate configuration cannot be created.',
             ], 422);
         }
 
@@ -505,12 +505,12 @@ class GasConfigurationController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Quote configuration berhasil diupdate.',
+                'message' => 'Quote configuration updated.',
             ]);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengupdate quote configuration: '.$e->getMessage(),
+                'message' => 'Failed to update the quote configuration: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -522,7 +522,7 @@ class GasConfigurationController extends Controller
         if ($quotation->status !== QuoteConfiguration::STATUS_DRAFT) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya quote configuration berstatus Draft yang bisa dihapus.',
+                'message' => 'Only Draft quote configurations can be deleted.',
             ], 422);
         }
 
@@ -537,7 +537,7 @@ class GasConfigurationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Quote configuration berhasil dihapus.',
+            'message' => 'Quote configuration deleted.',
         ]);
     }
 
@@ -573,21 +573,21 @@ class GasConfigurationController extends Controller
         if ($quotation->created_by !== Auth::id()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya pembuat configuration yang bisa submit untuk approval.',
+                'message' => 'Only the configuration creator can submit it for approval.',
             ], 403);
         }
 
         if ($quotation->status !== QuoteConfiguration::STATUS_DRAFT) {
             return response()->json([
                 'success' => false,
-                'message' => 'Configuration tidak dalam status Draft.',
+                'message' => 'The configuration is not in Draft status.',
             ], 422);
         }
 
         if ($quotation->items()->count() === 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'Configuration harus memiliki minimal 1 item sebelum di-submit.',
+                'message' => 'The configuration must have at least 1 item before submission.',
             ], 422);
         }
 
@@ -606,7 +606,7 @@ class GasConfigurationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Quote configuration dikirim untuk approval.',
+            'message' => 'Quote configuration submitted for approval.',
         ]);
     }
 
@@ -624,14 +624,14 @@ class GasConfigurationController extends Controller
         if ($quotation->status !== QuoteConfiguration::STATUS_WAITING_APPROVAL) {
             return response()->json([
                 'success' => false,
-                'message' => 'Configuration tidak dalam status Waiting Approval.',
+                'message' => 'The configuration is not in Waiting Approval status.',
             ], 422);
         }
 
         if (! $this->isSameDivisionApprover($quotation)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda tidak bisa approve configuration ini. Pembuat tidak bisa approve dokumennya sendiri, dan hanya user satu divisi dengan pembuat yang bisa approve.',
+                'message' => 'You cannot approve this configuration. Creators cannot approve their own documents, and only users in the creator\'s division can approve.',
             ], 403);
         }
 
@@ -676,7 +676,7 @@ class GasConfigurationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Quote configuration disetujui.',
+            'message' => 'Quote configuration approved.',
         ]);
     }
 
@@ -687,14 +687,14 @@ class GasConfigurationController extends Controller
         if ($quotation->status !== QuoteConfiguration::STATUS_WAITING_APPROVAL) {
             return response()->json([
                 'success' => false,
-                'message' => 'Configuration tidak dalam status Waiting Approval.',
+                'message' => 'The configuration is not in Waiting Approval status.',
             ], 422);
         }
 
         if (! $this->isSameDivisionApprover($quotation)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda tidak bisa menolak configuration ini. Hanya user satu divisi dengan pembuat (bukan pembuatnya) yang bisa reject.',
+                'message' => 'You cannot reject this configuration. Only users in the creator\'s division (other than the creator) can reject.',
             ], 403);
         }
 
@@ -729,7 +729,7 @@ class GasConfigurationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Quote configuration ditolak.',
+            'message' => 'Quote configuration rejected.',
         ]);
     }
 
@@ -743,14 +743,14 @@ class GasConfigurationController extends Controller
         if ($quotation->status !== QuoteConfiguration::STATUS_APPROVED) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya configuration berstatus Approved yang bisa dibuka kunci.',
+                'message' => 'Only Approved configurations can be unlocked.',
             ], 422);
         }
 
         if (! $this->isSameDivisionApprover($quotation)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya approver (user lain satu divisi dengan pembuat) yang bisa membuka kunci.',
+                'message' => 'Only approvers (other users in the creator\'s division) can unlock.',
             ], 403);
         }
 
@@ -758,7 +758,7 @@ class GasConfigurationController extends Controller
         if ($quotation->task && $quotation->task->status === 'done') {
             return response()->json([
                 'success' => false,
-                'message' => 'Task terkait sudah selesai. Tidak bisa membuka kunci configuration.',
+                'message' => 'The related task is already done. The configuration cannot be unlocked.',
             ], 422);
         }
 
@@ -778,7 +778,7 @@ class GasConfigurationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Kunci dibuka. Pembuat dapat membuat revisi baru.',
+            'message' => 'Unlocked. The creator can create a new revision.',
         ]);
     }
 
@@ -796,14 +796,14 @@ class GasConfigurationController extends Controller
         if (! $canRevise) {
             return response()->json([
                 'success' => false,
-                'message' => 'Configuration ini belum bisa direvisi. Kunci harus dibuka oleh approver terlebih dahulu.',
+                'message' => 'This configuration cannot be revised yet. It must be unlocked by an approver first.',
             ], 422);
         }
 
         if ($source->created_by !== Auth::id() && Auth::user()->role !== 'Admin') {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya pembuat configuration yang bisa membuat revisi.',
+                'message' => 'Only the configuration creator can create a revision.',
             ], 403);
         }
 
@@ -880,7 +880,7 @@ class GasConfigurationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Revisi (versi '.$revision->version.') berhasil dibuat.',
+            'message' => 'Revision (version '.$revision->version.') created.',
             'id' => $revision->id,
         ]);
     }
@@ -986,7 +986,7 @@ class GasConfigurationController extends Controller
 
         return response()->json([
             'success' => false,
-            'message' => 'Produk tidak ditemukan di master product divisi Gas: #'.$missing->implode(', #').'.',
+            'message' => 'Products not found in the product master of division Gas: #'.$missing->implode(', #').'.',
         ], 422);
     }
 

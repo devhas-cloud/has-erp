@@ -62,16 +62,16 @@
         <h1 class="page-header-title">Configuration {{ $quotation->opportunity->opportunity_name }}
             <small style="font-size:14px;font-weight:400;color:var(--text-muted)">— {{ $quotation->task?->title ?? '—' }}</small>
         </h1>
-        <p class="page-header-sub">Quote Configuration dari Task Quote #{{ $quotation->task_id }}</p>
+        <p class="page-header-sub">Quote Configuration from Quote Task #{{ $quotation->task_id }}</p>
     </div>
     <div class="page-header-actions">
         @if ($backTaskId)
             <a href="{{ route('task-planner.show', $backTaskId) }}" class="btn btn-secondary btn-sm">
-                <i class="fa fa-arrow-left me-1"></i> Kembali ke Task
+                <i class="fa fa-arrow-left me-1"></i> Back to Task
             </a>
         @else
             <a href="{{ route('water-configuration.index') }}" class="btn btn-secondary btn-sm">
-                <i class="fa fa-arrow-left me-1"></i> Kembali
+                <i class="fa fa-arrow-left me-1"></i> Back
             </a>
         @endif
         <a href="{{ route('water-configuration.pdf', $quotation->id) }}" target="_blank" class="btn-accent">
@@ -102,13 +102,13 @@
         @endif
     </div>
     <div class="spacer"></div>
-    <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:11px">Versi {{ $quotation->version }}</span>
+    <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:11px">Version {{ $quotation->version }}</span>
     <button type="button" class="btn btn-sm btn-soft" style="font-size:12px" onclick="openTrackModal()">
         <i class="fa fa-clock-rotate-left me-1"></i> Riwayat
     </button>
     <span>{!! $quotation->statusBadgeHtml() !!}</span>
     @if($quotation->status === 'approved' && $quotation->isLocked())
-        <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:11px"><i class="fa fa-lock me-1"></i>Terkunci</span>
+        <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:11px"><i class="fa fa-lock me-1"></i>Locked</span>
     @elseif($quotation->status === 'approved')
         <span class="badge" style="background:#fef3c7;color:#92400e;font-size:11px"><i class="fa fa-lock-open me-1"></i>Unlocked</span>
     @endif
@@ -129,7 +129,7 @@
 @if($quotation->status === 'rejected' && auth()->id() === $quotation->created_by)
 <div class="wc-action-bar justify-content-end">
     <button type="button" class="btn btn-primary btn-sm" onclick="reviseWc({{ $quotation->id }})">
-        <i class="fa fa-copy me-1"></i> Buat Revisi
+        <i class="fa fa-copy me-1"></i> Create Revision
     </button>
 </div>
 @endif
@@ -138,13 +138,13 @@
     @if($quotation->isLocked() && $canApprove && $isSameDivisionApprover)
     <div class="wc-action-bar justify-content-end">
         <button type="button" class="btn btn-warning btn-sm" onclick="unlockWc({{ $quotation->id }})">
-            <i class="fa fa-lock-open me-1"></i> Buka Kunci
+            <i class="fa fa-lock-open me-1"></i> Unlock
         </button>
     </div>
     @elseif(! $quotation->isLocked() && auth()->id() === $quotation->created_by)
     <div class="wc-action-bar justify-content-end">
         <button type="button" class="btn btn-primary btn-sm" onclick="reviseWc({{ $quotation->id }})">
-            <i class="fa fa-copy me-1"></i> Buat Revisi
+            <i class="fa fa-copy me-1"></i> Create Revision
         </button>
     </div>
     @endif
@@ -162,12 +162,12 @@
     @else
         <div class="alert alert-warning py-2 px-3 mb-0" style="font-size:13px">
             <i class="fa fa-lock me-1"></i>
-            Configuration menunggu approval dari user lain satu divisi dengan pembuat.
-            Pembuat tidak bisa approve dokumennya sendiri.
+            The configuration is awaiting approval from another user in the creator's division.
+            Creators cannot approve their own documents.
         </div>
     @endif
     <div class="spacer"></div>
-    <span class="text-muted" style="font-size:12px">Menunggu final check oleh user satu divisi dengan pembuat</span>
+    <span class="text-muted" style="font-size:12px">Awaiting final check by a user in the creator's division</span>
 </div>
 @endif
 
@@ -175,11 +175,11 @@
 <div class="wc-action-bar" style="border-color:#fecaca;background:#fef2f2;">
     <i class="fa fa-circle-exclamation" style="color:#b91c1c"></i>
     <div>
-        <div style="font-weight:600;font-size:13px;color:#7f1d1d">Alasan Penolakan</div>
+        <div style="font-weight:600;font-size:13px;color:#7f1d1d">Rejection Reason</div>
         <div style="font-size:13px;color:#7f1d1d">{{ $quotation->approval_note }}</div>
         @if(auth()->id() === $quotation->created_by)
         <div style="font-size:12px;color:#92400e;margin-top:2px">
-            <i class="fa fa-info-circle me-1"></i>Silakan revisi untuk di-submit ulang.
+            <i class="fa fa-info-circle me-1"></i>Please revise and resubmit.
         </div>
         @endif
     </div>
@@ -190,7 +190,7 @@
     <div class="col-lg-5">
         <div class="card-custom">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-building me-2" style="color:var(--accent)"></i>Informasi Customer</span>
+                <span><i class="fa-solid fa-building me-2" style="color:var(--accent)"></i>Customer Information</span>
             </div>
             <div class="card-body-custom">
                 <table class="info-table">
@@ -199,8 +199,8 @@
                     <tr><td>PIC</td><td>{{ $quotation->pic_name ?? '—' }}</td></tr>
                     <tr><td>Phone</td><td>{{ $quotation->pic_phone ?? '—' }}</td></tr>
                     <tr><td>Email</td><td>{{ $quotation->pic_email ?? '—' }}</td></tr>
-                    <tr><td>Sales (Pemberi Task)</td><td>{{ $quotation->sales_name ?? '—' }}</td></tr>
-                    <tr><td>Tanggal</td><td>{{ $quotation->date?->format('d/m/Y') ?? '—' }}</td></tr>
+                    <tr><td>Sales (Task Owner)</td><td>{{ $quotation->sales_name ?? '—' }}</td></tr>
+                    <tr><td>Date</td><td>{{ $quotation->date?->format('d/m/Y') ?? '—' }}</td></tr>
                     <tr><td>Parameter</td><td>{{ $quotation->parameter_note ?? '—' }}</td></tr>
                 </table>
             </div>
@@ -220,8 +220,8 @@
                 </table>
                 <div class="alert alert-info py-2 px-3 mt-3 mb-0" style="font-size:12px">
                     <i class="fa fa-circle-info me-1"></i>
-                    Aturan: user divisi Water (pembuat) tidak bisa approve dokumennya sendiri. Approval hanya dapat
-                    dilakukan oleh user lain yang satu divisi dengan pembuat (divisi Water).
+                    Rule: Water division users (creators) cannot approve their own documents. Approval can only be
+                    done by another user in the creator's division (Water division).
                 </div>
             </div>
         </div>
@@ -242,7 +242,7 @@
                     $groupOrder = [];
                     $parents = $children['_root'] ?? collect();
                     foreach ($parents as $p) {
-                        $cat = $p->category ?: 'Lainnya';
+                        $cat = $p->category ?: 'Other';
                         if (! isset($groupMap[$cat])) {
                             $groupMap[$cat] = [];
                             $groupOrder[] = $cat;
@@ -259,7 +259,7 @@
                                 <tr>
                                     <th style="width:70px">No</th>
                                     <th style="width:170px">Part Number</th>
-                                    <th>Deskripsi</th>
+                                    <th>Description</th>
                                     <th style="width:60px" class="text-center">Qty</th>
                                 </tr>
                             </thead>
@@ -300,14 +300,14 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="text-center" style="color:var(--text-muted);padding:16px">Tidak ada item.</td>
+                                        <td colspan="4" class="text-center" style="color:var(--text-muted);padding:16px">No items.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
                 @empty
-                    <div class="text-center" style="color:var(--text-muted);padding:24px">Belum ada item.</div>
+                    <div class="text-center" style="color:var(--text-muted);padding:24px">No items yet.</div>
                 @endforelse
             </div>
         </div>
@@ -315,7 +315,7 @@
         @if($quotation->notes)
         <div class="card-custom mt-4">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-note-sticky me-2" style="color:var(--accent)"></i>Catatan</span>
+                <span><i class="fa-solid fa-note-sticky me-2" style="color:var(--accent)"></i>Notes</span>
             </div>
             <div class="card-body-custom">
                 <p class="mb-0" style="white-space:pre-line;font-size:13px">{{ $quotation->notes }}</p>
@@ -332,17 +332,17 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Tolak Quotation</h6>
+                <h6 class="modal-title">Reject Configuration</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-2">
-                    <label class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
-                    <textarea id="wc-reject-note" class="form-control" rows="3" placeholder="Wajib diisi alasan penolakan"></textarea>
+                    <label class="form-label">Rejection Reason <span class="text-danger">*</span></label>
+                    <textarea id="wc-reject-note" class="form-control" rows="3" placeholder="A rejection reason is required"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-danger btn-sm" id="btn-reject-wc">
                     <i class="fa fa-xmark me-1"></i> Tolak
                 </button>
@@ -356,7 +356,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2" style="color:var(--accent)"></i>Riwayat Versi</h6>
+                <h6 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2" style="color:var(--accent)"></i>Version History</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -364,18 +364,18 @@
                     <table class="table table-custom align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Versi</th>
+                                <th>Version</th>
                                 <th>Status</th>
-                                <th>Tanggal</th>
+                                <th>Date</th>
                                 <th>Item</th>
-                                <th>Dibuat Oleh</th>
-                                <th class="text-center">Aksi</th>
+                                <th>Created By</th>
+                                <th class="text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="wc-track-body">
                             <tr>
                                 <td colspan="6" class="config-card-empty">
-                                    <span class="config-spinner"></span>Memuat...
+                                    <span class="config-spinner"></span>Loading...
                                 </td>
                             </tr>
                         </tbody>
@@ -403,62 +403,62 @@ const wcEditUrl = '{{ route("water-configuration.edit", "__ID__") }}';
 
 function unlockWc(id) {
     Swal.fire({
-        title: 'Buka Kunci?',
-        text: 'Pembuat akan dapat membuat revisi baru dari configuration ini.',
+        title: 'Unlock?',
+        text: 'The creator will be able to create a new revision of this configuration.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Buka Kunci',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Unlock',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
         }
         $.post(wcUnlockUrl.replace('__ID__', id), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Kunci dibuka.');
+                toastr.success(res.message || 'Unlocked.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal membuka kunci.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to unlock.');
             });
     });
 }
 
 function reviseWc(id) {
     Swal.fire({
-        title: 'Buat Revisi?',
-        text: 'Header & detail akan disalin menjadi versi baru (Draft). Versi lama tetap sebagai riwayat.',
+        title: 'Create Revision?',
+        text: 'The header & details will be copied into a new version (Draft). The old version stays as history.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Buat Revisi',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Create Revision',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
         }
         $.post(wcReviseUrl.replace('__ID__', id), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Revisi dibuat.');
+                toastr.success(res.message || 'Revision created.');
                 setTimeout(function() { window.location.href = wcEditUrl.replace('__ID__', res.id); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal membuat revisi.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to create the revision.');
             });
     });
 }
 
 function openTrackModal() {
     var id = {{ $quotation->id }};
-    $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Memuat...</td></tr>');
+    $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Loading...</td></tr>');
 
     $.get(wcVersionsUrl.replace('__ID__', id), function(res) {
         var versions = res.versions || [];
         if (versions.length === 0) {
-            $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-inbox"></i>Belum ada riwayat versi.</td></tr>');
+            $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-inbox"></i>No version history yet.</td></tr>');
         } else {
             var html = '';
             versions.forEach(function(v) {
                 var current = v.is_current ? ' <span class="badge" style="background:var(--accent);color:#fff;font-size:10px">AKTIF</span>' : '';
                 html += '<tr>';
-                html += '<td><strong>Versi ' + v.version + '</strong>' + current + '</td>';
+                html += '<td><strong>Version ' + v.version + '</strong>' + current + '</td>';
                 html += '<td>' + v.status_badge + '</td>';
                 html += '<td>' + v.date + '</td>';
                 html += '<td class="text-center">' + v.item_count + '</td>';
@@ -469,7 +469,7 @@ function openTrackModal() {
             $('#wc-track-body').html(html);
         }
     }).fail(function() {
-        $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-triangle-exclamation"></i>Gagal memuat riwayat.</td></tr>');
+        $('#wc-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-triangle-exclamation"></i>Failed to load the history.</td></tr>');
     });
 
     if (!wcTrackModalInstance) {
@@ -481,21 +481,21 @@ function openTrackModal() {
 function submitWc(id) {
     Swal.fire({
         title: 'Submit Approval?',
-        text: 'Quotation akan dikirim untuk approval. Setelah di-submit tidak bisa diedit.',
+        text: 'The configuration will be submitted for approval. It cannot be edited after submission.',
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Ya, Submit',
-        cancelButtonText: 'Batal'
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
         }
         $.post(wcSubmitUrl.replace('__ID__', id), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Quotation dikirim untuk approval.');
+                toastr.success(res.message || 'Configuration submitted for approval.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal submit.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to submit.');
             });
     });
 }
@@ -503,21 +503,21 @@ function submitWc(id) {
 function approveWc(id) {
     Swal.fire({
         title: 'Approve Quotation?',
-        text: 'Anda yakin menyetujui quotation ini?',
+        text: 'Are you sure you want to approve this configuration?',
         icon: 'success',
         showCancelButton: true,
         confirmButtonText: 'Ya, Approve',
-        cancelButtonText: 'Batal'
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
         }
         $.post(wcApproveUrl.replace('__ID__', id), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Quotation disetujui.');
+                toastr.success(res.message || 'Configuration approved.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal approve.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to approve.');
             });
     });
 }
@@ -534,7 +534,7 @@ function openRejectModal(id) {
 $(document).on('click', '#btn-reject-wc', function() {
     var note = $('#wc-reject-note').val().trim();
     if (!note) {
-        toastr.error('Alasan penolakan wajib diisi.');
+        toastr.error('A rejection reason is required.');
         return;
     }
 
@@ -545,11 +545,11 @@ $(document).on('click', '#btn-reject-wc', function() {
         method: 'POST',
         data: { _token: '{{ csrf_token() }}', approval_note: note }
     }).done(function(res) {
-        toastr.success(res.message || 'Quotation ditolak.');
+        toastr.success(res.message || 'Configuration rejected.');
         wcRejectModalInstance.hide();
         setTimeout(function() { window.location.reload(); }, 800);
     }).fail(function(xhr) {
-        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menolak.');
+        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to reject.');
     }).always(function() {
         $('#btn-reject-wc').prop('disabled', false);
     });

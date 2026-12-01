@@ -33,11 +33,11 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">{{ $template->name }}</h1>
-        <p class="page-header-sub">Template part instrument digunakan sebagai isian Quote Configuration</p>
+        <p class="page-header-sub">Instrument part template used to fill Quote Configurations</p>
     </div>
     <div class="page-header-actions">
         <a href="{{ $backUrl }}" class="btn btn-secondary btn-sm">
-            <i class="fa fa-arrow-left me-1"></i> Kembali
+            <i class="fa fa-arrow-left me-1"></i> Back
         </a>
         @if($canUpdate)
         <a href="{{ $editUrl }}" class="btn-accent">
@@ -45,7 +45,7 @@
         </a>
         @endif
         <a href="{{ $pdfUrl }}" target="_blank" class="btn-accent">
-            <i class="fa fa-file-pdf me-1"></i> <span>Cetak PDF</span>
+            <i class="fa fa-file-pdf me-1"></i> <span>Print PDF</span>
         </a>
     </div>
 </div>
@@ -54,20 +54,20 @@
     <div class="col-md-4">
         <div class="card-custom fade-in">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-bookmark me-2" style="color:var(--accent)"></i>Identitas Template</span>
+                <span><i class="fa-solid fa-bookmark me-2" style="color:var(--accent)"></i>Template Details</span>
             </div>
             <div class="card-body-custom">
                 <table class="info-table">
                     <tr>
-                        <td>Nama</td>
+                        <td>Name</td>
                         <td><strong>{{ $template->name }}</strong></td>
                     </tr>
                     <tr>
-                        <td>Deskripsi</td>
+                        <td>Description</td>
                         <td>{!! $template->description ? \App\Models\Quotation::renderDescription($template->description) : '<span style="color:var(--text-muted)">—</span>' !!}</td>
                     </tr>
                     <tr>
-                        <td>Jumlah Item</td>
+                        <td>Items</td>
                         <td>{{ $template->items->count() }}</td>
                     </tr>
                     <tr>
@@ -75,11 +75,11 @@
                         <td>{{ $template->items->sum('qty') }}</td>
                     </tr>
                     <tr>
-                        <td>Dibuat Oleh</td>
+                        <td>Created By</td>
                         <td>{{ $template->creator?->display_name ?? '—' }}</td>
                     </tr>
                     <tr>
-                        <td>Tanggal Dibuat</td>
+                        <td>Created Date</td>
                         <td>{{ $template->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
                     </tr>
                 </table>
@@ -100,7 +100,7 @@
                     $groupMap = [];
                     $groupOrder = [];
                     foreach (($children['_root'] ?? []) as $p) {
-                        $cat = $p->category ?: 'Lainnya';
+                        $cat = $p->category ?: 'Other';
                         if (! isset($groupMap[$cat])) {
                             $groupMap[$cat] = [];
                             $groupOrder[] = $cat;
@@ -117,7 +117,7 @@
                                 <tr>
                                     <th style="width:70px">No</th>
                                     <th style="width:170px">Part Number</th>
-                                    <th>Deskripsi</th>
+                                    <th>Description</th>
                                     <th style="width:60px" class="text-center">Qty</th>
                                 </tr>
                             </thead>
@@ -158,14 +158,14 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="text-center" style="color:var(--text-muted);padding:16px">Tidak ada item.</td>
+                                        <td colspan="4" class="text-center" style="color:var(--text-muted);padding:16px">No items.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
                 @empty
-                    <div class="text-center" style="color:var(--text-muted);padding:24px">Belum ada item.</div>
+                    <div class="text-center" style="color:var(--text-muted);padding:24px">No items yet.</div>
                 @endforelse
             </div>
         </div>

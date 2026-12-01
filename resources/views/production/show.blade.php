@@ -26,7 +26,7 @@
 
 @if(! $production->isPosted())
 <div class="alert alert-danger py-2" style="font-size:13px">
-    <i class="fa fa-ban me-1"></i>Dibatalkan oleh {{ $production->canceller?->display_name ?? '—' }} ({{ $production->cancelled_at?->format('d/m/Y H:i') }}): {{ $production->cancel_reason }}
+    <i class="fa fa-ban me-1"></i>Voided by {{ $production->canceller?->display_name ?? '—' }} ({{ $production->cancelled_at?->format('d/m/Y H:i') }}): {{ $production->cancel_reason }}
 </div>
 @endif
 

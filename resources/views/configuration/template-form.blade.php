@@ -1,17 +1,17 @@
 @extends('layouts.app')
 
-@section('title', $template ? 'Edit Template #'.$template->id : 'Buat Template')
-@section('page-title', $template ? 'Edit Template' : 'Buat Template')
+@section('title', $template ? 'Edit Template #'.$template->id : 'New Template')
+@section('page-title', $template ? 'Edit Template' : 'New Template')
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">{{ $template ? 'Edit Template #'.$template->id : 'Buat Template' }}</h1>
-        <p class="page-header-sub">Buat template part instrument sendiri sebelum dipakai, lengkap dengan judul. Item disusun hierarki — baris parent bisa punya child melalui tombol ＋.</p>
+        <h1 class="page-header-title">{{ $template ? 'Edit Template #'.$template->id : 'New Template' }}</h1>
+        <p class="page-header-sub">Create your own instrument part template with a title before using it. Items are arranged hierarchically — a parent line can have children via the ＋ button.</p>
     </div>
     <div class="page-header-actions">
         <a href="{{ $indexUrl }}" class="btn btn-secondary btn-sm">
-            <i class="fa fa-arrow-left me-1"></i> Kembali
+            <i class="fa fa-arrow-left me-1"></i> Back
         </a>
     </div>
 </div>
@@ -21,17 +21,17 @@
 
     <div class="card-custom fade-in mb-3">
         <div class="card-header-custom">
-            <span><i class="fa-solid fa-bookmark me-2" style="color:var(--accent)"></i>Identitas Template</span>
+            <span><i class="fa-solid fa-bookmark me-2" style="color:var(--accent)"></i>Template Details</span>
         </div>
         <div class="card-body-custom">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">Judul Template <span class="text-danger">*</span></label>
-                    <input type="text" id="tpl-name" class="form-control" placeholder="cth: Standar pH Meter + Flow" value="{{ $template?->name }}">
+                    <label class="form-label">Template Title <span class="text-danger">*</span></label>
+                    <input type="text" id="tpl-name" class="form-control" placeholder="e.g. Standard pH Meter + Flow" value="{{ $template?->name }}">
                 </div>
                 <div class="col-12">
-                    <label class="form-label">Deskripsi</label>
-                    <textarea id="tpl-description" class="form-control" rows="2" placeholder="Deskripsi (opsional)">{{ $template?->description }}</textarea>
+                    <label class="form-label">Description</label>
+                    <textarea id="tpl-description" class="form-control" rows="2" placeholder="Description (optional)">{{ $template?->description }}</textarea>
                 </div>
             </div>
         </div>
@@ -42,10 +42,10 @@
             <span><i class="fa-solid fa-list me-2" style="color:var(--accent)"></i>List Part Instrument</span>
             <div class="d-flex gap-2 align-items-center">
                 <button type="button" class="btn btn-primary btn-sm" onclick="openProductPickerAsParent()">
-                    <i class="fa fa-plus me-1"></i> Tambah Item
+                    <i class="fa fa-plus me-1"></i> Add Item
                 </button>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="addItemRow({}, null)">
-                    <i class="fa fa-plus me-1"></i> Tambah Baris Manual
+                    <i class="fa fa-plus me-1"></i> Add Manual Line
                 </button>
             </div>
         </div>
@@ -58,9 +58,9 @@
     </div>
 
     <div class="d-flex justify-content-end gap-2 mb-4">
-        <a href="{{ $indexUrl }}" class="btn btn-secondary">Batal</a>
+        <a href="{{ $indexUrl }}" class="btn btn-secondary">Cancel</a>
         <button type="button" class="btn-accent" id="btn-save-tpl">
-            <i class="fa fa-save me-1"></i> Simpan Template
+            <i class="fa fa-save me-1"></i> Save Template
         </button>
     </div>
 </form>
@@ -76,13 +76,13 @@ const tplIndexUrl = '{{ $indexUrl }}';
 $('#btn-save-tpl').on('click', function() {
     var name = $('#tpl-name').val().trim();
     if (!name) {
-        toastr.error('Judul template wajib diisi.');
+        toastr.error('The template title is required.');
         return;
     }
 
     var items = collectItems();
     if (!items) {
-        toastr.error('Deskripsi item wajib diisi.');
+        toastr.error('The item description is required.');
         return;
     }
 
@@ -97,7 +97,7 @@ $('#btn-save-tpl').on('click', function() {
     var url = isEdit ? tplUpdateUrl.replace('__ID__', id) : tplStoreUrl;
     var method = isEdit ? 'PUT' : 'POST';
 
-    $('#btn-save-tpl').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Menyimpan...');
+    $('#btn-save-tpl').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
 
     $.ajax({
         url: url,
@@ -107,13 +107,13 @@ $('#btn-save-tpl').on('click', function() {
         dataType: 'json',
         headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
     }).done(function(res) {
-        toastr.success(res.message || 'Template berhasil disimpan.');
+        toastr.success(res.message || 'Template saved.');
         setTimeout(function() { window.location.href = tplIndexUrl; }, 600);
     }).fail(function(xhr) {
-        var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Terjadi kesalahan saat menyimpan.';
+        var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'An error occurred while saving.';
         toastr.error(msg);
     }).always(function() {
-        $('#btn-save-tpl').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Simpan Template');
+        $('#btn-save-tpl').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Save Template');
     });
 });
 </script>

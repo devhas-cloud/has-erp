@@ -106,7 +106,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_CONFIGURATION',
                 'module_name' => 'Configuration',
-                'description' => 'Menu untuk konfigurasi data master',
+                'description' => 'Master data configuration',
                 'route_name' => 'configuration',
                 'icon' => 'fa fa-cogs',
                 'group' => 'Master Data',
@@ -187,7 +187,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_PRODUCT_MANAGEMENT',
                 'module_name' => 'Product Management',
-                'description' => 'Menu untuk mengelola data master produk',
+                'description' => 'Manage product master data',
                 'route_name' => 'product-management',
                 'icon' => 'fa fa-box',
                 'group' => 'Master Data',
@@ -203,7 +203,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_SUPPLIER',
                 'module_name' => 'Supplier',
-                'description' => 'Menu untuk mengelola data master supplier — dipakai sebagai sumber pilihan supplier pada Purchase Order',
+                'description' => 'Manage supplier master data — used as the supplier source for Purchase Orders',
                 'route_name' => 'supplier',
                 'icon' => 'fa fa-truck',
                 'group' => 'Master Data',
@@ -227,7 +227,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_Water_CONFIGURATION',
                 'module_name' => 'Water Configuration',
-                'description' => 'Menu quotation water configuration (parameter pH, Ammonia, COD, TSS dan Debit)',
+                'description' => 'Water quotation configuration (pH, Ammonia, COD, TSS and Flow parameters)',
                 'route_name' => 'water-configuration',
                 'icon' => 'fa fa-droplet',
                 'group' => 'Water',
@@ -235,7 +235,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_IMS_CONFIGURATION',
                 'module_name' => 'IMS Configuration',
-                'description' => 'Menu konfigurasi IMS yang berkaitan dengan material',
+                'description' => 'IMS material-related configuration',
                 'route_name' => 'ims-configuration',
                 'icon' => 'fa fa-industry',
                 'group' => 'IMS',
@@ -245,7 +245,7 @@ class ModulesTableSeeder extends Seeder
                 // garansi) untuk pemetaan maintenance. Nilai & sales dilengkapi di modul Project.
                 'module_code' => 'MOD_IMS_PROJECT',
                 'module_name' => 'IMS Project',
-                'description' => 'Input project hybrid IMS: data PO customer, dokumen, dan masa garansi untuk pemetaan maintenance',
+                'description' => 'Hybrid IMS projects: customer PO data, documents and warranty periods for maintenance mapping',
                 'route_name' => 'ims-project',
                 'icon' => 'fa fa-shield-halved',
                 'group' => 'IMS',
@@ -253,7 +253,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_ENVIRO_CONFIGURATION',
                 'module_name' => 'Enviro Configuration',
-                'description' => 'Menu quotation Enviro configuration',
+                'description' => 'Enviro quotation configuration',
                 'route_name' => 'enviro-configuration',
                 'icon' => 'fa fa-leaf',
                 'group' => 'Enviro',
@@ -261,7 +261,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_IH_CONFIGURATION',
                 'module_name' => 'IH Configuration',
-                'description' => 'Menu quotation IH configuration',
+                'description' => 'IH quotation configuration',
                 'route_name' => 'ih-configuration',
                 'icon' => 'fa fa-heart-pulse',
                 'group' => 'IH',
@@ -269,7 +269,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_GAS_CONFIGURATION',
                 'module_name' => 'Gas Configuration',
-                'description' => 'Menu quotation Gas configuration',
+                'description' => 'Gas quotation configuration',
                 'route_name' => 'gas-configuration',
                 'icon' => 'fa fa-fire',
                 'group' => 'Gas',
@@ -301,7 +301,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_PO_SUPPLIER_APPROVAL',
                 'module_name' => 'PO Supplier Approval',
-                'description' => 'Menu approval quotation status Finish (PO customer terupload) agar purchasing boleh melanjutkan PO barang ke supplier — memerlukan 2 approver berbeda',
+                'description' => 'Approval of Finished quotations (customer PO uploaded) so purchasing may proceed with supplier POs — requires 2 different approvers',
                 'route_name' => 'po-supplier-approval',
                 'icon' => 'fa fa-truck-fast',
                 'group' => 'Admin',
@@ -317,7 +317,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_GOODS_REQUEST',
                 'module_name' => 'Purchase Request',
-                'description' => 'Menu pengajuan permintaan barang ke purchasing, terikat pada quotation yang PO Supplier Approval-nya sudah disetujui 2 approver',
+                'description' => 'Submit purchase requests to purchasing, tied to quotations whose PO Supplier Approval has 2 approvals',
                 'route_name' => 'goods-request',
                 'icon' => 'fa fa-dolly',
                 'group' => 'Purchasing',
@@ -325,7 +325,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_PURCHASE_ORDER',
                 'module_name' => 'Purchase Order',
-                'description' => 'Menu pembuatan PO ke supplier dari item Permintaan Barang yang sudah Approved — satu PO boleh menggabungkan item dari beberapa Permintaan Barang lintas divisi',
+                'description' => 'Create supplier POs from Approved Purchase Request items — one PO may combine items from several Purchase Requests across divisions',
                 'route_name' => 'purchase-order',
                 'icon' => 'fa fa-file-invoice-dollar',
                 'group' => 'Purchasing',
@@ -333,15 +333,15 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_DIRECT_PURCHASE',
                 'module_name' => 'Direct Purchase',
-                'description' => 'Menu pembelian langsung di luar PO formal, tidak terikat Permintaan Barang — beli untuk stok, untuk project, atau langsung pakai; diterima lewat Penerimaan Barang',
+                'description' => 'Direct purchases outside a formal PO, not tied to a Purchase Request — for stock, for a project, or for immediate use; received via Goods Receipt',
                 'route_name' => 'direct-purchase',
                 'icon' => 'fa fa-basket-shopping',
                 'group' => 'Purchasing',
             ],
             [
                 'module_code' => 'MOD_GOODS_RECEIPT',
-                'module_name' => 'Penerimaan Barang',
-                'description' => 'Penerimaan barang dari PO / Direct Purchase — masuk gudang (stok bebas / milik project) atau langsung pakai',
+                'module_name' => 'Goods Receipt',
+                'description' => 'Receive goods from POs / Direct Purchases — into a warehouse (general / project stock) or for immediate use',
                 'route_name' => 'goods-receipt',
                 'icon' => 'fa fa-boxes-stacked',
                 'group' => 'Inventory',
@@ -468,8 +468,8 @@ class ModulesTableSeeder extends Seeder
             ],
             [
                 'module_code' => 'MOD_SUPPLIER_RETURN',
-                'module_name' => 'Retur ke Supplier',
-                'description' => 'Pengembalian barang yang sudah diterima ke supplier (rusak / salah kirim) — stok keluar, barang retur tidak bisa ditagih',
+                'module_name' => 'Supplier Return',
+                'description' => 'Return received goods to the supplier (damaged / wrong delivery) — stock is issued, returned goods cannot be billed',
                 'route_name' => 'supplier-return',
                 'icon' => 'fa fa-truck-arrow-right',
                 'group' => 'Purchasing',

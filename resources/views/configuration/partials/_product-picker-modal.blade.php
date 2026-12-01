@@ -66,7 +66,7 @@
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title"><i class="fa-solid fa-box-open me-2" style="color:var(--accent)"></i>Pilih Part Instrument
+                <h6 class="modal-title"><i class="fa-solid fa-box-open me-2" style="color:var(--accent)"></i>Select Instrument Parts
                     <small id="pp-target-label" style="font-size:11px;color:var(--text-muted);font-weight:400"></small></h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -74,8 +74,8 @@
                 <div class="pp-search-wrap">
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <input type="text" id="pp-search" class="form-control" autocomplete="off"
-                           placeholder="Cari part number / brand / kategori...">
-                    <button type="button" id="pp-search-clear" class="d-none" title="Hapus pencarian"><i class="fa fa-xmark"></i></button>
+                           placeholder="Search part number / brand / category...">
+                    <button type="button" id="pp-search-clear" class="d-none" title="Clear search"><i class="fa fa-xmark"></i></button>
                 </div>
                 <div class="pp-chips d-none" id="pp-chips"></div>
             </div>
@@ -94,11 +94,11 @@
             <div class="modal-footer justify-content-between">
                 <div class="pp-footer-nav" id="pp-footer-nav"></div>
                 <div class="d-flex align-items-center gap-2">
-                    <span class="pp-kbd d-none d-lg-inline"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> tambah</span>
-                    <button type="button" class="btn btn-link btn-sm text-decoration-none d-none" id="pp-clear-selection">Kosongkan</button>
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <span class="pp-kbd d-none d-lg-inline"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> add</span>
+                    <button type="button" class="btn btn-link btn-sm text-decoration-none d-none" id="pp-clear-selection">Clear</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-pp-add" disabled>
-                        <i class="fa fa-plus me-1"></i> Tambah <span id="pp-count-label"></span>
+                        <i class="fa fa-plus me-1"></i> Add <span id="pp-count-label"></span>
                     </button>
                 </div>
             </div>
@@ -127,7 +127,7 @@
             var p = sel[id] || {};
             var $chip = $('<span class="pp-chip">').attr('title', p.name || p.description || '');
             $chip.append($('<span>').text(p.code || id));
-            $chip.append($('<button type="button" class="pp-chip-remove" title="Batalkan pilihan">&times;</button>').attr('data-id', id));
+            $chip.append($('<button type="button" class="pp-chip-remove" title="Unselect">&times;</button>').attr('data-id', id));
             $chips.append($chip);
         });
 
@@ -143,7 +143,7 @@
             $(this).toggleClass('pp-row-existing', isExisting);
             var $codeCell = $(this).children('td').eq(1);
             if (isExisting && !$codeCell.find('.pp-existing-badge').length) {
-                $codeCell.append('<span class="pp-existing-badge" title="Part ini sudah ada di daftar item">Sudah ada</span>');
+                $codeCell.append('<span class="pp-existing-badge" title="This part is already in the item list">Already added</span>');
             }
         });
     }

@@ -60,7 +60,7 @@ class ProductManagementPageTest extends TestCase
             ->get(route('product-management.index'))
             ->assertOk()
             ->assertSee('Product Management')
-            ->assertSee('Tambah Product');
+            ->assertSee('Add Product');
     }
 
     public function test_nameless_product_uses_description_as_name_and_is_searchable(): void

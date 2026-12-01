@@ -329,7 +329,7 @@
     <div class="page-header fade-in stagger-1">
         <div>
             <h1 class="page-header-title">Configuration</h1>
-            <p class="page-header-sub">Kelola data master dan pengaturan sistem</p>
+            <p class="page-header-sub">Manage master data and system settings</p>
         </div>
     </div>
 
@@ -392,7 +392,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title" id="configModalTitle">Tambah Data</h6>
+                <h6 class="modal-title" id="configModalTitle">Add Data</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -419,9 +419,9 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary btn-sm" id="btn-save">
-                    <i class="fa fa-check me-1"></i> Simpan
+                    <i class="fa fa-check me-1"></i> Save
                 </button>
             </div>
         </div>
@@ -503,13 +503,13 @@
             const colCount = configMeta[table] && configMeta[table].columns ?
                 configMeta[table].columns.length + 2 : 4;
             tbody.innerHTML = '<tr><td colspan="' + colCount +
-                '" class="config-card-empty"><span class="config-spinner"></span>Memuat data...</td></tr>';
+                '" class="config-card-empty"><span class="config-spinner"></span>Loading data...</td></tr>';
 
             $.get(routes.list.replace('__TABLE__', table), params, function(res) {
                 renderSectionTable(table, res.columns, res.data, res.pagination, res.label);
             }).fail(function() {
                 tbody.innerHTML = '<tr><td colspan="' + colCount +
-                    '" class="config-card-empty"><i class="fa-solid fa-triangle-exclamation"></i>Gagal memuat data.</td></tr>';
+                    '" class="config-card-empty"><i class="fa-solid fa-triangle-exclamation"></i>Failed to load data.</td></tr>';
             });
         }
 
@@ -534,12 +534,12 @@
             colLabels.forEach(function(c) {
                 theadHtml += '<th>' + c + '</th>';
             });
-            theadHtml += '<th style="width:110px;" class="text-center">Aksi</th></tr>';
+            theadHtml += '<th style="width:110px;" class="text-center">Actions</th></tr>';
             thead.innerHTML = theadHtml;
 
             if (data.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="' + (columns.length + 2) +
-                    '" class="config-card-empty"><i class="fa-solid fa-inbox"></i>Tidak ada data.</td></tr>';
+                    '" class="config-card-empty"><i class="fa-solid fa-inbox"></i>No data.</td></tr>';
                 if (footer) footer.classList.remove('has-data');
                 return;
             }
@@ -582,7 +582,7 @@
                         '" data-id="' + item.id + '"><i class="fa-solid fa-pen-to-square"></i></button>';
                 @endif
                 @if ($canDelete)
-                    rows += '<button class="btn-icon danger btn-delete-config" title="Hapus" data-table="' + table +
+                    rows += '<button class="btn-icon danger btn-delete-config" title="Delete" data-table="' + table +
                         '" data-id="' + item.id + '"><i class="fa-solid fa-trash-can"></i></button>';
                 @endif
                 rows += '</div></td>';
@@ -592,7 +592,7 @@
 
             renderSectionPagination(table, pagination);
             if (footer) footer.classList.add('has-data');
-            if (footerInfo) footerInfo.textContent = 'Menampilkan ' + pagination.from + ' – ' + pagination.to + ' dari ' +
+            if (footerInfo) footerInfo.textContent = 'Showing ' + pagination.from + ' – ' + pagination.to + ' of ' +
                 pagination.total;
         }
 
@@ -678,7 +678,7 @@
             }
             if (btnSave) {
                 btnSave.disabled = false;
-                btnSave.innerHTML = '<i class="fa-solid fa-check"></i> Simpan';
+                btnSave.innerHTML = '<i class="fa-solid fa-check"></i> Save';
             }
 
             const descGroup = getElement('field-desc-group');
@@ -722,7 +722,7 @@
             if (nameGroup) nameGroup.style.display = (cfg && cfg.no_name_field) ? 'none' : '';
 
             if (modalTitle) {
-                modalTitle.textContent = (mode === 'edit' && itemData ? 'Edit ' : 'Tambah ') + label;
+                modalTitle.textContent = (mode === 'edit' && itemData ? 'Edit ' : 'Add ') + label;
             }
 
             // Prefill saat edit.
@@ -875,7 +875,7 @@
                         });
                         $(sel).select2({
                             theme: 'bootstrap-5',
-                            placeholder: 'Pilih anggota...',
+                            placeholder: 'Select members...',
                             allowClear: true,
                             width: '100%',
                             dropdownParent: $('#configModal')
@@ -956,11 +956,11 @@
                     if (data) {
                         openModal('edit', table, data);
                     } else {
-                        toastr.error('Data tidak ditemukan.');
+                        toastr.error('Data not found.');
                     }
                 }).fail(function() {
                     btn.prop('disabled', false).html('<i class="fa-solid fa-pen-to-square"></i>');
-                    toastr.error('Gagal memuat data.');
+                    toastr.error('Failed to load data.');
                 });
             } else {
                 openModal('edit', table, data);
@@ -975,12 +975,12 @@
             const id = $(this).data('id');
 
             Swal.fire({
-                title: 'Yakin?',
-                text: 'Data yang dihapus tidak dapat dikembalikan!',
+                title: 'Are you sure?',
+                text: 'Deleted data cannot be restored!',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: 'Ya, hapus!',
-                cancelButtonText: 'Batal',
+                confirmButtonText: 'Yes, delete!',
+                cancelButtonText: 'Cancel',
                 confirmButtonColor: '#ef4444',
                 cancelButtonColor: '#64748b',
                 reverseButtons: true,
@@ -1000,7 +1000,7 @@
                                 1);
                         },
                         error: function() {
-                            toastr.error('Gagal menghapus data.');
+                            toastr.error('Failed to delete data.');
                         }
                     });
                 }
@@ -1016,7 +1016,7 @@
             const nameVal = $nameField.val().trim();
 
             if (!table) {
-                toastr.error('Terjadi kesalahan. Silakan refresh halaman.');
+                toastr.error('An error occurred. Please refresh the page.');
                 return;
             }
 
@@ -1026,7 +1026,7 @@
 
             if (!noNameField && !nameVal) {
                 $nameField.addClass('is-invalid').focus();
-                toastr.error('Field ' + ($('#label-name').text() || 'Name') + ' wajib diisi.');
+                toastr.error('Field ' + ($('#label-name').text() || 'Name') + ' is required.');
                 return;
             }
 
@@ -1063,14 +1063,14 @@
                 method = 'POST';
             }
 
-            $(btn).prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...');
+            $(btn).prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Saving...');
 
             $.ajax({
                 url: url,
                 type: method,
                 data: data,
                 success: function(res) {
-                    toastr.success(res.message || 'Data berhasil disimpan.');
+                    toastr.success(res.message || 'Data saved.');
 
                     if (editId) {
                         var cacheEntry = {
@@ -1093,7 +1093,7 @@
                     loadTable(table, sectionStates[table] ? sectionStates[table].page : 1);
                 },
                 error: function(xhr) {
-                    $(btn).prop('disabled', false).html('<i class="fa-solid fa-check"></i> Simpan');
+                    $(btn).prop('disabled', false).html('<i class="fa-solid fa-check"></i> Save');
 
                     if (xhr.status === 422) {
                         const errors = xhr.responseJSON ? xhr.responseJSON.errors : null;
@@ -1108,11 +1108,11 @@
                             }
                         }
                     } else if (xhr.status === 419) {
-                        toastr.error('Sesi telah berakhir. Silakan refresh halaman.');
+                        toastr.error('Your session has expired. Please refresh the page.');
                     } else {
                         const msg = xhr.responseJSON && xhr.responseJSON.message ?
                             xhr.responseJSON.message :
-                            'Gagal menyimpan data.';
+                            'Failed to save data.';
                         toastr.error(msg);
                     }
                 }

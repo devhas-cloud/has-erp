@@ -142,7 +142,7 @@ class ImsProjectController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Project berhasil dibuat.',
+            'message' => 'Project created.',
             'id' => $project->id,
         ]);
     }
@@ -219,7 +219,7 @@ class ImsProjectController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Project berhasil diperbarui.',
+            'message' => 'Project updated.',
         ]);
     }
 
@@ -230,7 +230,7 @@ class ImsProjectController extends Controller
         if (! $project->isImsHybrid()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Project ini sudah memiliki quotation / nilai kontrak. Hapus lewat modul Project.',
+                'message' => 'This project already has a quotation / contract value. Delete it from the Project module.',
             ], 422);
         }
 
@@ -238,7 +238,7 @@ class ImsProjectController extends Controller
         if ($blockers) {
             return response()->json([
                 'success' => false,
-                'message' => 'Project tidak bisa dihapus karena sudah memiliki '.implode(', ', $blockers).'.',
+                'message' => 'The project cannot be deleted because it already has '.implode(', ', $blockers).'.',
             ], 422);
         }
 
@@ -258,7 +258,7 @@ class ImsProjectController extends Controller
         $project->documents->each->delete();
         $project->delete();
 
-        return response()->json(['success' => true, 'message' => 'Project dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Project deleted.']);
     }
 
     public function viewPo($id)
@@ -266,7 +266,7 @@ class ImsProjectController extends Controller
         $project = Project::findOrFail($id);
 
         if (! $project->po_document_path || ! Storage::disk('public')->exists($project->po_document_path)) {
-            abort(404, 'File PO tidak ditemukan.');
+            abort(404, 'PO file not found.');
         }
 
         return Storage::disk('public')->response($project->po_document_path, $project->po_document_name, [
@@ -287,7 +287,7 @@ class ImsProjectController extends Controller
         $project = Project::findOrFail($id);
         $this->agreementOf($project, $documentId)->delete();
 
-        return response()->json(['success' => true, 'message' => 'Dokumen dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Document deleted.']);
     }
 
     public function searchCompanies(Request $request): JsonResponse
@@ -323,17 +323,17 @@ class ImsProjectController extends Controller
             'warranty_start_date' => 'nullable|required_with:warranty_end_date|date',
             'warranty_end_date' => 'nullable|required_with:warranty_start_date|date|after_or_equal:warranty_start_date',
         ], [
-            'po_number_company.unique' => 'Nomor PO customer sudah dipakai project lain.',
-            'po_due_date.required' => 'Jatuh tempo wajib diisi.',
-            'po_due_date.after_or_equal' => 'Jatuh tempo tidak boleh sebelum tanggal PO.',
-            'po_document.mimes' => 'File PO harus berformat PDF, JPG, atau PNG.',
-            'po_document.max' => 'Ukuran file tidak boleh lebih dari 10MB.',
-            'agreement_files.max' => 'Maksimal '.Document::MAX_FILES.' file sekali upload.',
-            'agreement_files.*.mimes' => 'Dokumen harus berformat PDF, JPG, atau PNG.',
-            'agreement_files.*.max' => 'Ukuran setiap file tidak boleh lebih dari 10MB.',
-            'warranty_start_date.required_with' => 'Tanggal mulai garansi wajib diisi bila tanggal akhir diisi.',
-            'warranty_end_date.required_with' => 'Tanggal akhir garansi wajib diisi bila tanggal mulai diisi.',
-            'warranty_end_date.after_or_equal' => 'Tanggal akhir garansi tidak boleh sebelum tanggal mulai.',
+            'po_number_company.unique' => 'The customer PO number is already used by another project.',
+            'po_due_date.required' => 'The due date is required.',
+            'po_due_date.after_or_equal' => 'The due date cannot be before the PO date.',
+            'po_document.mimes' => 'The PO file must be PDF, JPG or PNG.',
+            'po_document.max' => 'The file must not exceed 10MB.',
+            'agreement_files.max' => 'At most '.Document::MAX_FILES.' files per upload.',
+            'agreement_files.*.mimes' => 'Documents must be PDF, JPG or PNG.',
+            'agreement_files.*.max' => 'Each file must not exceed 10MB.',
+            'warranty_start_date.required_with' => 'The warranty start date is required when an end date is entered.',
+            'warranty_end_date.required_with' => 'The warranty end date is required when a start date is entered.',
+            'warranty_end_date.after_or_equal' => 'The warranty end date cannot be before the start date.',
         ]);
     }
 

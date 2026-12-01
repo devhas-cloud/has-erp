@@ -18,13 +18,13 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">IMS Project</h1>
-        <p class="page-header-sub">Daftar sama dengan modul Project. IMS mengelola data PO, dokumen, dan masa garansi untuk maintenance; nilai kontrak &amp; sales dilengkapi di modul Project.</p>
+        <p class="page-header-sub">Same list as the Project module. IMS manages PO data, documents and warranty periods for maintenance; the contract value &amp; sales are completed in the Project module.</p>
     </div>
     @if($canCreate ?? false)
     <div class="page-header-actions">
         <a href="{{ route('ims-project.create') }}" class="btn-accent">
             <i class="fa fa-plus"></i>
-            <span>Tambah Project</span>
+            <span>New Project</span>
         </a>
     </div>
     @endif
@@ -32,8 +32,8 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-shield-halved me-2" style="color:var(--accent)"></i>Daftar Project</span>
-        <span style="font-size:12px;color:var(--text-muted)"><span class="ip-pill warn">Belum lengkap</span> = belum ada nilai kontrak &amp; sales</span>
+        <span><i class="fa-solid fa-shield-halved me-2" style="color:var(--accent)"></i>Project List</span>
+        <span style="font-size:12px;color:var(--text-muted)"><span class="ip-pill warn">Incomplete</span> = no contract value &amp; sales yet</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
@@ -42,15 +42,15 @@
                     <tr>
                         <th style="width:50px">#</th>
                         <th>No Project</th>
-                        <th>Nama Project</th>
+                        <th>Project Name</th>
                         <th>Quotation</th>
                         <th>Company</th>
                         <th>No PO Customer</th>
-                        <th>Tgl PO</th>
-                        <th>Jatuh Tempo</th>
-                        <th>Garansi</th>
+                        <th>PO Date</th>
+                        <th>Due Date</th>
+                        <th>Warranty</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:120px">Aksi</th>
+                        <th class="text-center" style="width:120px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -88,7 +88,7 @@ function ipInitTable() {
             },
             { data: 'project_name', orderable: false,
                 render: function(data, type, row) {
-                    return ipEsc(data) + (row.is_hybrid ? '<div><span class="ip-pill warn mt-1">Belum lengkap</span></div>' : '');
+                    return ipEsc(data) + (row.is_hybrid ? '<div><span class="ip-pill warn mt-1">Incomplete</span></div>' : '');
                 }
             },
             { data: 'quotation_number', orderable: false, render: function(data) { return data ? ipEsc(data) : '—'; } },
@@ -98,7 +98,7 @@ function ipInitTable() {
             { data: 'po_due_date', orderable: false },
             { data: 'warranty_label', orderable: false,
                 render: function(data, type, row) {
-                    if (!data) return '<span class="ip-pill none">Belum diisi</span>';
+                    if (!data) return '<span class="ip-pill none">Not filled</span>';
                     return '<span class="ip-pill ' + row.warranty_class + '"><i class="fa-solid fa-shield-halved"></i>' + ipEsc(data) + '</span>'
                         + '<div class="ip-period">' + ipEsc(row.warranty_period) + '</div>';
                 }
@@ -113,7 +113,7 @@ function ipInitTable() {
                         btn += '<a href="' + ipEditUrl.replace('__ID__', data) + '" class="btn-icon" title="Edit"><i class="fa fa-pen"></i></a>';
                     }
                     if (ipCanDelete && row.is_hybrid) {
-                        btn += '<button class="btn-icon text-danger" title="Hapus" onclick="ipDelete(' + data + ')"><i class="fa fa-trash"></i></button>';
+                        btn += '<button class="btn-icon text-danger" title="Delete" onclick="ipDelete(' + data + ')"><i class="fa fa-trash"></i></button>';
                     }
                     return btn + '</div>';
                 }
@@ -124,22 +124,22 @@ function ipInitTable() {
 
 function ipDelete(id) {
     Swal.fire({
-        title: 'Hapus Project?',
-        text: 'Data project, dokumen, dan masa garansi akan dihapus.',
+        title: 'Delete Project?',
+        text: 'The project data, documents and warranty period will be deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal',
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel',
         confirmButtonColor: '#dc2626'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.ajax({ url: ipDeleteUrl.replace('__ID__', id), method: 'DELETE', data: { _token: '{{ csrf_token() }}' } })
             .done(function(res) {
-                toastr.success(res.message || 'Project dihapus.');
+                toastr.success(res.message || 'Project deleted.');
                 ipTable.ajax.reload(null, false);
             })
             .fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus project.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete the project.');
             });
     });
 }

@@ -196,7 +196,7 @@ class ProductManagementController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Product berhasil ditambahkan.',
+            'message' => 'Product added.',
         ]);
     }
 
@@ -287,7 +287,7 @@ class ProductManagementController extends Controller
             if ($validated['is_material'] !== $product->isMaterial() && $product->hasStock()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Jenis stok (Material / Barang ber-SN) tidak bisa diubah karena produk ini masih punya stok. Kosongkan stoknya dulu.',
+                    'message' => 'The stock type (Material / Serialized) cannot be changed because this product still has stock. Empty its stock first.',
                 ], 422);
             }
         } else {
@@ -321,7 +321,7 @@ class ProductManagementController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Product berhasil diupdate.',
+            'message' => 'Product updated.',
         ]);
     }
 
@@ -340,7 +340,7 @@ class ProductManagementController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Product berhasil dihapus.',
+            'message' => 'Product deleted.',
         ]);
     }
 
@@ -415,12 +415,12 @@ class ProductManagementController extends Controller
             $service = new ProductImportService($canInputPrice, $scopedDivisionId);
             $result = $service->import($fullPath);
 
-            $message = "Import selesai. {$result['success']} baru, {$result['updated']} diupdate, {$result['failed']} gagal.";
+            $message = "Import finished. {$result['success']} new, {$result['updated']} updated, {$result['failed']} failed.";
             if (! $canInputPrice) {
-                $message .= ' Kolom harga & currency diabaikan (hanya Admin / IMS untuk produk divisinya yang boleh mengisi).';
+                $message .= ' Price & currency columns were ignored (only Admin / IMS for their own division\'s products may fill them).';
             }
             if ($scopedDivisionId) {
-                $message .= ' Kolom divisi diabaikan: semua produk dicatat sebagai divisi Anda.';
+                $message .= ' The division column was ignored: all products are recorded under your division.';
             }
 
             return response()->json([
@@ -431,7 +431,7 @@ class ProductManagementController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengimpor: '.$e->getMessage(),
+                'message' => 'Failed to import: '.$e->getMessage(),
             ], 422);
         } finally {
             if (file_exists($fullPath)) {
@@ -494,7 +494,7 @@ class ProductManagementController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Produk ini milik divisi lain. Anda hanya bisa mengubah produk divisi Anda sendiri.',
+            'message' => 'This product belongs to another division. You can only change products of your own division.',
         ], 403);
     }
 

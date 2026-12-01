@@ -109,13 +109,13 @@ class ProductPriceAccessTest extends TestCase
         $this->actingAs($admin)->getJson(route('product-management.data'))
             ->assertOk()->assertJsonPath('data.0.selling_price_formatted', fn ($v) => $v !== null);
 
-        $this->actingAs($admin)->get(route('product-management.index'))->assertOk()->assertSee('<th>Harga Jual</th>', false);
+        $this->actingAs($admin)->get(route('product-management.index'))->assertOk()->assertSee('<th>Selling Price</th>', false);
         $this->actingAs($ims)->get(route('product-management.index'))->assertOk()
-            ->assertDontSee('<th>Harga Jual</th>', false)->assertSee('<th>Harga Beli</th>', false)
-            ->assertSee('<label class="form-label">Harga Beli</label>', false);
+            ->assertDontSee('<th>Selling Price</th>', false)->assertSee('<th>Purchase Price</th>', false)
+            ->assertSee('<label class="form-label">Purchase Price</label>', false);
         $this->actingAs($water)->get(route('product-management.index'))->assertOk()
-            ->assertDontSee('<th>Harga Jual</th>', false)->assertDontSee('<th>Harga Beli</th>', false)
-            ->assertDontSee('<label class="form-label">Harga Beli</label>', false);
+            ->assertDontSee('<th>Selling Price</th>', false)->assertDontSee('<th>Purchase Price</th>', false)
+            ->assertDontSee('<label class="form-label">Purchase Price</label>', false);
     }
 
     public function test_ims_can_update_price_and_currency_of_own_division_product(): void

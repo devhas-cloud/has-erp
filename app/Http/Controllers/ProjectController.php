@@ -575,8 +575,8 @@ class ProjectController extends Controller
         if ($blockers) {
             return response()->json([
                 'success' => false,
-                'message' => 'Project tidak bisa dihapus karena sudah memiliki '.implode(', ', $blockers)
-                    .'. Bila project batal, ubah statusnya menjadi Cancelled agar riwayat transaksi tetap utuh.',
+                'message' => 'The project cannot be deleted because it already has '.implode(', ', $blockers)
+                    .'. If the project is cancelled, change its status to Cancelled so the transaction history stays intact.',
             ], 422);
         }
 

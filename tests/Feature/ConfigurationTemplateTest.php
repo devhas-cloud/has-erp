@@ -271,7 +271,7 @@ class ConfigurationTemplateTest extends TestCase
 
         $this->actingAs($this->admin)->get(route($root.'.template-create'))
             ->assertOk()
-            ->assertSee('Buat Template');
+            ->assertSee('New Template');
 
         $this->actingAs($this->admin)->postJson(route($root.'.template-store'), [
             'name' => 'Template Show',
@@ -354,7 +354,7 @@ class ConfigurationTemplateTest extends TestCase
             ->get(route('ims-configuration.template-create'))
             ->assertOk()
             ->assertSee('Unit')
-            ->assertSee('Harga');
+            ->assertSee('Price');
     }
 
     public function test_ims_template_accepts_external_product_but_hides_price(): void

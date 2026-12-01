@@ -39,8 +39,8 @@ class ConfigurationController extends Controller
                 // Kolom pertama = isian utama form; kode lewat extra field.
                 'columns' => ['name', 'code', 'status'],
                 'column_labels' => [
-                    'name' => 'Nama Branch',
-                    'code' => 'Kode',
+                    'name' => 'Branch Name',
+                    'code' => 'Code',
                     'status' => 'Status',
                 ],
                 // {id} diganti id record saat update (aturan unik).
@@ -51,7 +51,7 @@ class ConfigurationController extends Controller
                 ],
                 'extra_fields' => [
                     'code' => [
-                        'label' => 'Kode',
+                        'label' => 'Code',
                         'type' => 'text',
                     ],
                 ],
@@ -85,13 +85,13 @@ class ConfigurationController extends Controller
             ],
             'handling-groups' => [
                 'model' => HandlingGroup::class,
-                'label' => 'Penanganan',
+                'label' => 'Handling Group',
                 'slug' => 'handling-groups',
                 'columns' => ['name', 'division_name', 'members', 'whatsapp_group_id'],
                 'column_labels' => [
-                    'name' => 'Nama',
+                    'name' => 'Name',
                     'division_name' => 'Division',
-                    'members' => 'Anggota',
+                    'members' => 'Members',
                     'whatsapp_group_id' => 'WhatsApp Group ID',
                 ],
                 'rules' => [
@@ -115,7 +115,7 @@ class ConfigurationController extends Controller
                         'type' => 'text',
                     ],
                     'user_ids' => [
-                        'label' => 'Anggota',
+                        'label' => 'Members',
                         'type' => 'multi_select',
                         'source' => 'users',
                         'source_key' => 'display_name',
@@ -310,7 +310,7 @@ class ConfigurationController extends Controller
                         'filter' => ['type' => 'Internal'],
                     ],
                     'use_division_handler' => [
-                        'label' => 'Divisi Penanganan',
+                        'label' => 'Division Handling',
                         'type' => 'select',
                         'options' => ['No', 'Yes'],
                         'default' => 'No',
@@ -484,7 +484,7 @@ class ConfigurationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $cfg['label'].' berhasil ditambahkan.',
+            'message' => $cfg['label'].' added.',
             'data' => $record,
         ]);
     }
@@ -521,7 +521,7 @@ class ConfigurationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $cfg['label'].' berhasil diupdate.',
+            'message' => $cfg['label'].' updated.',
             'data' => $record,
         ]);
     }
@@ -549,7 +549,7 @@ class ConfigurationController extends Controller
         if ($record instanceof Branch && ($blocker = $record->usageBlocker())) {
             return response()->json([
                 'success' => false,
-                'message' => 'Branch '.$record->name.' tidak bisa dihapus karena '.$blocker.'. Nonaktifkan saja.',
+                'message' => 'Branch '.$record->name.' cannot be deleted because it '.$blocker.'. Deactivate it instead.',
             ], 422);
         }
 
@@ -557,7 +557,7 @@ class ConfigurationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $cfg['label'].' berhasil dihapus.',
+            'message' => $cfg['label'].' deleted.',
         ]);
     }
 
@@ -598,7 +598,7 @@ class ConfigurationController extends Controller
                 'to' => $records->lastItem(),
             ],
             'columns' => ['name', 'division_name', 'members'],
-            'label' => 'Penanganan',
+            'label' => 'Handling Group',
             'display_map' => null,
         ]);
     }

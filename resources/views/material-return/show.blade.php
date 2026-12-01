@@ -25,7 +25,7 @@
 
 @if($return->status === \App\Models\MaterialReturn::STATUS_REJECTED)
 <div class="alert alert-danger py-2" style="font-size:13px">
-    <i class="fa fa-circle-xmark me-1"></i>Ditolak oleh {{ $return->rejecter?->display_name ?? '—' }} ({{ $return->rejected_at?->format('d/m/Y H:i') }}): {{ $return->reject_reason }}
+    <i class="fa fa-circle-xmark me-1"></i>Rejected by {{ $return->rejecter?->display_name ?? '—' }} ({{ $return->rejected_at?->format('d/m/Y H:i') }}): {{ $return->reject_reason }}
 </div>
 @endif
 

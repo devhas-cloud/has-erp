@@ -47,13 +47,13 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">Product Management</h1>
-        <p class="page-header-sub">Kelola data master produk</p>
+        <p class="page-header-sub">Manage product master data</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <button type="button" class="btn-accent" onclick="openCreateModal()">
             <i class="fa fa-plus"></i>
-            <span>Tambah Product</span>
+            <span>Add Product</span>
         </button>
     </div>
     @endif
@@ -62,7 +62,7 @@
 <div class="card-custom fade-in">
     <div class="card-header-custom">
         <div style="display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;gap:10px">
-            <span><i class="fa-solid fa-box me-2" style="color:var(--accent)"></i>Daftar Produk</span>
+            <span><i class="fa-solid fa-box me-2" style="color:var(--accent)"></i>Product List</span>
             <div class="filter-bar">
                 <select id="filter-category" onchange="productTable.ajax.reload()">
                     <option value="">All Categories</option>
@@ -109,20 +109,20 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>Nama Produk</th>
+                        <th>Product Name</th>
                         <th>Brand</th>
-                        <th>Kategori</th>
-                        <th>Tipe</th>
+                        <th>Category</th>
+                        <th>Type</th>
                         <th>Unit</th>
-                        <th>Divisi</th>
+                        <th>Division</th>
                         @if($canViewPrice)
-                        <th>Harga Beli</th>
+                        <th>Purchase Price</th>
                         @endif
                         @if($canViewSellingPrice)
-                        <th>Harga Jual</th>
+                        <th>Selling Price</th>
                         @endif
                         <th>Status</th>
-                        <th class="text-center" style="width:130px">Aksi</th>
+                        <th class="text-center" style="width:130px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -137,7 +137,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title" id="productModalTitle">Tambah Product</h6>
+                <h6 class="modal-title" id="productModalTitle">Add Product</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -146,32 +146,32 @@
                     <div class="row g-3">
                         <div class="col-md-8">
                             <div class="mb-3">
-                                <label class="form-label">Nama Produk <small class="text-muted">(opsional)</small></label>
-                                <input type="text" id="product-name" class="form-control" placeholder="Nama produk (boleh kosong; jika diisi tidak boleh sama)">
+                                <label class="form-label">Product Name <small class="text-muted">(optional)</small></label>
+                                <input type="text" id="product-name" class="form-control" placeholder="Product name (may be empty; must be unique if filled)">
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Code <span style="color:var(--danger)">*</span></label>
-                                <input type="text" id="product-code" class="form-control" placeholder="Kode unik produk" required>
+                                <input type="text" id="product-code" class="form-control" placeholder="Unique product code" required>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label class="form-label">Brand</label>
-                                <input type="text" id="product-brand" class="form-control" placeholder="Merk / brand">
+                                <input type="text" id="product-brand" class="form-control" placeholder="Brand">
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Kategori</label>
-                                <input type="text" id="product-category" class="form-control" placeholder="Kategori produk">
+                                <label class="form-label">Category</label>
+                                <input type="text" id="product-category" class="form-control" placeholder="Product category">
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label class="form-label">Type</label>
-                                <input type="text" id="product-type" class="form-control" list="product-type-options" maxlength="50" autocomplete="off" placeholder="Ketik atau pilih, mis. Main / Acc / Service">
+                                <input type="text" id="product-type" class="form-control" list="product-type-options" maxlength="50" autocomplete="off" placeholder="Type or choose, e.g. Main / Acc / Service">
                                 <datalist id="product-type-options">
                                     @foreach($types as $t)
                                         <option value="{{ $t }}">
@@ -182,28 +182,28 @@
 
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Unit <small class="text-muted">(opsional)</small></label>
-                                <input type="text" id="product-unit" class="form-control" list="product-unit-options" maxlength="50" autocomplete="off" placeholder="Ketik atau pilih, mis. Unit / Pcs / Meter">
+                                <label class="form-label">Unit <small class="text-muted">(optional)</small></label>
+                                <input type="text" id="product-unit" class="form-control" list="product-unit-options" maxlength="50" autocomplete="off" placeholder="Type or choose, e.g. Unit / Pcs / Meter">
                                 <datalist id="product-unit-options">
                                     @foreach($units as $u)
                                         <option value="{{ $u }}">
                                     @endforeach
                                 </datalist>
-                                <div class="form-text">Satuan bawaan saat produk dipilih di Configuration, Purchase Request, PO &amp; Direct Purchase.</div>
+                                <div class="form-text">Default unit when the product is selected in Configuration, Purchase Request, PO &amp; Direct Purchase.</div>
                             </div>
                         </div>
 
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label class="form-label">Parameter</label>
-                                <input type="text" id="product-parameter" class="form-control" placeholder="Parameter / spesifikasi">
+                                <input type="text" id="product-parameter" class="form-control" placeholder="Parameter / specification">
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Divisi</label>
+                                <label class="form-label">Division</label>
                                 <select id="product-division" class="form-select">
-                                    <option value="">— Pilih Divisi —</option>
+                                    <option value="">— Select Division —</option>
                                     @foreach($divisions as $division)
                                         <option value="{{ $division->id }}">{{ $division->division_name }}</option>
                                     @endforeach
@@ -214,7 +214,7 @@
 
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Harga Beli</label>
+                                <label class="form-label">Purchase Price</label>
                                 <input type="text" inputmode="decimal" autocomplete="off" data-number="money" id="product-purchase-price" class="form-control" placeholder="0">
                                 {{-- <div style="padding:9px 10px;background:var(--bg,#f8f9fa);border:1px dashed var(--card-border,#ced4da);border-radius:.35rem;font-size:12.5px;line-height:1.55">
                                     <i class="fa-solid fa-circle-info me-1" style="color:var(--accent)"></i>
@@ -234,11 +234,11 @@
                                             @if($currency->is_base) (Base) @endif</option>
                                     @endforeach
                                 </select>
-                                <div class="form-text">Kosongkan untuk memakai mata uang base.</div>
+                                <div class="form-text">Leave empty to use the base currency.</div>
                             </div>
                         </div>
                         <div class="col-12 d-none" id="product-price-locked-note">
-                            <div class="form-text mt-n2 mb-3" style="color:#92400e"><i class="fa fa-lock me-1"></i>Harga hanya bisa diubah untuk produk divisi Anda.</div>
+                            <div class="form-text mt-n2 mb-3" style="color:#92400e"><i class="fa fa-lock me-1"></i>Prices can only be changed for products of your division.</div>
                         </div>
                         @endif
                         <div class="col-md-6">
@@ -262,25 +262,25 @@
                         </div>
                         <div class="col-md-12">
                             <div class="mb-3">
-                                <label class="form-label">Gambar Produk</label>
+                                <label class="form-label">Product Image</label>
                                 <input type="file" id="product-image" class="form-control" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp">
-                                <div class="form-text">Maks 2 MB. Format: jpeg, png, jpg, gif, webp.</div>
+                                <div class="form-text">Max 2 MB. Format: jpeg, png, jpg, gif, webp.</div>
                                 <div id="product-image-preview" class="mt-2"></div>
                             </div>
                         </div>
                         <div class="col-12">
                             <div class="mb-3">
-                                <label class="form-label">Deskripsi</label>
-                                <textarea id="product-description" class="form-control" rows="3" placeholder="Deskripsi produk"></textarea>
+                                <label class="form-label">Description</label>
+                                <textarea id="product-description" class="form-control" rows="3" placeholder="Product description"></textarea>
                             </div>
                         </div>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary btn-sm" id="btn-save-product">
-                    <i class="fa fa-save me-1"></i> Simpan
+                    <i class="fa fa-save me-1"></i> Save
                 </button>
             </div>
         </div>
@@ -292,15 +292,15 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Import Produk</h6>
+                <h6 class="modal-title">Import Products</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="text-center mb-3">
                     <i class="fa fa-file-excel" style="font-size:40px;color:#217346"></i>
                     <p class="mt-2 mb-0" style="font-size:13px;color:var(--text-muted)">
-                        Download template, isi data, lalu upload file CSV.
-                        Baris dengan code yang sudah ada akan diupdate.
+                        Download the template, fill in the data, then upload the CSV file.
+                        Rows with an existing code will be updated.
                     </p>
                     <a href="{{ route('product-management.template') }}" class="btn btn-sm btn-outline-success mt-2">
                         <i class="fa fa-download me-1"></i> Download Template (.xlsx)
@@ -309,15 +309,15 @@
                 <hr>
                 <form id="import-form" enctype="multipart/form-data">
                     <div class="mb-3">
-                        <label class="form-label" style="font-size:12px;font-weight:600">Pilih File CSV</label>
+                        <label class="form-label" style="font-size:12px;font-weight:600">Select CSV File</label>
                         <input type="file" name="file" id="import-file" class="form-control" accept=".csv,.txt" required>
-                        <small class="text-muted">Maksimal 5MB. Format: CSV (Save As dari Excel).</small>
+                        <small class="text-muted">Max 5MB. Format: CSV (Save As from Excel).</small>
                     </div>
                     <div id="import-result" style="display:none;font-size:13px;"></div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary btn-sm" id="btn-import">
                     <i class="fa fa-upload me-1"></i> Upload & Import
                 </button>
@@ -331,7 +331,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Detail Produk</h6>
+                <h6 class="modal-title">Product Details</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -342,8 +342,8 @@
                     <div class="col-md-8">
                         <table class="info-table w-100">
                             <tr>
-                                <td>Nama Produk</td>
-                                <td><strong id="pd-name">—</strong><div id="pd-name-note" style="display:none;font-size:11.5px;color:var(--text-muted)">Nama belum diisi — diambil dari deskripsi.</div></td>
+                                <td>Product Name</td>
+                                <td><strong id="pd-name">—</strong><div id="pd-name-note" style="display:none;font-size:11.5px;color:var(--text-muted)">Name not filled — taken from the description.</div></td>
                             </tr>
                             <tr>
                                 <td>Code</td>
@@ -354,7 +354,7 @@
                                 <td id="pd-brand">—</td>
                             </tr>
                             <tr>
-                                <td>Kategori</td>
+                                <td>Category</td>
                                 <td id="pd-category">—</td>
                             </tr>
                             <tr>
@@ -374,18 +374,18 @@
                                 <td id="pd-parameter">—</td>
                             </tr>
                             <tr>
-                                <td>Divisi</td>
+                                <td>Division</td>
                                 <td id="pd-division">—</td>
                             </tr>
                             @if($canViewPrice)
                             <tr>
-                                <td>Harga Beli</td>
+                                <td>Purchase Price</td>
                                 <td><strong id="pd-purchase-price">—</strong></td>
                             </tr>
                             @endif
                             @if($canViewSellingPrice)
                             <tr>
-                                <td>Harga Jual</td>
+                                <td>Selling Price</td>
                                 <td><strong id="pd-selling-price">—</strong><div id="pd-price-equivalent"></div></td>
                             </tr>
                             @endif
@@ -394,15 +394,15 @@
                                 <td id="pd-status">—</td>
                             </tr>
                             <tr>
-                                <td>Deskripsi</td>
+                                <td>Description</td>
                                 <td id="pd-description">—</td>
                             </tr>
                             <tr>
-                                <td>Dibuat</td>
+                                <td>Created</td>
                                 <td id="pd-created">—</td>
                             </tr>
                             <tr>
-                                <td>Terakhir Update</td>
+                                <td>Last Updated</td>
                                 <td id="pd-updated">—</td>
                             </tr>
                         </table>
@@ -410,7 +410,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 @if($canUpdate)
                 <button type="button" class="btn btn-primary btn-sm" id="btn-detail-edit">
                     <i class="fa-solid fa-pen me-1"></i> Edit
@@ -492,7 +492,7 @@ function initProductTable() {
                         ? '<img src="' + productEsc(row.image_url) + '" class="avatar-circle" alt="" style="background:transparent">'
                         : '<div class="avatar-circle">' + productEsc(row.initials) + '</div>';
                     // Nama kosong -> diambil dari deskripsi (ditandai lewat tooltip).
-                    var tip = row.name_from_description ? ' title="Nama diambil dari deskripsi: ' + productEsc(data) + '"' : ' title="' + productEsc(data) + '"';
+                    var tip = row.name_from_description ? ' title="Name taken from the description: ' + productEsc(data) + '"' : ' title="' + productEsc(data) + '"';
                     return '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
                         img +
                         '<div style="min-width:0">' +
@@ -553,10 +553,10 @@ function initProductTable() {
                     if (row.can_manage) btn += '<button class="btn-icon" title="Edit" onclick="openEditModal(' + data + ')"><i class="fa-solid fa-pen"></i></button>';
                     @endif
                     @if($canDelete)
-                    if (row.can_manage) btn += '<button class="btn-icon danger" title="Hapus" data-name="' + productEsc(row.name) + '" onclick="deleteProduct(' + data + ', this.dataset.name)"><i class="fa-solid fa-trash-can"></i></button>';
+                    if (row.can_manage) btn += '<button class="btn-icon danger" title="Delete" data-name="' + productEsc(row.name) + '" onclick="deleteProduct(' + data + ', this.dataset.name)"><i class="fa-solid fa-trash-can"></i></button>';
                     @endif
                     @if($scopedDivisionId && ($canUpdate || $canDelete))
-                    if (!row.can_manage) btn += '<span class="btn-icon" style="opacity:.4;cursor:default" title="Produk divisi lain — hanya bisa dilihat"><i class="fa-solid fa-lock"></i></span>';
+                    if (!row.can_manage) btn += '<span class="btn-icon" style="opacity:.4;cursor:default" title="Product of another division — view only"><i class="fa-solid fa-lock"></i></span>';
                     @endif
                     btn += '</div>';
                     return btn;
@@ -577,7 +577,7 @@ function resetProductForm() {
     // IMS: divisi produk selalu divisi user (server juga menimpa).
     if (scopedDivisionId) {
         $('#product-division').val(String(scopedDivisionId)).prop('disabled', true)
-            .attr('title', 'Produk Anda selalu tercatat di divisi Anda');
+            .attr('title', 'Your products are always recorded under your division');
     }
 }
 
@@ -605,7 +605,7 @@ $('#product-image').on('change', function() {
 
 function openCreateModal() {
     resetProductForm();
-    document.getElementById('productModalTitle').textContent = 'Tambah Product';
+    document.getElementById('productModalTitle').textContent = 'Add Product';
     if (!productModalInstance) {
         productModalInstance = new bootstrap.Modal(document.getElementById('productModal'));
     }
@@ -642,7 +642,7 @@ function openEditModal(id) {
         }
         productModalInstance.show();
     }).fail(function(xhr) {
-        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal memuat data produk.');
+        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to load the product.');
     });
 }
 
@@ -696,7 +696,7 @@ function openDetailModal(id) {
         }
         productDetailModalInstance.show();
     }).fail(function(xhr) {
-        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal memuat detail produk.');
+        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to load the product details.');
     });
 }
 
@@ -716,8 +716,8 @@ $(document).on('click', '#btn-save-product', function() {
     if (purchasePrice === null) purchasePrice = '';
     var status = $('#product-status').val();
 
-    if (!code) { toastr.error('Code produk wajib diisi.'); $('#product-code').addClass('is-invalid'); return; }
-    if (!status) { toastr.error('Status wajib diisi.'); return; }
+    if (!code) { toastr.error('The product code is required.'); $('#product-code').addClass('is-invalid'); return; }
+    if (!status) { toastr.error('Status is required.'); return; }
 
     var id = $('#product-edit-id').val();
     var isEdit = !!id;
@@ -752,7 +752,7 @@ $(document).on('click', '#btn-save-product', function() {
         fd.append('_method', 'PUT');
     }
 
-    $('#btn-save-product').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Menyimpan...');
+    $('#btn-save-product').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
 
     $.ajax({
         url: url,
@@ -763,11 +763,11 @@ $(document).on('click', '#btn-save-product', function() {
         dataType: 'json',
         headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
     }).done(function(res) {
-        toastr.success(res.message || 'Produk berhasil disimpan.');
+        toastr.success(res.message || 'Product saved.');
         productModalInstance.hide();
         productTable.ajax.reload();
     }).fail(function(xhr) {
-        var msg = 'Terjadi kesalahan saat menyimpan.';
+        var msg = 'An error occurred while saving.';
         if (xhr.responseJSON) {
             if (xhr.responseJSON.errors) {
                 var firstKey = Object.keys(xhr.responseJSON.errors)[0];
@@ -797,18 +797,18 @@ $(document).on('click', '#btn-save-product', function() {
         }
         toastr.error(msg);
     }).always(function() {
-        $('#btn-save-product').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Simpan');
+        $('#btn-save-product').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Save');
     });
 });
 
 function deleteProduct(id, name) {
     Swal.fire({
-        title: 'Hapus Produk?',
-        text: 'Produk "' + name + '" akan dihapus permanen.',
+        title: 'Delete Product?',
+        text: 'Product "' + name + '" will be permanently deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
@@ -818,10 +818,10 @@ function deleteProduct(id, name) {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
         }).done(function(res) {
-            toastr.success(res.message || 'Produk dihapus.');
+            toastr.success(res.message || 'Product deleted.');
             productTable.ajax.reload();
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete.');
         });
     });
 }
@@ -844,7 +844,7 @@ $(document).on('click', '#btn-import', function() {
     const file = fileInput.files[0];
 
     if (!file) {
-        toastr.error('Pilih file CSV terlebih dahulu.');
+        toastr.error('Select a CSV file first.');
         return;
     }
 
@@ -878,7 +878,7 @@ $(document).on('click', '#btn-import', function() {
         },
         error: function(xhr) {
             $btn.prop('disabled', false).html('<i class="fa fa-upload me-1"></i> Upload & Import');
-            var msg = xhr.responseJSON?.message || 'Gagal import file.';
+            var msg = xhr.responseJSON?.message || 'Failed to import the file.';
             toastr.error(msg);
         }
     });

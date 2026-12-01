@@ -41,8 +41,8 @@ class Branch extends Model
     public function usageBlocker(): ?string
     {
         return match (true) {
-            $this->warehouses()->exists() => 'masih punya gudang',
-            BranchTransfer::where('from_branch_id', $this->id)->orWhere('to_branch_id', $this->id)->exists() => 'sudah dipakai di Branch Transfer',
+            $this->warehouses()->exists() => 'still has warehouses',
+            BranchTransfer::where('from_branch_id', $this->id)->orWhere('to_branch_id', $this->id)->exists() => 'is used in Branch Transfers',
             default => null,
         };
     }

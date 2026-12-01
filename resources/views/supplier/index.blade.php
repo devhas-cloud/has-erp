@@ -7,13 +7,13 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">Supplier</h1>
-        <p class="page-header-sub">Data master supplier — kontak, termin bayar, pajak, dan rekening; dipakai di Purchase Order, Direct Purchase, dan modul Finance</p>
+        <p class="page-header-sub">Supplier master data — contacts, payment terms, tax and bank account; used in Purchase Orders, Direct Purchases and the Finance modules</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <button type="button" class="btn-accent" onclick="openCreateModal()">
             <i class="fa fa-plus"></i>
-            <span>Tambah Supplier</span>
+            <span>Add Supplier</span>
         </button>
     </div>
     @endif
@@ -21,7 +21,7 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-truck me-2" style="color:var(--accent)"></i>Daftar Supplier</span>
+        <span><i class="fa-solid fa-truck me-2" style="color:var(--accent)"></i>Supplier List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
@@ -29,14 +29,14 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>Nama</th>
-                        <th>Alamat</th>
-                        <th>Telepon</th>
+                        <th>Name</th>
+                        <th>Address</th>
+                        <th>Phone</th>
                         <th>Attn</th>
-                        <th>Termin</th>
-                        <th>Keuangan</th>
+                        <th>Payment Terms</th>
+                        <th>Finance</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:130px">Aksi</th>
+                        <th class="text-center" style="width:130px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -51,26 +51,26 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title" id="supplierModalTitle">Tambah Supplier</h6>
+                <h6 class="modal-title" id="supplierModalTitle">Add Supplier</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="supplier-form" autocomplete="off">
                     <input type="hidden" id="supplier-edit-id" value="">
                     <div class="mb-3">
-                        <label class="form-label">Nama Supplier <span style="color:var(--danger)">*</span></label>
+                        <label class="form-label">Supplier Name <span style="color:var(--danger)">*</span></label>
                         <input type="text" id="supplier-name" class="form-control" maxlength="200"
-                            placeholder="Contoh: CV. Riztech Engineering" required>
+                            placeholder="e.g. CV. Riztech Engineering" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Alamat</label>
+                        <label class="form-label">Address</label>
                         <textarea id="supplier-address" class="form-control" rows="2"
-                            placeholder="Alamat lengkap, dicetak pada dokumen PO"></textarea>
+                            placeholder="Full address, printed on PO documents"></textarea>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Telepon</label>
+                                <label class="form-label">Phone</label>
                                 <input type="text" id="supplier-phone" class="form-control" maxlength="50">
                             </div>
                         </div>
@@ -86,7 +86,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Attn (Contact Person)</label>
                                 <input type="text" id="supplier-attn-name" class="form-control" maxlength="150"
-                                    placeholder="Nama yang dituju pada dokumen PO">
+                                    placeholder="Addressee name on PO documents">
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -97,15 +97,15 @@
                         </div>
                     </div>
                     <div class="pt-2 mb-2" style="border-top:1px dashed var(--card-border)">
-                        <div class="fw-semibold" style="font-size:13px"><i class="fa-solid fa-building-columns me-1" style="color:var(--accent)"></i>Keuangan &amp; Pajak</div>
-                        <small style="color:var(--text-muted)">Dipakai untuk jatuh tempo tagihan dan transfer pembayaran di modul Finance.</small>
+                        <div class="fw-semibold" style="font-size:13px"><i class="fa-solid fa-building-columns me-1" style="color:var(--accent)"></i>Finance &amp; Tax</div>
+                        <small style="color:var(--text-muted)">Used for bill due dates and payment transfers in the Finance modules.</small>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-4">
                             <div class="mb-3">
-                                <label class="form-label">Termin Bayar (hari)</label>
+                                <label class="form-label">Payment Terms (days)</label>
                                 <input type="number" id="supplier-payment-term-days" class="form-control" min="0" max="365" step="1" value="30">
-                                <small style="color:var(--text-muted)">0 = tunai / bayar di muka</small>
+                                <small style="color:var(--text-muted)">0 = cash / pay in advance</small>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -116,49 +116,49 @@
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
-                                <label class="form-label d-block">Status Pajak</label>
+                                <label class="form-label d-block">Tax Status</label>
                                 <div class="form-check form-switch mt-2">
                                     <input class="form-check-input" type="checkbox" id="supplier-is-pkp">
-                                    <label class="form-check-label" for="supplier-is-pkp">PKP (menerbitkan faktur pajak)</label>
+                                    <label class="form-check-label" for="supplier-is-pkp">VAT-registered / PKP (issues tax invoices)</label>
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Bank</label>
-                                <input type="text" id="supplier-bank-name" class="form-control" maxlength="100" placeholder="Contoh: BCA">
+                                <input type="text" id="supplier-bank-name" class="form-control" maxlength="100" placeholder="e.g. BCA">
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
-                                <label class="form-label">No. Rekening</label>
+                                <label class="form-label">Account No.</label>
                                 <input type="text" id="supplier-bank-account-no" class="form-control" maxlength="50">
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
-                                <label class="form-label">Atas Nama</label>
+                                <label class="form-label">Account Name</label>
                                 <input type="text" id="supplier-bank-account-name" class="form-control" maxlength="150">
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label" for="supplier-default-pph">Saran Tarif PPh</label>
+                                <label class="form-label" for="supplier-default-pph">Suggested PPh Rate</label>
                                 <div class="input-group">
-                                    <input type="number" id="supplier-default-pph" class="form-control" min="0" max="100" step="any" placeholder="Kosong = tidak dipotong">
+                                    <input type="number" id="supplier-default-pph" class="form-control" min="0" max="100" step="any" placeholder="Empty = not withheld">
                                     <span class="input-group-text">%</span>
                                 </div>
-                                <small style="color:var(--text-muted)">Hanya saran awal di tagihan; tarif tetap bisa diubah per tagihan.</small>
+                                <small style="color:var(--text-muted)">Only an initial suggestion on bills; the rate can still be changed per bill.</small>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Maks. Uang Muka per PO</label>
+                                <label class="form-label">Max. Down Payment per PO</label>
                                 <div class="input-group">
                                     <input type="number" id="supplier-max-advance" class="form-control" min="0" max="100" step="any" value="0" @disabled(! $canApprove)>
                                     <span class="input-group-text">%</span>
                                 </div>
-                                <small style="color:var(--text-muted)">{{ $canApprove ? '0 = tidak boleh uang muka; 100 = boleh bayar penuh di muka.' : 'Hanya bisa diubah approver Supplier.' }}</small>
+                                <small style="color:var(--text-muted)">{{ $canApprove ? '0 = no down payment allowed; 100 = full payment in advance allowed.' : 'Only a Supplier approver can change this.' }}</small>
                             </div>
                         </div>
                     </div>
@@ -172,9 +172,9 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary btn-sm" id="btn-save-supplier">
-                    <i class="fa fa-save me-1"></i> Simpan
+                    <i class="fa fa-save me-1"></i> Save
                 </button>
             </div>
         </div>
@@ -228,8 +228,8 @@ function initSupplierTable() {
                 render: function(data, type, row) {
                     var chips = [];
                     if (row.is_pkp) chips.push('<span class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:10px">PKP</span>');
-                    if (Number(data) > 0) chips.push('<span class="badge" style="background:#fef3c7;color:#92400e;font-size:10px" title="Batas uang muka per PO">Uang muka ≤ ' + Number(data) + '%</span>');
-                    if (!row.has_bank) chips.push('<span class="badge" style="background:#f3f4f6;color:#6b7280;font-size:10px">Rekening belum ada</span>');
+                    if (Number(data) > 0) chips.push('<span class="badge" style="background:#fef3c7;color:#92400e;font-size:10px" title="Down payment limit per PO">Down payment ≤ ' + Number(data) + '%</span>');
+                    if (!row.has_bank) chips.push('<span class="badge" style="background:#f3f4f6;color:#6b7280;font-size:10px">No bank account</span>');
                     return chips.join(' ') || '<span style="color:var(--text-muted)">—</span>';
                 }
             },
@@ -249,7 +249,7 @@ function initSupplierTable() {
                     btn += '<button class="btn-icon" title="Edit" onclick="openEditModal(' + data + ')"><i class="fa-solid fa-pen"></i></button>';
                     @endif
                     @if($canDelete)
-                    btn += '<button class="btn-icon danger" title="Hapus" onclick="deleteSupplier(' + data + ', \'' + row.name.replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-trash-can"></i></button>';
+                    btn += '<button class="btn-icon danger" title="Delete" onclick="deleteSupplier(' + data + ', \'' + row.name.replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-trash-can"></i></button>';
                     @endif
                     btn += '</div>';
                     return btn;
@@ -270,7 +270,7 @@ function resetSupplierForm() {
 
 function openCreateModal() {
     resetSupplierForm();
-    document.getElementById('supplierModalTitle').textContent = 'Tambah Supplier';
+    document.getElementById('supplierModalTitle').textContent = 'Add Supplier';
     if (!supplierModalInstance) {
         supplierModalInstance = new bootstrap.Modal(document.getElementById('supplierModal'));
     }
@@ -305,7 +305,7 @@ function openEditModal(id) {
         }
         supplierModalInstance.show();
     }).fail(function(xhr) {
-        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal memuat data supplier.');
+        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to load the supplier.');
     });
 }
 
@@ -313,8 +313,8 @@ $(document).on('click', '#btn-save-supplier', function() {
     var name = $('#supplier-name').val().trim();
     var status = $('#supplier-status').val();
 
-    if (!name) { toastr.error('Nama supplier wajib diisi.'); $('#supplier-name').addClass('is-invalid'); return; }
-    if (!status) { toastr.error('Status wajib diisi.'); return; }
+    if (!name) { toastr.error('The supplier name is required.'); $('#supplier-name').addClass('is-invalid'); return; }
+    if (!status) { toastr.error('Status is required.'); return; }
 
     var id = $('#supplier-edit-id').val();
     var isEdit = !!id;
@@ -338,7 +338,7 @@ $(document).on('click', '#btn-save-supplier', function() {
     var advance = parseFloat($('#supplier-max-advance').val()) || 0;
     var advanceChanged = supplierCanApprove && advance !== (parseFloat($('#supplier-max-advance').attr('data-original')) || 0);
 
-    $('#btn-save-supplier').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Menyimpan...');
+    $('#btn-save-supplier').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
 
     $.ajax({
         url: isEdit ? supplierUpdateUrl.replace('__ID__', id) : '{{ route("supplier.store") }}',
@@ -357,11 +357,11 @@ $(document).on('click', '#btn-save-supplier', function() {
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
         }).then(function() { return res; });
     }).done(function(res) {
-        toastr.success(res.message || 'Supplier berhasil disimpan.');
+        toastr.success(res.message || 'Supplier saved.');
         supplierModalInstance.hide();
         supplierTable.ajax.reload();
     }).fail(function(xhr) {
-        var msg = 'Terjadi kesalahan saat menyimpan.';
+        var msg = 'An error occurred while saving.';
         if (xhr.responseJSON) {
             if (xhr.responseJSON.errors) {
                 var firstKey = Object.keys(xhr.responseJSON.errors)[0];
@@ -387,18 +387,18 @@ $(document).on('click', '#btn-save-supplier', function() {
         }
         toastr.error(msg);
     }).always(function() {
-        $('#btn-save-supplier').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Simpan');
+        $('#btn-save-supplier').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Save');
     });
 });
 
 function deleteSupplier(id, name) {
     Swal.fire({
-        title: 'Hapus Supplier?',
-        text: 'Supplier "' + name + '" akan dihapus permanen.',
+        title: 'Delete Supplier?',
+        text: 'Supplier "' + name + '" will be permanently deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
@@ -408,10 +408,10 @@ function deleteSupplier(id, name) {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
         }).done(function(res) {
-            toastr.success(res.message || 'Supplier dihapus.');
+            toastr.success(res.message || 'Supplier deleted.');
             supplierTable.ajax.reload();
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete.');
         });
     });
 }

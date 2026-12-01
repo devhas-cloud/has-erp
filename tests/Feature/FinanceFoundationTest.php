@@ -75,7 +75,7 @@ class FinanceFoundationTest extends TestCase
             ->assertOk()->assertJsonPath('results.0.payment_term_days', 45);
         $this->actingAs($this->staff)->getJson(route('supplier.data'))
             ->assertOk()->assertJsonPath('data.0.payment_term_label', 'Net 30 Days');
-        $this->actingAs($this->staff)->get(route('supplier.index'))->assertOk()->assertSee('Keuangan &amp; Pajak', false);
+        $this->actingAs($this->staff)->get(route('supplier.index'))->assertOk()->assertSee('Finance &amp; Tax', false);
     }
 
     public function test_purchase_order_and_direct_purchase_take_supplier_payment_term(): void
