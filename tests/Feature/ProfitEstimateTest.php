@@ -425,7 +425,7 @@ class ProfitEstimateTest extends TestCase
         $bad['lines'][2]['vendor'] = '';
         $this->actingAs($this->admin)->postJson(route('profit-estimate.store'), $bad)
             ->assertStatus(422)
-            ->assertJsonFragment(['message' => 'Setiap item harus memiliki vendor. Item tanpa vendor: Kalibrasi lokal.']);
+            ->assertJsonFragment(['message' => 'Every item must have a vendor. Items without a vendor: Kalibrasi lokal.']);
         $this->assertSame(0, ProfitEstimate::count());
 
         $response = $this->actingAs($this->admin)->postJson(route('profit-estimate.store'), $payload);

@@ -31,7 +31,7 @@
             <div class="card-header-custom"><span>Information</span></div>
             <div class="card-body-custom">
                 <table class="info-table" style="width:100%">
-                    <tr><td>Material Request</td><td>@if($mr)<a href="{{ route('material-request.show', $mr->id) }}" class="fw-semibold">{{ $mr->request_number }}</a> <span style="color:var(--text-muted)">&middot; peminta {{ $mr->creator?->display_name ?? '—' }}</span>@endif</td></tr>
+                    <tr><td>Material Request</td><td>@if($mr)<a href="{{ route('material-request.show', $mr->id) }}" class="fw-semibold">{{ $mr->request_number }}</a> <span style="color:var(--text-muted)">&middot; requested by {{ $mr->creator?->display_name ?? '—' }}</span>@endif</td></tr>
                     <tr><td>Project</td><td>{{ $mr?->project?->project_number }} — {{ $mr?->project?->project_name }}</td></tr>
                     <tr><td>Branch</td><td>{{ $mr?->branch?->name }}</td></tr>
                     <tr><td>Date</td><td>{{ $handover->handover_date?->format('d/m/Y') }}</td></tr>

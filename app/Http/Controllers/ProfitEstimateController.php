@@ -110,7 +110,7 @@ class ProfitEstimateController extends Controller
         if ($quotation->profitEstimate) {
             return redirect()
                 ->route('profit-estimate.show', $quotation->profitEstimate->id)
-                ->with('info', 'Quotation ini sudah memiliki Estimasi PL.');
+                ->with('info', 'This quotation already has a profit estimate.');
         }
 
         $previous = $this->previousEstimateFor($quotation);
@@ -138,14 +138,14 @@ class ProfitEstimateController extends Controller
         if ($quotation->profitEstimate) {
             return response()->json([
                 'success' => false,
-                'message' => 'Quotation ini sudah memiliki Estimasi PL. Satu quotation hanya boleh memiliki satu PL.',
+                'message' => 'This quotation already has a profit estimate. A quotation can only have one estimate.',
             ], 422);
         }
 
         if (in_array($quotation->status, [Quotation::STATUS_REJECTED, Quotation::STATUS_ARCHIVED], true)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Quotation berstatus '.$quotation->status_label.' tidak bisa dibuatkan Estimasi PL.',
+                'message' => 'A profit estimate cannot be created for a quotation with status '.$quotation->status_label.'.',
             ], 422);
         }
 
@@ -176,13 +176,13 @@ class ProfitEstimateController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Estimasi PL berhasil dibuat.',
+                'message' => 'Profit estimate created.',
                 'id' => $estimate->id,
             ]);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menyimpan Estimasi PL: '.$e->getMessage(),
+                'message' => 'Failed to save the profit estimate: '.$e->getMessage(),
             ], 422);
         }
     }
@@ -247,13 +247,13 @@ class ProfitEstimateController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Estimasi PL berhasil diupdate.',
+                'message' => 'Profit estimate updated.',
                 'id' => $estimate->id,
             ]);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengupdate Estimasi PL: '.$e->getMessage(),
+                'message' => 'Failed to update the profit estimate: '.$e->getMessage(),
             ], 422);
         }
     }
@@ -272,7 +272,7 @@ class ProfitEstimateController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Estimasi PL berhasil dihapus.',
+            'message' => 'Profit estimate deleted.',
         ]);
     }
 
@@ -425,7 +425,7 @@ class ProfitEstimateController extends Controller
 
         return response()->json([
             'success' => false,
-            'message' => 'Setiap item harus memiliki vendor. Item tanpa vendor: '.implode(', ', $missing).'.',
+            'message' => 'Every item must have a vendor. Items without a vendor: '.implode(', ', $missing).'.',
         ], 422);
     }
 
@@ -699,7 +699,7 @@ class ProfitEstimateController extends Controller
 
             return [
                 'id' => $it->id,
-                'category' => $it->category ?: 'Lainnya',
+                'category' => $it->category ?: 'Other',
                 'part_number' => $it->part_number,
                 'description' => $this->firstLine($it->description),
                 'qty' => (float) ($it->qty ?: 0),

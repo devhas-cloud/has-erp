@@ -113,7 +113,7 @@ class SupplierAdvanceRefundTest extends TestCase
         $this->assertFalse($option['regular']);
         $this->assertSame('no_limit', $option['advance']);
         $this->actingAs($this->staff)->get(route('supplier-bill.create', ['type' => 'advance']))
-            ->assertSee('batas uang muka supplier 0%')->assertSee('Maks. Uang Muka per PO');
+            ->assertSee('supplier down payment limit is 0%')->assertSee('Max. Down Payment per PO');
 
         $this->supplier->update(['max_advance_percent' => 50]);
         $this->assertSame('ok', $options()[$this->po->id]['advance']);
@@ -167,8 +167,8 @@ class SupplierAdvanceRefundTest extends TestCase
         $lastId = $this->regular(4, 'INV-2');
         $this->assertEquals(0, SupplierBill::find($lastId)->advance_deduction);
 
-        $this->actingAs($this->staff)->get(route('supplier-bill.show', $regularId))->assertOk()->assertSee('Dipotong Uang Muka');
-        $this->actingAs($this->staff)->get(route('supplier-bill.show', $advanceId))->assertOk()->assertSee('Saldo Uang Muka');
+        $this->actingAs($this->staff)->get(route('supplier-bill.show', $regularId))->assertOk()->assertSee('Down Payment Deduction');
+        $this->actingAs($this->staff)->get(route('supplier-bill.show', $advanceId))->assertOk()->assertSee('Down Payment Balance');
         $this->actingAs($this->staff)->get(route('supplier-bill.create', ['type' => 'advance']))->assertOk();
         $this->actingAs($this->staff)->getJson(route('supplier-bill.data', ['bill_type' => 'advance']))->assertOk()->assertJsonPath('recordsFiltered', 1);
     }
@@ -228,7 +228,7 @@ class SupplierAdvanceRefundTest extends TestCase
         $payload = ['purchase_order_id' => $this->po->id, 'refund_date' => now()->toDateString(), 'method' => 'transfer', 'reference_number' => 'RF-1'];
         $refundId = $this->actingAs($this->staff)->postJson(route('supplier-refund.store'), $payload + ['amount' => 2000])->assertOk()->json('id');
 
-        $this->actingAs($this->staff)->get(route('supplier-refund.edit', $refundId))->assertOk()->assertSee('Simpan Perubahan');
+        $this->actingAs($this->staff)->get(route('supplier-refund.edit', $refundId))->assertOk()->assertSee('Save Changes');
 
         $this->actingAs($this->staff)->putJson(route('supplier-refund.update', $refundId), [
             'refund_date' => now()->toDateString(),

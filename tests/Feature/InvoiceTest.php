@@ -369,7 +369,7 @@ class InvoiceTest extends TestCase
 
         $this->actingAs($this->creator)->get(route('invoice.show', $byPercent->id))
             ->assertOk()
-            ->assertSee('Diskon 10%')
+            ->assertSee('Discount 10%')
             ->assertSee('Rp 1,125,000');
         $this->actingAs($this->creator)->get(route('invoice.pdf', $byPercent->id))->assertOk();
     }
@@ -582,7 +582,7 @@ class InvoiceTest extends TestCase
         $invoice = Invoice::latest('id')->first();
 
         $this->actingAs($this->creator)->get(route('invoice.show', $invoice->id))
-            ->assertOk()->assertSee('Tagihan di luar timeline project')->assertSee('Pekerjaan tambahan di luar PO');
+            ->assertOk()->assertSee('Billed outside the project schedule')->assertSee('Pekerjaan tambahan di luar PO');
     }
 
     public function test_approval_actions_require_can_approve(): void
@@ -678,7 +678,7 @@ class InvoiceTest extends TestCase
 
         $this->actingAs($this->creator)->get(route('invoice.index'))
             ->assertOk()
-            ->assertSee('Daftar Invoice');
+            ->assertSee('Invoice List');
 
         $this->actingAs($this->creator)->get(route('invoice.create'))
             ->assertOk()

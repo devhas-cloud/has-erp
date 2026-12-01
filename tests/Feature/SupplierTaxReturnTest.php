@@ -121,7 +121,7 @@ class SupplierTaxReturnTest extends TestCase
         $this->actingAs($this->admin)->patchJson(route('supplier-bill.pph-slip', $id), ['pph_slip_number' => 'BP-0001', 'pph_slip_date' => now()->toDateString()])->assertOk();
         $this->actingAs($this->admin)->getJson(route('supplier-bill.data', ['pph_pending' => 1]))->assertOk()->assertJsonPath('recordsFiltered', 0);
 
-        $this->actingAs($this->admin)->get(route('supplier-bill.show', $id))->assertOk()->assertSee('Ongkos kirim')->assertSee('BP-0001')->assertSee('Yang Ditransfer');
+        $this->actingAs($this->admin)->get(route('supplier-bill.show', $id))->assertOk()->assertSee('Ongkos kirim')->assertSee('BP-0001')->assertSee('Amount to Transfer');
         $this->actingAs($this->admin)->get(route('supplier-bill.edit', $id))->assertForbidden();
     }
 

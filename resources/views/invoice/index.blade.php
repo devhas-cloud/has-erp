@@ -7,13 +7,13 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">Invoice</h1>
-        <p class="page-header-sub">Tagihan project dengan termin pembayaran, PPN persen, status approval, dan status pembayaran.</p>
+        <p class="page-header-sub">Project invoices with billing terms, VAT (PPN) %, approval status and payment status.</p>
     </div>
     @if($canCreate ?? false)
     <div class="page-header-actions">
         <a href="{{ route('invoice.create') }}" class="btn-accent">
             <i class="fa fa-plus"></i>
-            <span>Buat Invoice</span>
+            <span>New Invoice</span>
         </a>
     </div>
     @endif
@@ -21,12 +21,12 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span><i class="fa-solid fa-file-invoice-dollar me-2" style="color:var(--accent)"></i>Daftar Invoice</span>
+        <span><i class="fa-solid fa-file-invoice-dollar me-2" style="color:var(--accent)"></i>Invoice List</span>
         @php
             $invFilterChips = array_filter([
-                request()->filled('company_id') ? 'Customer terpilih' : null,
-                request()->filled('project_id') ? 'Project terpilih' : null,
-                request()->boolean('overdue') ? 'Hanya terlambat' : null,
+                request()->filled('company_id') ? 'Selected customer' : null,
+                request()->filled('project_id') ? 'Selected project' : null,
+                request()->boolean('overdue') ? 'Overdue only' : null,
             ]);
         @endphp
         @if($invFilterChips)
@@ -46,16 +46,16 @@
                     <tr>
                         <th style="width:50px">#</th>
                         <th>No Invoice</th>
-                        <th>Tanggal</th>
+                        <th>Date</th>
                         <th>Project</th>
                         <th>Company</th>
-                        <th>Jatuh Tempo</th>
+                        <th>Due Date</th>
                         <th class="text-end">Subtotal</th>
                         <th class="text-center">PPN</th>
                         <th class="text-end">Total</th>
                         <th>Approval</th>
-                        <th>Status Bayar</th>
-                        <th class="text-center" style="width:120px">Aksi</th>
+                        <th>Payment Status</th>
+                        <th class="text-center" style="width:120px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -148,7 +148,7 @@ function initInvTable() {
                         btn += '<a href="' + invEditUrl.replace('__ID__', data) + '" class="btn-icon" title="Edit"><i class="fa fa-pen"></i></a>';
                     }
                     if (invCanDelete && modifiable) {
-                        btn += '<button class="btn-icon text-danger" title="Hapus" onclick="invDelete(' + data + ')"><i class="fa fa-trash"></i></button>';
+                        btn += '<button class="btn-icon text-danger" title="Delete" onclick="invDelete(' + data + ')"><i class="fa fa-trash"></i></button>';
                     }
                     btn += '</div>';
                     return btn;
@@ -160,12 +160,12 @@ function initInvTable() {
 
 function invDelete(id) {
     Swal.fire({
-        title: 'Hapus Invoice?',
-        text: 'Data invoice dan item akan dihapus.',
+        title: 'Delete Invoice?',
+        text: 'The invoice and its items will be deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal',
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel',
         confirmButtonColor: '#dc2626'
     }).then(function(result) {
         if (!result.isConfirmed) return;
@@ -175,10 +175,10 @@ function invDelete(id) {
             method: 'DELETE',
             data: { _token: '{{ csrf_token() }}' }
         }).done(function(res) {
-            toastr.success(res.message || 'Invoice dihapus.');
+            toastr.success(res.message || 'Invoice deleted.');
             invTable.ajax.reload(null, false);
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus invoice.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete the invoice.');
         });
     });
 }

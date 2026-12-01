@@ -178,7 +178,7 @@ class SupplierPaymentController extends Controller
 
         $this->log($payment, 'create_supplier_payment', 'dibuat (draft)');
 
-        return response()->json(['success' => true, 'message' => 'Pembayaran '.$payment->payment_number.' disimpan sebagai draft.', 'id' => $payment->id]);
+        return response()->json(['success' => true, 'message' => 'Payment '.$payment->payment_number.' saved as draft.', 'id' => $payment->id]);
     }
 
     public function show($id)
@@ -195,7 +195,7 @@ class SupplierPaymentController extends Controller
     public function edit($id)
     {
         $payment = SupplierPayment::with('allocations')->findOrFail($id);
-        abort_unless($payment->isDraft(), 403, 'Hanya pembayaran Draft yang bisa diubah.');
+        abort_unless($payment->isDraft(), 403, 'Only Draft payments can be edited.');
 
         return view('supplier-payment.form', [
             'payment' => $payment,
@@ -211,12 +211,12 @@ class SupplierPaymentController extends Controller
     {
         $payment = SupplierPayment::findOrFail($id);
         if (! $payment->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Hanya pembayaran Draft yang bisa diubah.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Draft payments can be edited.'], 422);
         }
 
         $validated = $this->validatePayment($request);
         if ((int) $validated['supplier_id'] !== (int) $payment->supplier_id) {
-            return response()->json(['success' => false, 'message' => 'Supplier pembayaran tidak bisa diganti. Hapus draft ini dan buat pembayaran baru.'], 422);
+            return response()->json(['success' => false, 'message' => 'The payment supplier cannot be changed. Delete this draft and create a new payment.'], 422);
         }
         [$currency, $rows] = $this->matchAllocations($validated, $this->ownAllocations($payment->id));
 
@@ -227,20 +227,20 @@ class SupplierPaymentController extends Controller
             $payment->allocations()->createMany($this->withPaidBase($rows, $header));
         });
 
-        return response()->json(['success' => true, 'message' => 'Pembayaran '.$payment->payment_number.' diperbarui.', 'id' => $payment->id]);
+        return response()->json(['success' => true, 'message' => 'Payment '.$payment->payment_number.' updated.', 'id' => $payment->id]);
     }
 
     public function destroy($id): JsonResponse
     {
         $payment = SupplierPayment::findOrFail($id);
         if (! $payment->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Hanya pembayaran Draft yang bisa dihapus. Pembayaran Posted dibatalkan lewat Void.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Draft payments can be deleted. Posted payments are cancelled via Void.'], 422);
         }
 
         $payment->documents()->get()->each->delete();
         $payment->delete();
 
-        return response()->json(['success' => true, 'message' => 'Draft pembayaran dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Payment draft deleted.']);
     }
 
     /**
@@ -250,17 +250,17 @@ class SupplierPaymentController extends Controller
     {
         $payment = SupplierPayment::with('allocations.bill')->findOrFail($id);
         if (! $payment->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Pembayaran ini sudah diposting atau dibatalkan.'], 422);
+            return response()->json(['success' => false, 'message' => 'This payment is already posted or voided.'], 422);
         }
 
         DB::transaction(function () use ($payment) {
             foreach ($payment->allocations as $allocation) {
                 $bill = SupplierBill::lockForUpdate()->findOrFail($allocation->supplier_bill_id);
                 if (! in_array($bill->status, SupplierBill::OPEN_STATUSES, true)) {
-                    abort(response()->json(['success' => false, 'message' => 'Tagihan '.$bill->bill_number.' sudah tidak terbuka ('.$bill->status_label.').'], 422));
+                    abort(response()->json(['success' => false, 'message' => 'Bill '.$bill->bill_number.' is no longer open ('.$bill->status_label.').'], 422));
                 }
                 if ($allocation->amount > $bill->outstanding() + 0.005) {
-                    abort(response()->json(['success' => false, 'message' => 'Pembayaran untuk '.$bill->bill_number.' melebihi sisa hutang ('.$bill->currency.' '.SupplierBill::formatMoney($bill->outstanding()).'). Edit draft ini.'], 422));
+                    abort(response()->json(['success' => false, 'message' => 'The payment for '.$bill->bill_number.' exceeds the outstanding balance ('.$bill->currency.' '.SupplierBill::formatMoney($bill->outstanding()).'). Edit this draft.'], 422));
                 }
             }
 
@@ -270,17 +270,17 @@ class SupplierPaymentController extends Controller
 
         $this->log($payment, 'post_supplier_payment', 'diposting');
 
-        return response()->json(['success' => true, 'message' => 'Pembayaran '.$payment->payment_number.' diposting — hutang '.$payment->allocations->count().' tagihan berkurang.']);
+        return response()->json(['success' => true, 'message' => 'Payment '.$payment->payment_number.' posted — the payables of '.$payment->allocations->count().' bill(s) were reduced.']);
     }
 
     public function void(Request $request, $id): JsonResponse
     {
         $payment = SupplierPayment::with('allocations.bill')->findOrFail($id);
         if (! $payment->isPosted()) {
-            return response()->json(['success' => false, 'message' => 'Hanya pembayaran Posted yang bisa di-void. Draft cukup dihapus.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Posted payments can be voided. Drafts can simply be deleted.'], 422);
         }
 
-        $validated = $request->validate(['void_reason' => 'required|string|max:1000'], ['void_reason.required' => 'Alasan void wajib diisi.']);
+        $validated = $request->validate(['void_reason' => 'required|string|max:1000'], ['void_reason.required' => 'A void reason is required.']);
 
         DB::transaction(function () use ($payment, $validated) {
             $payment->update([
@@ -294,7 +294,7 @@ class SupplierPaymentController extends Controller
 
         $this->log($payment, 'void_supplier_payment', 'di-void: '.$validated['void_reason']);
 
-        return response()->json(['success' => true, 'message' => 'Pembayaran di-void. Sisa hutang tagihan terkait dibuka kembali.']);
+        return response()->json(['success' => true, 'message' => 'Payment voided. The related outstanding bill balances are reopened.']);
     }
 
     // ── Internal ──
@@ -315,10 +315,10 @@ class SupplierPaymentController extends Controller
             'allocations.*.supplier_bill_id' => 'required|integer|distinct',
             'allocations.*.amount' => 'required|numeric|gt:0',
         ], [
-            'payment_date.before_or_equal' => 'Tanggal bayar tidak boleh melebihi hari ini.',
-            'reference_number.required_unless' => 'No. referensi wajib diisi untuk transfer / giro.',
-            'allocations.required' => 'Pilih minimal satu tagihan yang dibayar.',
-            'allocations.*.amount.gt' => 'Nominal pembayaran per tagihan harus lebih dari 0.',
+            'payment_date.before_or_equal' => 'The payment date cannot be after today.',
+            'reference_number.required_unless' => 'A reference no. is required for transfer / giro.',
+            'allocations.required' => 'Select at least one bill to pay.',
+            'allocations.*.amount.gt' => 'The payment amount per bill must be greater than 0.',
         ]);
     }
 
@@ -340,20 +340,20 @@ class SupplierPaymentController extends Controller
         foreach ($validated['allocations'] as $i => $row) {
             $bill = $bills->get((int) $row['supplier_bill_id']);
             if (! $bill || (int) $bill->supplier_id !== (int) $validated['supplier_id']) {
-                $fail('Baris '.($i + 1).': tagihan bukan milik supplier ini.');
+                $fail('Line '.($i + 1).': the bill does not belong to this supplier.');
             }
             if (! in_array($bill->status, SupplierBill::OPEN_STATUSES, true)) {
-                $fail('Tagihan '.$bill->bill_number.' belum diverifikasi atau sudah lunas/void.');
+                $fail('Bill '.$bill->bill_number.' is not verified, or is already paid/voided.');
             }
             $currency ??= $bill->currency;
             if ($bill->currency !== $currency) {
-                $fail('Satu pembayaran hanya untuk satu mata uang. Pisahkan tagihan '.$bill->currency.' ke pembayaran lain.');
+                $fail('One payment can only cover one currency. Put the '.$bill->currency.' bills on another payment.');
             }
 
             $amount = round((float) $row['amount'], 2);
             $max = $bill->outstanding();
             if ($amount > $max + 0.005) {
-                $fail('Pembayaran '.$bill->bill_number.' ('.SupplierBill::formatMoney($amount).') melebihi sisa hutang '.$bill->currency.' '.SupplierBill::formatMoney($max).'.');
+                $fail('Payment for '.$bill->bill_number.' ('.SupplierBill::formatMoney($amount).') exceeds the outstanding balance '.$bill->currency.' '.SupplierBill::formatMoney($max).'.');
             }
 
             // Nilai buku = nominal x kurs tagihan; nilai bayar & selisih kurs diisi withPaidBase().
@@ -361,7 +361,7 @@ class SupplierPaymentController extends Controller
         }
 
         if ($currency !== Currency::baseName() && empty($validated['exchange_rate']) && empty($validated['debit_amount_base'])) {
-            $fail('Isi Rupiah yang didebit bank atau kurs '.$currency.' ke '.Currency::baseName().' untuk pembayaran valas.');
+            $fail('Enter the Rupiah debited by the bank or the '.$currency.' to '.Currency::baseName().' rate for a foreign-currency payment.');
         }
 
         return [$currency, $rows];

@@ -68,8 +68,8 @@
     $isRejected = $approval === \App\Models\Invoice::APPROVAL_REJECTED;
     $ppnAmount = $invoice->total_payment - $invoice->amount_payment;
     $hasDiscount = (float) $invoice->discount_amount > 0;
-    $discountLabel = 'Diskon'.($invoice->discount_percent ? ' '.\App\Models\Invoice::formatNumber($invoice->discount_percent).'%' : '');
-    $termLabel = ($invoice->noted ?: 'Pembayaran').' ('.\App\Models\Invoice::formatNumber($invoice->percent_payment).'%)';
+    $discountLabel = 'Discount'.($invoice->discount_percent ? ' '.\App\Models\Invoice::formatNumber($invoice->discount_percent).'%' : '');
+    $termLabel = ($invoice->noted ?: 'Payment').' ('.\App\Models\Invoice::formatNumber($invoice->percent_payment).'%)';
     $doNumbers = collect(preg_split('/[\r\n,;]+/', (string) $invoice->do_number))->map(fn ($v) => trim($v))->filter();
 
     // Langkah approval: 1 Draft, 2 Menunggu Approval, 3 Approved.
@@ -80,19 +80,19 @@
     };
 
     $nextHint = match ($approval) {
-        \App\Models\Invoice::APPROVAL_DRAFT => 'Invoice masih draft. Periksa data, lalu klik Submit Approval agar bisa disetujui.',
-        \App\Models\Invoice::APPROVAL_WAITING_APPROVAL => 'Menunggu persetujuan. Invoice tidak bisa diubah selama proses approval.',
-        \App\Models\Invoice::APPROVAL_REJECTED => 'Invoice ditolak. Perbaiki sesuai alasan penolakan, lalu submit ulang.',
-        \App\Models\Invoice::APPROVAL_APPROVED => 'Invoice sudah disetujui. PDF siap dikirim ke customer. Catat penerimaan di menu Penerimaan Customer setelah dana masuk.',
+        \App\Models\Invoice::APPROVAL_DRAFT => 'The invoice is still a draft. Check the data, then click Submit Approval so it can be approved.',
+        \App\Models\Invoice::APPROVAL_WAITING_APPROVAL => 'Pending approval. The invoice cannot be changed during approval.',
+        \App\Models\Invoice::APPROVAL_REJECTED => 'The invoice was rejected. Fix it as per the rejection reason, then resubmit.',
+        \App\Models\Invoice::APPROVAL_APPROVED => 'The invoice is approved. The PDF is ready to send to the customer. Record the payment in Customer Receipts once funds arrive.',
         default => null,
     };
 
     $isPaid = $invoice->status === \App\Models\Invoice::STATUS_PAID;
     $isCancelled = $invoice->status === \App\Models\Invoice::STATUS_CANCELLED;
     if ($isPaid) {
-        $nextHint = 'Invoice sudah lunas.';
+        $nextHint = 'The invoice is paid.';
     } elseif ($isCancelled) {
-        $nextHint = 'Invoice ini sudah dibatalkan dan tidak berlaku lagi.';
+        $nextHint = 'This invoice has been cancelled and is no longer valid.';
     }
 
     $canEditTaxInvoice = ($canUpdate ?? false) && ! $isCancelled;
@@ -113,10 +113,10 @@
     </div>
     <div class="page-header-actions">
         <a href="{{ route('invoice.pdf', $invoice->id) }}" target="_blank" class="btn btn-soft btn-sm">
-            <i class="fa fa-file-pdf me-1"></i> Lihat PDF
+            <i class="fa fa-file-pdf me-1"></i> View PDF
         </a>
         <a href="{{ route('invoice.index') }}" class="btn btn-secondary btn-sm">
-            <i class="fa fa-arrow-left me-1"></i> Kembali
+            <i class="fa fa-arrow-left me-1"></i> Back
         </a>
     </div>
 </div>
@@ -134,7 +134,7 @@
                     <span class="dot">
                         @if($isRejected)<i class="fa fa-xmark"></i>@elseif($step > 2)<i class="fa fa-check"></i>@else 2 @endif
                     </span>
-                    {{ $isRejected ? 'Ditolak' : 'Menunggu Approval' }}
+                    {{ $isRejected ? 'Rejected' : 'Pending Approval' }}
                 </div>
                 <div class="inv-step-line {{ $step > 2 ? 'done' : '' }}"></div>
                 <div class="inv-step {{ $step === 3 ? 'done' : '' }}">
@@ -150,12 +150,12 @@
                 @endif
                 @if(($canDelete ?? false) && $invoice->canBeModified())
                     <button type="button" class="btn btn-outline-danger btn-sm" onclick="invDelete()">
-                        <i class="fa fa-trash me-1"></i> Hapus
+                        <i class="fa fa-trash me-1"></i> Delete
                     </button>
                 @endif
                 @if(($canCreate ?? false) && in_array($approval, [\App\Models\Invoice::APPROVAL_DRAFT, \App\Models\Invoice::APPROVAL_REJECTED], true))
                     <button type="button" class="btn btn-primary btn-sm" onclick="invSubmit()">
-                        <i class="fa fa-paper-plane me-1"></i> {{ $isRejected ? 'Submit Ulang' : 'Submit Approval' }}
+                        <i class="fa fa-paper-plane me-1"></i> {{ $isRejected ? 'Resubmit' : 'Submit Approval' }}
                     </button>
                 @endif
                 @if(($canApprove ?? false) && $approval === \App\Models\Invoice::APPROVAL_WAITING_APPROVAL)
@@ -168,7 +168,7 @@
                 @endif
                 @if(($canApprove ?? false) && $invoice->canBeCancelled())
                     <button type="button" class="btn btn-outline-danger btn-sm" onclick="invOpenModal('invCancelModal')">
-                        <i class="fa fa-ban me-1"></i> Batalkan Invoice
+                        <i class="fa fa-ban me-1"></i> Cancel Invoice
                     </button>
                 @endif
                 @if($activeReceipt && $activeReceipt->isDraft())
@@ -177,7 +177,7 @@
                     </a>
                 @elseif(($canCreateReceipt ?? false) && $invoice->awaitsReceipt())
                     <a href="{{ route('customer-receipt.create', ['invoice_id' => $invoice->id]) }}" class="btn btn-success btn-sm">
-                        <i class="fa fa-hand-holding-dollar me-1"></i> Catat Penerimaan
+                        <i class="fa fa-hand-holding-dollar me-1"></i> Record Receipt
                     </a>
                 @endif
             </div>
@@ -190,12 +190,12 @@
         @if($isPaid)
             <div class="mt-3 p-3" style="border:1px solid #bbf7d0;background:#f0fdf4;border-radius:var(--radius-sm);">
                 <div style="font-weight:600;font-size:13px;color:#166534">
-                    <i class="fa fa-circle-check me-1"></i> Lunas pada {{ $invoice->date_payment?->format('d M Y') ?? '—' }}
+                    <i class="fa fa-circle-check me-1"></i> Paid on {{ $invoice->date_payment?->format('d M Y') ?? '—' }}
                     @if($activeReceipt)
                         &middot; Penerimaan Customer <a href="{{ route('customer-receipt.show', $activeReceipt->id) }}" style="color:inherit">{{ $activeReceipt->receipt_number }}</a>
                     @endif
                     @if($invoice->payer)
-                        <span style="font-weight:400">— diposting oleh {{ $invoice->payer->display_name }}</span>
+                        <span style="font-weight:400">— posted by {{ $invoice->payer->display_name }}</span>
                     @endif
                 </div>
             </div>
@@ -204,7 +204,7 @@
         @if($isCancelled)
             <div class="mt-3 p-3" style="border:1px solid #fecaca;background:#fef2f2;border-radius:var(--radius-sm);">
                 <div style="font-weight:600;font-size:13px;color:#7f1d1d">
-                    <i class="fa fa-ban me-1"></i> Alasan Pembatalan
+                    <i class="fa fa-ban me-1"></i> Cancellation Reason
                     @if($invoice->canceller)
                         <span style="font-weight:400">— {{ $invoice->canceller->display_name }}, {{ $invoice->cancelled_at?->format('d/m/Y H:i') }}</span>
                     @endif
@@ -216,16 +216,16 @@
         @if($invoice->isOutsideTimeline())
             <div class="mt-3 p-3" style="border:1px solid #fde68a;background:#fffbeb;border-radius:var(--radius-sm);">
                 <div style="font-weight:600;font-size:13px;color:#92400e">
-                    <i class="fa fa-triangle-exclamation me-1"></i> Tagihan di luar timeline project
+                    <i class="fa fa-triangle-exclamation me-1"></i> Billed outside the project schedule
                 </div>
-                <div style="font-size:13px;color:#92400e;margin-top:4px">{{ $invoice->non_term_reason ?: 'Invoice lama tanpa termin — alasan belum dicatat.' }}</div>
+                <div style="font-size:13px;color:#92400e;margin-top:4px">{{ $invoice->non_term_reason ?: 'Legacy invoice without a billing term — reason not recorded.' }}</div>
             </div>
         @endif
 
         @if($isRejected && $invoice->approval_note)
             <div class="mt-3 p-3" style="border:1px solid #fecaca;background:#fef2f2;border-radius:var(--radius-sm);">
                 <div style="font-weight:600;font-size:13px;color:#7f1d1d">
-                    <i class="fa fa-circle-exclamation me-1"></i> Alasan Penolakan
+                    <i class="fa fa-circle-exclamation me-1"></i> Rejection Reason
                     @if($invoice->finalChecker)
                         <span style="font-weight:400">— {{ $invoice->finalChecker->display_name }}, {{ $invoice->rejected_at?->format('d/m/Y H:i') }}</span>
                     @endif
@@ -241,44 +241,44 @@
     <div class="card-body-custom">
         <div class="inv-hero">
             <div class="inv-hero-total">
-                <div class="inv-label">Total Tagihan</div>
+                <div class="inv-label">Invoice Total</div>
                 <div class="amount">{{ \App\Models\Invoice::formatMoney($invoice->total_payment) }}</div>
                 <div class="formula">
                     {{ $termLabel }} dari {{ \App\Models\Invoice::formatMoney($invoice->net_subtotal) }}
-                    @if ($hasDiscount)<span class="inv-muted">(setelah {{ strtolower($discountLabel) }})</span>@endif
+                    @if ($hasDiscount)<span class="inv-muted">(after {{ strtolower($discountLabel) }})</span>@endif
                     + PPN {{ \App\Models\Invoice::formatNumber($invoice->ppn) }}%
                 </div>
             </div>
             <div class="inv-hero-facts">
                 <div>
-                    <div class="inv-label">Status Bayar</div>
+                    <div class="inv-label">Payment Status</div>
                     <div>{!! $invoice->statusBadgeHtml() !!}</div>
                     @if($invoice->date_payment)
-                        <div class="inv-muted mt-1">Dibayar {{ $invoice->date_payment->format('d M Y') }}</div>
+                        <div class="inv-muted mt-1">Paid {{ $invoice->date_payment->format('d M Y') }}</div>
                     @endif
                 </div>
                 <div>
-                    <div class="inv-label">Tanggal Invoice</div>
+                    <div class="inv-label">Invoice Date</div>
                     <div class="inv-value">{{ $invoice->invoice_date?->format('d M Y') ?? '—' }}</div>
                 </div>
                 <div>
-                    <div class="inv-label">Jatuh Tempo</div>
+                    <div class="inv-label">Due Date</div>
                     <div class="inv-value">{{ $invoice->due_date?->format('d M Y') ?? '—' }}</div>
                     @if($dueDays !== null)
                         @if($dueDays < 0)
-                            <span class="inv-pill danger">Lewat {{ abs($dueDays) }} hari</span>
+                            <span class="inv-pill danger">{{ abs($dueDays) }} days overdue</span>
                         @elseif($dueDays === 0)
-                            <span class="inv-pill warn">Jatuh tempo hari ini</span>
+                            <span class="inv-pill warn">Due today</span>
                         @elseif($dueDays <= 7)
-                            <span class="inv-pill warn">{{ $dueDays }} hari lagi</span>
+                            <span class="inv-pill warn">in {{ $dueDays }} days</span>
                         @else
-                            <span class="inv-pill ok">{{ $dueDays }} hari lagi</span>
+                            <span class="inv-pill ok">in {{ $dueDays }} days</span>
                         @endif
                     @endif
                 </div>
                 <div>
                     <div class="inv-label">Terms</div>
-                    <div class="inv-value">{{ $invoice->terms ? $invoice->terms.(is_numeric($invoice->terms) ? ' hari' : '') : '—' }}</div>
+                    <div class="inv-value">{{ $invoice->terms ? $invoice->terms.(is_numeric($invoice->terms) ? ' days' : '') : '—' }}</div>
                 </div>
             </div>
         </div>
@@ -289,7 +289,7 @@
     <div class="col-lg-7">
         <div class="card-custom fade-in h-100">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-building me-2" style="color:var(--accent)"></i>Customer &amp; Pengiriman</span>
+                <span><i class="fa-solid fa-building me-2" style="color:var(--accent)"></i>Customer &amp; Shipping</span>
             </div>
             <div class="card-body-custom">
                 <dl class="inv-dl mb-0">
@@ -304,13 +304,13 @@
                             —
                         @endif
                     </dd>
-                    <dt>No. PO Customer</dt>
+                    <dt>Customer PO No.</dt>
                     <dd>{{ $project?->po_number_company ?: '—' }}</dd>
                     <dt>Ship To</dt>
                     <dd style="white-space:pre-line">{{ $invoice->ship_to ?: '—' }}</dd>
-                    <dt>Tanggal Kirim</dt>
+                    <dt>Ship Date</dt>
                     <dd>{{ $invoice->date_shipped?->format('d M Y') ?? '—' }}</dd>
-                    <dt>Dikirim Melalui</dt>
+                    <dt>Shipped Via</dt>
                     <dd>{{ $invoice->shipping_method ?: '—' }}</dd>
                     <dt>No. DO</dt>
                     <dd>
@@ -328,41 +328,41 @@
     <div class="col-lg-5">
         <div class="card-custom fade-in h-100">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-clipboard-check me-2" style="color:var(--accent)"></i>Pembayaran, Pajak &amp; Persetujuan</span>
+                <span><i class="fa-solid fa-clipboard-check me-2" style="color:var(--accent)"></i>Payment, Tax &amp; Approval</span>
             </div>
             <div class="card-body-custom">
                 <dl class="inv-dl mb-0">
-                    <dt>Penerimaan Customer</dt>
+                    <dt>Customer Receipt</dt>
                     <dd>
                         @if($activeReceipt)
                             <a href="{{ route('customer-receipt.show', $activeReceipt->id) }}" class="text-decoration-none">{{ $activeReceipt->receipt_number }}</a> {!! $activeReceipt->statusBadgeHtml() !!}
                             <div class="inv-muted" style="font-weight:400">{{ $activeReceipt->receipt_date?->format('d M Y') }}{{ $activeReceipt->reference_number ? ' · Ref '.$activeReceipt->reference_number : '' }}</div>
                         @else
-                            Belum ada
+                            Not yet
                         @endif
                     </dd>
-                    <dt>No. Faktur Pajak</dt>
+                    <dt>Tax Invoice No. (Faktur Pajak)</dt>
                     <dd>
                         <span id="inv-tax-number">{{ $invoice->tax_invoice_number ?: '—' }}</span>
                         @if($canEditTaxInvoice)
-                            <button type="button" class="btn btn-link btn-sm p-0 ms-1" onclick="invEditTaxInvoice()" title="Isi / ubah no. faktur pajak"><i class="fa fa-pen"></i></button>
+                            <button type="button" class="btn btn-link btn-sm p-0 ms-1" onclick="invEditTaxInvoice()" title="Enter / change the tax invoice no."><i class="fa fa-pen"></i></button>
                         @endif
                     </dd>
                     <dt>Approval</dt>
                     <dd>{!! $invoice->approvalBadgeHtml() !!}</dd>
                     @if($invoice->final_checked_by && ! $isRejected)
-                        <dt>Disetujui Oleh</dt>
+                        <dt>Approved By</dt>
                         <dd>
                             {{ $invoice->finalChecker?->display_name ?? '—' }}
                             <div class="inv-muted" style="font-weight:400">{{ $invoice->approved_at?->format('d/m/Y H:i') }}</div>
                         </dd>
                     @endif
-                    <dt>Penanda Tangan</dt>
+                    <dt>Signatory</dt>
                     <dd>
                         {{ $invoice->signer_name ?: \App\Models\Invoice::DEFAULT_SIGNER_NAME }}
                         <div class="inv-muted" style="font-weight:400">{{ $invoice->signer_position ?: \App\Models\Invoice::DEFAULT_SIGNER_POSITION }}</div>
                     </dd>
-                    <dt>Dibuat Oleh</dt>
+                    <dt>Created By</dt>
                     <dd>
                         {{ $invoice->creator?->display_name ?? '—' }}
                         <div class="inv-muted" style="font-weight:400">{{ $invoice->created_at?->format('d/m/Y H:i') }}</div>
@@ -381,23 +381,23 @@
             <i class="fa-solid fa-timeline me-2" style="color:var(--accent)"></i>Termin Penagihan &amp; Dokumen Pendukung
         </span>
         @if($invoice->project)
-            <a href="{{ route('project.show', $invoice->project_id) }}#timeline-penagihan" class="btn btn-secondary btn-sm"><i class="fa fa-timeline me-1"></i> Lihat Timeline Project</a>
+            <a href="{{ route('project.show', $invoice->project_id) }}#timeline-penagihan" class="btn btn-secondary btn-sm"><i class="fa fa-timeline me-1"></i> View Project Billing Schedule</a>
         @endif
     </div>
     <div class="card-body-custom">
         <div class="row g-3">
             <div class="col-lg-4">
                 <div class="inv-term-box">
-                    <div class="inv-muted">Termin</div>
+                    <div class="inv-muted">Billing Term</div>
                     <div style="font-size:16px;font-weight:700;color:var(--text-primary)">{{ $term->name }}</div>
-                    <div style="font-weight:600;color:var(--accent)">{{ \App\Models\Invoice::formatNumber($term->percent) }}% dari nilai kontrak sebelum PPN</div>
+                    <div style="font-weight:600;color:var(--accent)">{{ \App\Models\Invoice::formatNumber($term->percent) }}% of the contract value before VAT</div>
                     @if($term->description)<div class="inv-muted mt-1">{{ $term->description }}</div>@endif
-                    @if($term->target_date)<div class="inv-muted mt-1"><i class="fa fa-calendar me-1"></i>Target tagih {{ $term->target_date->format('d M Y') }}</div>@endif
+                    @if($term->target_date)<div class="inv-muted mt-1"><i class="fa fa-calendar me-1"></i>Billing target {{ $term->target_date->format('d M Y') }}</div>@endif
                 </div>
             </div>
             <div class="col-lg-8">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="inv-muted">Dokumen pendukung (<span id="inv-doc-count">{{ count($termDocuments) }}</span>)</span>
+                    <span class="inv-muted">Supporting documents (<span id="inv-doc-count">{{ count($termDocuments) }}</span>)</span>
                 </div>
                 <div id="inv-doc-list"></div>
                 @if($canCreate ?? false)
@@ -407,13 +407,13 @@
                             <input type="file" id="inv-doc-files" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png" multiple>
                         </div>
                         <div class="col-md-4">
-                            <input type="text" id="inv-doc-notes" class="form-control form-control-sm" maxlength="255" placeholder="Keterangan (opsional)">
+                            <input type="text" id="inv-doc-notes" class="form-control form-control-sm" maxlength="255" placeholder="Notes (optional)">
                         </div>
                         <div class="col-md-3 d-grid">
                             <button type="button" class="btn btn-primary btn-sm" id="inv-doc-upload-btn" onclick="invUploadDocs()"><i class="fa fa-upload me-1"></i> Upload</button>
                         </div>
                     </div>
-                    <div class="inv-muted mt-1">PDF, JPG, atau PNG, maksimal 10MB per file. Dokumen melekat pada termin dan ikut tampil di timeline project.</div>
+                    <div class="inv-muted mt-1">PDF, JPG or PNG, max 10MB per file. Documents belong to the billing term and also appear on the project billing schedule.</div>
                 </div>
                 @endif
             </div>
@@ -425,12 +425,12 @@
 @if($invoice->receipts->isNotEmpty())
 <div class="card-custom fade-in mb-3">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-hand-holding-dollar me-2" style="color:var(--accent)"></i>Riwayat Penerimaan Customer <span class="inv-muted">({{ $invoice->receipts->count() }})</span></span>
+        <span><i class="fa-solid fa-hand-holding-dollar me-2" style="color:var(--accent)"></i>Customer Receipt History <span class="inv-muted">({{ $invoice->receipts->count() }})</span></span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
             <table class="table table-custom align-middle mb-0">
-                <thead><tr><th>No. Penerimaan</th><th>Tanggal Terima</th><th>Metode / Referensi</th><th class="text-end">Nominal</th><th class="text-center">Status</th></tr></thead>
+                <thead><tr><th>Receipt No.</th><th>Received Date</th><th>Method / Reference</th><th class="text-end">Amount</th><th class="text-center">Status</th></tr></thead>
                 <tbody>
                     @foreach($invoice->receipts as $receipt)
                     <tr @if($receipt->status === \App\Models\CustomerReceipt::STATUS_VOID) style="opacity:.6" @endif>
@@ -458,10 +458,10 @@
                 <thead>
                     <tr>
                         <th style="width:45px" class="text-center">#</th>
-                        <th>Deskripsi</th>
+                        <th>Description</th>
                         <th class="text-center" style="width:12%">Qty</th>
-                        <th class="text-end" style="width:18%">Harga Satuan</th>
-                        <th class="text-end" style="width:18%">Jumlah</th>
+                        <th class="text-end" style="width:18%">Unit Price</th>
+                        <th class="text-end" style="width:18%">Amount</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -481,7 +481,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="text-center" style="color:var(--text-muted)">Belum ada item.</td>
+                        <td colspan="5" class="text-center" style="color:var(--text-muted)">No items yet.</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -496,7 +496,7 @@
                         <td class="text-end fw-semibold text-danger">- {{ \App\Models\Invoice::formatMoney($invoice->discount_amount) }}</td>
                     </tr>
                     <tr>
-                        <td colspan="4" class="text-end inv-muted" style="font-size:13.5px">Nilai Sebelum PPN</td>
+                        <td colspan="4" class="text-end inv-muted" style="font-size:13.5px">Amount Before VAT</td>
                         <td class="text-end fw-semibold">{{ \App\Models\Invoice::formatMoney($invoice->net_subtotal) }}</td>
                     </tr>
                     @endif
@@ -524,17 +524,17 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Tolak Invoice</h6>
+                <h6 class="modal-title">Reject Invoice</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-2">
-                    <label class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
-                    <textarea id="inv-reject-note" class="form-control" rows="3" placeholder="Wajib diisi alasan penolakan"></textarea>
+                    <label class="form-label">Rejection Reason <span class="text-danger">*</span></label>
+                    <textarea id="inv-reject-note" class="form-control" rows="3" placeholder="A rejection reason is required"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-danger btn-sm" id="inv-btn-reject">
                     <i class="fa fa-xmark me-1"></i> Tolak
                 </button>
@@ -547,20 +547,20 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title"><i class="fa fa-ban me-1"></i> Batalkan Invoice</h6>
+                <h6 class="modal-title"><i class="fa fa-ban me-1"></i> Cancel Invoice</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="p-2 mb-3" style="background:#fef2f2;color:#7f1d1d;border-radius:var(--radius-sm);font-size:13px">
-                    Invoice yang dibatalkan tidak bisa diaktifkan kembali.
+                    A cancelled invoice cannot be reactivated.
                 </div>
-                <label class="form-label">Alasan Pembatalan <span class="text-danger">*</span></label>
-                <textarea id="inv-cancel-reason" class="form-control" rows="3" maxlength="1000" placeholder="Wajib diisi alasan pembatalan"></textarea>
+                <label class="form-label">Cancellation Reason <span class="text-danger">*</span></label>
+                <textarea id="inv-cancel-reason" class="form-control" rows="3" maxlength="1000" placeholder="A cancellation reason is required"></textarea>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Kembali</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Back</button>
                 <button type="button" class="btn btn-danger btn-sm" id="inv-btn-cancel">
-                    <i class="fa fa-ban me-1"></i> Batalkan Invoice
+                    <i class="fa fa-ban me-1"></i> Cancel Invoice
                 </button>
             </div>
         </div>
@@ -590,18 +590,18 @@ function invEscHtml(value) {
 function invRenderDocs() {
     $('#inv-doc-count').text(invDocs.length);
     if (!invDocs.length) {
-        $('#inv-doc-list').html('<div class="inv-doc-item inv-muted"><i class="fa fa-paperclip" style="color:var(--text-muted)"></i> Belum ada dokumen pendukung untuk termin ini.</div>');
+        $('#inv-doc-list').html('<div class="inv-doc-item inv-muted"><i class="fa fa-paperclip" style="color:var(--text-muted)"></i> No supporting documents for this billing term yet.</div>');
         return;
     }
     $('#inv-doc-list').html(invDocs.map(function(doc) {
         var html = '<div class="inv-doc-item"><i class="fa ' + invEscHtml(doc.icon) + '"></i>';
         html += '<div style="min-width:0;flex:1"><div class="name">' + invEscHtml(doc.file_name) + '</div>';
         html += '<div class="inv-muted">' + (doc.notes ? invEscHtml(doc.notes) + ' · ' : '') + invEscHtml(doc.size) + ' · ' + invEscHtml(doc.uploaded_by || '—') + ', ' + invEscHtml(doc.uploaded_at || '') + '</div></div>';
-        html += '<a href="' + doc.view_url + '" target="_blank" class="btn-icon" title="Lihat"><i class="fa fa-eye"></i></a>';
+        html += '<a href="' + doc.view_url + '" target="_blank" class="btn-icon" title="View"><i class="fa fa-eye"></i></a>';
         if (invCanDeleteDocs && doc.delete_url) {
-            html += '<button type="button" class="btn-icon text-danger" title="Hapus" onclick="invDeleteDoc(\'' + doc.delete_url + '\')"><i class="fa fa-trash"></i></button>';
+            html += '<button type="button" class="btn-icon text-danger" title="Delete" onclick="invDeleteDoc(\'' + doc.delete_url + '\')"><i class="fa fa-trash"></i></button>';
         } else if (!doc.delete_url) {
-            html += '<span class="btn-icon" style="opacity:.4" title="Terkunci: invoice sudah Approved"><i class="fa fa-lock"></i></span>';
+            html += '<span class="btn-icon" style="opacity:.4" title="Locked: invoice already Approved"><i class="fa fa-lock"></i></span>';
         }
         return html + '</div>';
     }).join(''));
@@ -609,9 +609,9 @@ function invRenderDocs() {
 
 function invUploadDocs() {
     var files = document.getElementById('inv-doc-files').files;
-    if (!files.length) { toastr.error('Pilih minimal satu file.'); return; }
+    if (!files.length) { toastr.error('Select at least one file.'); return; }
     for (var i = 0; i < files.length; i++) {
-        if (files[i].size > 10 * 1024 * 1024) { toastr.error('File "' + files[i].name + '" lebih dari 10MB.'); return; }
+        if (files[i].size > 10 * 1024 * 1024) { toastr.error('File "' + files[i].name + '" exceeds 10MB.'); return; }
     }
     var fd = new FormData();
     fd.append('_token', '{{ csrf_token() }}');
@@ -619,29 +619,29 @@ function invUploadDocs() {
     for (var f = 0; f < files.length; f++) fd.append('files[' + f + ']', files[f]);
 
     var $btn = $('#inv-doc-upload-btn');
-    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Mengupload...');
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Uploading...');
     $.ajax({ url: invDocUploadUrl, method: 'POST', data: fd, processData: false, contentType: false })
         .done(function(res) {
             invDocs = res.documents || [];
             $('#inv-doc-files').val('');
             $('#inv-doc-notes').val('');
             invRenderDocs();
-            toastr.success(res.message || 'Dokumen diupload.');
+            toastr.success(res.message || 'Documents uploaded.');
         })
         .fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal mengupload dokumen.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to upload documents.');
         })
         .always(function() { $btn.prop('disabled', false).html('<i class="fa fa-upload me-1"></i> Upload'); });
 }
 
 function invDeleteDoc(url) {
     Swal.fire({
-        title: 'Hapus dokumen?',
-        text: 'File akan dihapus permanen.',
+        title: 'Delete document?',
+        text: 'The file will be permanently deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal',
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel',
         confirmButtonColor: '#dc2626'
     }).then(function(r) {
         if (!r.isConfirmed) return;
@@ -649,10 +649,10 @@ function invDeleteDoc(url) {
             .done(function(res) {
                 invDocs = invDocs.filter(function(d) { return d.delete_url !== url; });
                 invRenderDocs();
-                toastr.success(res.message || 'Dokumen dihapus.');
+                toastr.success(res.message || 'Document deleted.');
             })
             .fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus dokumen.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete the document.');
             });
     });
 }
@@ -677,9 +677,9 @@ function invPostAction(url, data, $btn, fallback) {
 
 $(document).on('click', '#inv-btn-cancel', function() {
     var reason = $.trim($('#inv-cancel-reason').val());
-    if (!reason) { toastr.error('Alasan pembatalan wajib diisi.'); $('#inv-cancel-reason').focus(); return; }
+    if (!reason) { toastr.error('A cancellation reason is required.'); $('#inv-cancel-reason').focus(); return; }
 
-    invPostAction(invCancelUrl, { cancel_reason: reason }, $(this), 'Gagal membatalkan invoice.');
+    invPostAction(invCancelUrl, { cancel_reason: reason }, $(this), 'Failed to cancel the invoice.');
 });
 
 function invEditTaxInvoice() {
@@ -688,10 +688,10 @@ function invEditTaxInvoice() {
         input: 'text',
         inputValue: invTaxInvoiceNumber || '',
         inputAttributes: { maxlength: 50 },
-        inputPlaceholder: 'Kosongkan untuk menghapus',
+        inputPlaceholder: 'Leave empty to remove',
         showCancelButton: true,
-        confirmButtonText: 'Simpan',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Save',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         var number = $.trim(result.value || '');
@@ -704,7 +704,7 @@ function invEditTaxInvoice() {
             $('#inv-tax-number').text(number || '—');
             toastr.success(res.message);
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menyimpan no. faktur pajak.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to save the tax invoice no.');
         });
     });
 }
@@ -712,20 +712,20 @@ function invEditTaxInvoice() {
 function invSubmit() {
     Swal.fire({
         title: 'Submit Approval?',
-        text: 'Invoice akan dikirim untuk approval.',
+        text: 'The invoice will be submitted for approval.',
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Ya, Submit',
-        cancelButtonText: 'Batal'
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
 
         $.post(invSubmitUrl, { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Invoice dikirim untuk approval.');
+                toastr.success(res.message || 'Invoice submitted for approval.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal submit.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to submit.');
             });
     });
 }
@@ -736,16 +736,16 @@ function invApprove() {
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Ya, Approve',
-        cancelButtonText: 'Batal'
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
 
         $.post(invApproveUrl, { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Invoice disetujui.');
+                toastr.success(res.message || 'Invoice approved.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal approve.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to approve.');
             });
     });
 }
@@ -761,28 +761,28 @@ function invOpenReject() {
 $(document).on('click', '#inv-btn-reject', function() {
     var note = $('#inv-reject-note').val().trim();
     if (!note) {
-        toastr.error('Alasan penolakan wajib diisi.');
+        toastr.error('A rejection reason is required.');
         return;
     }
 
     $.post(invRejectUrl, { _token: '{{ csrf_token() }}', approval_note: note })
         .done(function(res) {
-            toastr.success(res.message || 'Invoice ditolak.');
+            toastr.success(res.message || 'Invoice rejected.');
             invRejectModalInstance.hide();
             setTimeout(function() { window.location.reload(); }, 800);
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menolak invoice.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to reject the invoice.');
         });
 });
 
 function invDelete() {
     Swal.fire({
-        title: 'Hapus Invoice?',
-        text: 'Data invoice dan item akan dihapus.',
+        title: 'Delete Invoice?',
+        text: 'The invoice and its items will be deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal',
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel',
         confirmButtonColor: '#dc2626'
     }).then(function(result) {
         if (!result.isConfirmed) return;
@@ -792,10 +792,10 @@ function invDelete() {
             method: 'DELETE',
             data: { _token: '{{ csrf_token() }}' }
         }).done(function(res) {
-            toastr.success(res.message || 'Invoice dihapus.');
+            toastr.success(res.message || 'Invoice deleted.');
             window.location.href = '{{ route("invoice.index") }}';
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus invoice.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete the invoice.');
         });
     });
 }

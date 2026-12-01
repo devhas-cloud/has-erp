@@ -32,8 +32,8 @@ class SupplierPayment extends Model
 
     public const METHOD_LABELS = [
         'transfer' => 'Transfer Bank',
-        'cash' => 'Tunai / Kas',
-        'giro' => 'Giro / Cek',
+        'cash' => 'Cash',
+        'giro' => 'Giro / Cheque',
     ];
 
     protected $fillable = [

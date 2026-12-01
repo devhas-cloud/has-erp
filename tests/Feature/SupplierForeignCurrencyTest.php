@@ -105,7 +105,7 @@ class SupplierForeignCurrencyTest extends TestCase
             ->assertOk()->assertJsonPath('header.is_foreign', true)->assertJsonPath('header.default_rate', 16000);
 
         $this->regularBill(10, null)->assertStatus(422)
-            ->assertJsonPath('message', 'Kurs USD ke IDR pada tanggal invoice supplier wajib diisi.');
+            ->assertJsonPath('message', 'The USD to IDR rate on the supplier invoice date is required.');
 
         $id = $this->regularBill(10, 16200)->assertOk()->json('id');
         $bill = SupplierBill::findOrFail($id);
@@ -115,7 +115,7 @@ class SupplierForeignCurrencyTest extends TestCase
 
         $this->actingAs($this->approver)->postJson(route('supplier-bill.approve', $id))->assertOk();
         $this->actingAs($this->staff)->get(route('supplier-bill.show', $id))->assertOk()
-            ->assertSee('1 USD = IDR 16,200')->assertSee('Kurs tanggal invoice supplier');
+            ->assertSee('1 USD = IDR 16,200')->assertSee('Rate as of the supplier invoice date');
     }
 
     public function test_bill_defaults_to_receipt_rate_fifo_and_shows_receipt_difference(): void
@@ -139,7 +139,7 @@ class SupplierForeignCurrencyTest extends TestCase
 
         $this->actingAs($this->approver)->postJson(route('supplier-bill.approve', $id))->assertOk();
         $this->actingAs($this->staff)->get(route('supplier-bill.show', $id))->assertOk()
-            ->assertSee('Kurs penerimaan barang 15,200')->assertSee('rugi selisih IDR 400,000');
+            ->assertSee('Goods receipt rate 15,200')->assertSee('exchange loss IDR 400,000');
     }
 
     public function test_project_cost_uses_receipt_rate_plus_fx_differences(): void
@@ -201,7 +201,7 @@ class SupplierForeignCurrencyTest extends TestCase
         $this->assertEquals(20000, $fx['realized_total']);
 
         $this->actingAs($this->approver)->get(route('supplier-payment.show', $first->id))->assertOk()
-            ->assertSee('Rugi selisih kurs IDR 80,000')->assertSee('Biaya bank IDR 25,000');
+            ->assertSee('Exchange loss IDR 80,000')->assertSee('Bank charges IDR 25,000');
         $this->actingAs($this->admin)->get(route('payable-report.index', ['tab' => 'fx']))->assertOk()->assertSee('Exchange Differences');
         $fxData = $this->actingAs($this->admin)->getJson(route('payable-report.data', ['tab' => 'fx']))->assertOk()->json();
         $this->assertSame(2, $fxData['recordsTotal']);
@@ -236,7 +236,7 @@ class SupplierForeignCurrencyTest extends TestCase
         $this->assertEquals(8000000, $refund->amount_base_book);
         $this->assertEquals(8400000, $refund->amount_base);
         $this->assertEquals(-400000, $refund->fx_difference);
-        $this->actingAs($this->staff)->get(route('supplier-refund.show', $refundId))->assertOk()->assertSee('Laba IDR 400,000');
+        $this->actingAs($this->staff)->get(route('supplier-refund.show', $refundId))->assertOk()->assertSee('Gain IDR 400,000');
 
         $fx = (new PayableReport)->fx();
         $this->assertEquals(-150000, $fx['realized_total']);
@@ -267,7 +267,7 @@ class SupplierForeignCurrencyTest extends TestCase
             'supplier_id' => $this->supplier->id, 'payment_date' => now()->toDateString(), 'method' => 'transfer', 'reference_number' => 'TT-9',
             'exchange_rate' => 16500, 'allocations' => [['supplier_bill_id' => $bill->id, 'amount' => 800]],
         ])->assertOk()->json('id');
-        $this->actingAs($this->staff)->get(route('supplier-bill.show', $bill->id))->assertOk()->assertSee('kurs perkiraan');
+        $this->actingAs($this->staff)->get(route('supplier-bill.show', $bill->id))->assertOk()->assertSee('estimated rate');
 
         $this->actingAs($this->staff)->patchJson(route('supplier-bill.exchange-rate', $bill->id), ['exchange_rate' => 16250])->assertOk();
         $bill->refresh();

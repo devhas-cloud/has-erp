@@ -80,7 +80,7 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title d-flex align-items-center gap-2 flex-wrap">Branch Transfer {{ $transfer->transfer_number }} {!! $transfer->statusBadgeHtml() !!}</h1>
-        <p class="page-header-sub">{{ $transfer->fromBranch?->name }} &rarr; {{ $transfer->toBranch?->name }} &middot; tanggal kirim {{ $transfer->transfer_date?->format('d/m/Y') }}</p>
+        <p class="page-header-sub">{{ $transfer->fromBranch?->name }} &rarr; {{ $transfer->toBranch?->name }} &middot; ship date {{ $transfer->transfer_date?->format('d/m/Y') }}</p>
     </div>
     <div class="page-header-actions d-flex gap-2 flex-wrap">
         <a href="{{ route('branch-transfer.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-arrow-left me-1"></i> Back</a>
@@ -123,7 +123,7 @@
 </div>
 @elseif($transfer->isInTransit() && ! $receiving)
 <div class="alert alert-warning py-2 mb-3" style="font-size:13px">
-    <i class="fa-solid fa-truck-fast me-1"></i> Dalam pengiriman sejak {{ $transfer->shipped_at?->format('d/m/Y H:i') }}. Stok sudah keluar dari {{ $transfer->fromWarehouse?->name }} dan menunggu diperiksa {{ $transfer->toBranch?->name }}.
+    <i class="fa-solid fa-truck-fast me-1"></i> In transit since {{ $transfer->shipped_at?->format('d/m/Y H:i') }}. Stock has left {{ $transfer->fromWarehouse?->name }} and is awaiting inspection by {{ $transfer->toBranch?->name }}.
 </div>
 @endif
 
@@ -220,7 +220,7 @@
                             <td style="font-size:12.5px">
                                 @if($stock && $isMaterial($item))
                                     {{-- Material: diambil dari saldo gudang asal, masuk ke saldo gudang tujuan. --}}
-                                    <div>Dari saldo {{ $transfer->fromWarehouse?->code }}</div>
+                                    <div>From {{ $transfer->fromWarehouse?->code }} balance</div>
                                     @if($item->received_stock_id && $transfer->to_warehouse_id)
                                         <div class="bt-sub"><i class="fa fa-arrow-right me-1" style="color:var(--accent)"></i>Added to {{ $transfer->toWarehouse?->code }} balance · <a href="{{ $cardUrl($item) }}">stock card</a></div>
                                     @elseif(! $transfer->isDraft())
@@ -229,7 +229,7 @@
                                 @elseif($stock)
                                     <a href="{{ route('stock-detail.show', $stock->id) }}">{{ $stock->serial_number ? 'SN '.$stock->serial_number : $stock->identity_label }}</a>
                                     @if(! $stock->serial_number)<div style="font-size:11px;color:#b45309">Serial no. not entered</div>@endif
-                                    @if($item->received_stock_id)<div class="bt-sub">unit yang sama tercatat di {{ $transfer->toWarehouse?->code }}</div>@endif
+                                    @if($item->received_stock_id)<div class="bt-sub">the same unit is recorded at {{ $transfer->toWarehouse?->code }}</div>@endif
                                 @endif
                             </td>
                             <td class="text-center fw-semibold">{{ $fmtQty($item->qty) }} <span class="bt-sub">{{ $item->unit }}</span></td>
@@ -257,7 +257,7 @@
                                     @if($receiving)
                                         <input type="text" class="form-control form-control-sm bt-note mb-1" maxlength="255" value="{{ $item->receive_note }}" placeholder="Note (optional)" aria-label="Item note">
                                         <label class="btn btn-secondary btn-sm mb-1" style="font-size:11.5px">
-                                            <i class="fa fa-camera me-1"></i> Tambah Foto
+                                            <i class="fa fa-camera me-1"></i> Add Photo
                                             <input type="file" class="d-none bt-photo" accept="image/*" capture="environment" multiple data-url="{{ route('branch-transfer.photos.store', [$transfer->id, $item->id]) }}">
                                         </label>
                                     @else

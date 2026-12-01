@@ -182,7 +182,7 @@ class InvoiceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Invoice berhasil dibuat.',
+            'message' => 'Invoice created.',
             'redirect' => route('invoice.show', $invoice->id),
         ]);
     }
@@ -211,7 +211,7 @@ class InvoiceController extends Controller
         if (! $term) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invoice ini tidak terhubung ke termin penagihan, jadi tidak punya dokumen pendukung.',
+                'message' => 'This invoice is not linked to a billing term, so it has no supporting documents.',
             ], 422);
         }
 
@@ -220,10 +220,10 @@ class InvoiceController extends Controller
             'files.*' => Document::VALIDATION_RULE,
             'notes' => 'nullable|string|max:255',
         ], [
-            'files.required' => 'Pilih minimal satu file.',
-            'files.max' => 'Maksimal '.Document::MAX_FILES.' file sekali upload.',
-            'files.*.mimes' => 'Dokumen harus berformat PDF, JPG, atau PNG.',
-            'files.*.max' => 'Ukuran setiap file tidak boleh lebih dari 10MB.',
+            'files.required' => 'Select at least one file.',
+            'files.max' => 'At most '.Document::MAX_FILES.' files per upload.',
+            'files.*.mimes' => 'Documents must be PDF, JPG or PNG.',
+            'files.*.max' => 'Each file must not exceed 10MB.',
         ]);
 
         $documents = DB::transaction(fn () => collect($request->file('files'))
@@ -231,7 +231,7 @@ class InvoiceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $documents->count().' dokumen berhasil diupload.',
+            'message' => $documents->count().' document(s) uploaded.',
             'documents' => $this->termDocumentItems($invoice->load('billingTerm.invoices', 'billingTerm.documents.uploader')),
         ]);
     }
@@ -252,13 +252,13 @@ class InvoiceController extends Controller
         if (! $invoice->billingTerm->documentsDeletable()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Dokumen tidak bisa dihapus karena invoice termin ini sudah Approved. Dokumen hanya bisa ditambah.',
+                'message' => 'Documents cannot be deleted because this term invoice is already Approved. Documents can only be added.',
             ], 422);
         }
 
         $document->delete();
 
-        return response()->json(['success' => true, 'message' => 'Dokumen dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Document deleted.']);
     }
 
     public function pdf($id)
@@ -278,7 +278,7 @@ class InvoiceController extends Controller
 
         if (! $invoice->canBeModified()) {
             return redirect()->route('invoice.show', $invoice->id)
-                ->with('error', 'Invoice yang sudah diajukan approval tidak bisa diedit.');
+                ->with('error', 'An invoice submitted for approval cannot be edited.');
         }
 
         $project = $invoice->project;
@@ -310,7 +310,7 @@ class InvoiceController extends Controller
         if (! $invoice->canBeModified()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invoice yang sudah diajukan approval tidak bisa diedit.',
+                'message' => 'An invoice submitted for approval cannot be edited.',
             ], 422);
         }
 
@@ -358,7 +358,7 @@ class InvoiceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Invoice berhasil diperbarui.',
+            'message' => 'Invoice updated.',
             'redirect' => route('invoice.show', $invoice->id),
         ]);
     }
@@ -370,7 +370,7 @@ class InvoiceController extends Controller
         if (! $invoice->canBeModified()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invoice yang sudah diajukan approval tidak bisa dihapus.',
+                'message' => 'An invoice submitted for approval cannot be deleted.',
             ], 422);
         }
 
@@ -387,7 +387,7 @@ class InvoiceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Invoice berhasil dihapus.',
+            'message' => 'Invoice deleted.',
         ]);
     }
 
@@ -398,14 +398,14 @@ class InvoiceController extends Controller
         if (! in_array($invoice->approval_status, [Invoice::APPROVAL_DRAFT, Invoice::APPROVAL_REJECTED], true)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya invoice Draft atau Rejected yang bisa diajukan approval.',
+                'message' => 'Only Draft or Rejected invoices can be submitted for approval.',
             ], 422);
         }
 
         if ($invoice->items()->count() === 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'Tambahkan minimal satu item sebelum submit.',
+                'message' => 'Add at least one item before submitting.',
             ], 422);
         }
 
@@ -427,7 +427,7 @@ class InvoiceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Invoice dikirim untuk approval.',
+            'message' => 'Invoice submitted for approval.',
         ]);
     }
 
@@ -438,7 +438,7 @@ class InvoiceController extends Controller
         if ($invoice->approval_status !== Invoice::APPROVAL_WAITING_APPROVAL) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invoice ini tidak sedang menunggu approval.',
+                'message' => 'This invoice is not pending approval.',
             ], 422);
         }
 
@@ -460,7 +460,7 @@ class InvoiceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Invoice disetujui.',
+            'message' => 'Invoice approved.',
         ]);
     }
 
@@ -471,7 +471,7 @@ class InvoiceController extends Controller
         if ($invoice->approval_status !== Invoice::APPROVAL_WAITING_APPROVAL) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invoice ini tidak sedang menunggu approval.',
+                'message' => 'This invoice is not pending approval.',
             ], 422);
         }
 
@@ -497,7 +497,7 @@ class InvoiceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Invoice ditolak.',
+            'message' => 'Invoice rejected.',
         ]);
     }
 
@@ -508,7 +508,7 @@ class InvoiceController extends Controller
         if (! $invoice->canBeCancelled()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya invoice Approved yang belum dibayar yang bisa dibatalkan.',
+                'message' => 'Only unpaid Approved invoices can be cancelled.',
             ], 422);
         }
 
@@ -516,14 +516,14 @@ class InvoiceController extends Controller
         if ($draftReceipt) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invoice ini sedang dicatat di penerimaan '.$draftReceipt->receipt_number.'. Hapus draft penerimaan itu dulu.',
+                'message' => 'This invoice is recorded on receipt '.$draftReceipt->receipt_number.'. Delete that receipt draft first.',
             ], 422);
         }
 
         $validated = $request->validate([
             'cancel_reason' => 'required|string|max:1000',
         ], [
-            'cancel_reason.required' => 'Alasan pembatalan wajib diisi.',
+            'cancel_reason.required' => 'A cancellation reason is required.',
         ]);
 
         $invoice->update([
@@ -543,7 +543,7 @@ class InvoiceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Invoice berhasil dibatalkan.',
+            'message' => 'Invoice cancelled.',
         ]);
     }
 
@@ -558,7 +558,7 @@ class InvoiceController extends Controller
         if ($invoice->status === Invoice::STATUS_CANCELLED) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invoice yang dibatalkan tidak bisa diubah.',
+                'message' => 'A cancelled invoice cannot be changed.',
             ], 422);
         }
 
@@ -581,7 +581,7 @@ class InvoiceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'No. faktur pajak disimpan.',
+            'message' => 'Tax invoice no. saved.',
         ]);
     }
 
@@ -671,7 +671,7 @@ class InvoiceController extends Controller
         return response()->json([
             'results' => $products->map(fn (MasterProduct $product) => [
                 'id' => $product->id,
-                'text' => trim(($product->code ? $product->code.' — ' : '').($product->name ?: 'Produk #'.$product->id)),
+                'text' => trim(($product->code ? $product->code.' — ' : '').($product->name ?: 'Product #'.$product->id)),
                 'name' => $product->name ?: $product->code,
                 'price' => (float) $product->selling_price,
             ])->values(),
@@ -706,9 +706,9 @@ class InvoiceController extends Controller
             'items.*.unit' => 'nullable|string|max:50',
             'items.*.unit_price' => 'required|numeric|min:0',
         ], [
-            'items.required' => 'Tambahkan minimal satu item invoice.',
-            'billing_term_id.exists' => 'Termin penagihan tidak sesuai dengan project yang dipilih.',
-            'non_term_reason.required' => 'Invoice tanpa termin adalah tagihan di luar timeline project. Isi alasannya.',
+            'items.required' => 'Add at least one invoice item.',
+            'billing_term_id.exists' => 'The billing term does not match the selected project.',
+            'non_term_reason.required' => 'An invoice without a term is billed outside the project schedule. Enter the reason.',
         ]);
 
         $reason = trim((string) ($validated['non_term_reason'] ?? ''));
@@ -721,7 +721,7 @@ class InvoiceController extends Controller
 
             if ($active && (! $invoice || $active->id !== $invoice->id)) {
                 throw ValidationException::withMessages([
-                    'billing_term_id' => '"'.$term->name.'" sudah ditagih lewat invoice '.$active->invoice_number.'.',
+                    'billing_term_id' => '"'.$term->name.'" has already been billed on invoice '.$active->invoice_number.'.',
                 ]);
             }
 
@@ -729,7 +729,7 @@ class InvoiceController extends Controller
             // (invoice yang sedang diedit pada termin miliknya tetap boleh disimpan).
             if (! $term->isUnlocked() && (! $invoice || (int) $invoice->billing_term_id !== (int) $term->id)) {
                 throw ValidationException::withMessages([
-                    'billing_term_id' => '"'.$term->name.'" masih terkunci. Minta pemegang akses project membuka termin ini untuk ditagih.',
+                    'billing_term_id' => '"'.$term->name.'" is still locked. Ask a user with project access to open this term for billing.',
                 ]);
             }
 
@@ -744,7 +744,7 @@ class InvoiceController extends Controller
 
             if ($plain === '') {
                 throw ValidationException::withMessages([
-                    "items.{$index}.description" => 'Deskripsi item baris '.($index + 1).' wajib diisi.',
+                    "items.{$index}.description" => 'The item description on line '.($index + 1).' is required.',
                 ]);
             }
 
@@ -795,9 +795,9 @@ class InvoiceController extends Controller
             $quoteSubtotalCents = (int) round((float) $quote['subtotal'] * 100);
             if ($subtotalCents !== $quoteSubtotalCents) {
                 throw ValidationException::withMessages([
-                    'items' => 'Sub total invoice termin ('.Invoice::formatMoney($subtotalCents / 100).') harus sama dengan subtotal '
-                        .($project->quotation ? 'quotation' : 'kontrak project').' ('.Invoice::formatMoney($quoteSubtotalCents / 100).', sebelum diskon). '
-                        .($project->quotation ? 'Ambil semua item dari quotation; ' : '').'perubahan nilai dilakukan lewat revisi quotation/project.',
+                    'items' => 'The term invoice subtotal ('.Invoice::formatMoney($subtotalCents / 100).') must equal the '
+                        .($project->quotation ? 'quotation' : 'project contract').' subtotal ('.Invoice::formatMoney($quoteSubtotalCents / 100).', before discount). '
+                        .($project->quotation ? 'Take all items from the quotation; ' : '').'value changes are made by revising the quotation/project.',
                 ]);
             }
         }
@@ -806,8 +806,8 @@ class InvoiceController extends Controller
 
         if ($netCents !== $baseCents) {
             throw ValidationException::withMessages([
-                'items' => 'Nilai sesudah diskon invoice termin ('.Invoice::formatMoney($netCents / 100).') harus sama dengan nilai kontrak project sesudah diskon, sebelum PPN ('
-                    .Invoice::formatMoney($baseCents / 100).'). Muat item dari quotation dan pakai diskon quotation; perubahan nilai dilakukan lewat revisi quotation/project.',
+                'items' => 'The term invoice value after discount ('.Invoice::formatMoney($netCents / 100).') must equal the project contract value after discount, before VAT ('
+                    .Invoice::formatMoney($baseCents / 100).'). Load the items from the quotation and use its discount; value changes are made by revising the quotation/project.',
             ]);
         }
 
@@ -892,7 +892,7 @@ class InvoiceController extends Controller
 
         if ($discountCents > $subtotalCents) {
             throw ValidationException::withMessages([
-                'discount_amount' => 'Diskon tidak boleh melebihi sub total.',
+                'discount_amount' => 'The discount cannot exceed the subtotal.',
             ]);
         }
 

@@ -85,7 +85,7 @@
     <div class="card-body-custom p-2">
         @forelse($order->packingLists as $pl)
             <a href="{{ route('packing-list.show', $pl->id) }}" class="d-flex justify-content-between align-items-center px-2 py-2 text-decoration-none" style="border-bottom:1px solid var(--card-border)">
-                <span><strong style="color:var(--text-primary)">{{ $pl->packing_number }}</strong> <span style="font-size:12px;color:var(--text-muted)">&middot; {{ $pl->boxes->count() }} koli &middot; {{ $fmtQty($pl->totalWeight()) }} kg</span></span>
+                <span><strong style="color:var(--text-primary)">{{ $pl->packing_number }}</strong> <span style="font-size:12px;color:var(--text-muted)">&middot; {{ $pl->boxes->count() }} pkg &middot; {{ $fmtQty($pl->totalWeight()) }} kg</span></span>
                 {!! $pl->statusBadgeHtml() !!}
             </a>
         @empty

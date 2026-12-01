@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Tagihan Supplier')
-@section('page-title', 'Detail Tagihan Supplier')
+@section('title', 'Supplier Bill Details')
+@section('page-title', 'Supplier Bill Details')
 
 @php
     $money = fn ($v) => \App\Models\SupplierBill::formatMoney((float) $v);
@@ -35,43 +35,43 @@
 
 @section('content')
 <div class="page-header">
-    <div><h1 class="page-header-title">Detail Tagihan Supplier</h1></div>
+    <div><h1 class="page-header-title">Supplier Bill Details</h1></div>
     <div class="page-header-actions">
-        <a href="{{ route('supplier-bill.index') }}" class="btn btn-secondary btn-sm"><i class="fa fa-arrow-left me-1"></i> Kembali</a>
+        <a href="{{ route('supplier-bill.index') }}" class="btn btn-secondary btn-sm"><i class="fa fa-arrow-left me-1"></i> Back</a>
     </div>
 </div>
 
 <div class="sb-hero fade-in">
     <div>
         {!! $bill->statusBadgeHtml() !!}
-        @if($bill->isAdvance())<span class="status-badge" style="background:#fef3c7;color:#92400e;">Uang Muka</span>@endif
+        @if($bill->isAdvance())<span class="status-badge" style="background:#fef3c7;color:#92400e;">Down Payment</span>@endif
         <div class="sb-number">{{ $bill->bill_number }}</div>
         <div class="sb-muted">Invoice {{ $bill->supplier_invoice_number }} &middot; {{ $bill->supplier?->name }} &middot;
             @if($bill->purchase_order_id)<a href="{{ route('purchase-order.show', $bill->purchase_order_id) }}">{{ $bill->sourceNumber() }}</a>@elseif($bill->direct_purchase_id)<a href="{{ route('direct-purchase.show', $bill->direct_purchase_id) }}">{{ $bill->sourceNumber() }}</a>@endif
         </div>
     </div>
     <div class="sb-amount">
-        <div class="sb-muted">Total Tagihan</div>
+        <div class="sb-muted">Bill Total</div>
         <div class="val">{{ $bill->currency }} {{ $money($bill->total) }}</div>
         @if($bill->isForeign())
-            <div class="sb-muted">≈ {{ $baseCurrency }} {{ $money($bill->toBook($bill->total)) }} · kurs {{ $money($bill->exchange_rate) }}
-                @if($bill->rate_estimated)<span class="badge ms-1" style="background:#fef3c7;color:#92400e;font-size:10px" title="Kurs diisi otomatis dari kurs master, belum dikonfirmasi">kurs perkiraan</span>@endif
-                @if($canCorrectRate)<button type="button" class="btn btn-link btn-sm p-0 ms-1" onclick="sbCorrectRate()" title="Koreksi kurs tanggal invoice supplier"><i class="fa fa-pen"></i></button>@endif
+            <div class="sb-muted">≈ {{ $baseCurrency }} {{ $money($bill->toBook($bill->total)) }} · rate {{ $money($bill->exchange_rate) }}
+                @if($bill->rate_estimated)<span class="badge ms-1" style="background:#fef3c7;color:#92400e;font-size:10px" title="Rate filled automatically from the master rate, not yet confirmed">estimated rate</span>@endif
+                @if($canCorrectRate)<button type="button" class="btn btn-link btn-sm p-0 ms-1" onclick="sbCorrectRate()" title="Correct the rate as of the supplier invoice date"><i class="fa fa-pen"></i></button>@endif
             </div>
         @endif
-        <div class="sb-muted">Jatuh tempo {{ $bill->due_date?->format('d/m/Y') }}</div>
+        <div class="sb-muted">Due {{ $bill->due_date?->format('d/m/Y') }}</div>
     </div>
 </div>
 
 @switch($bill->status)
     @case('draft')
         <div class="sb-next info">
-            <div class="txt"><strong>Draft — menunggu verifikasi Finance</strong>Periksa qty, harga, dan dokumen invoice sebelum diverifikasi. Setelah diverifikasi, tagihan tercatat sebagai hutang.</div>
+            <div class="txt"><strong>Draft — awaiting Finance verification</strong>Check the qty, prices and invoice documents before verifying. Once verified, the bill is recorded as a payable.</div>
             <div class="d-flex gap-2 flex-wrap">
                 @if($canUpdate)<a href="{{ route('supplier-bill.edit', $bill->id) }}" class="btn btn-secondary btn-sm"><i class="fa fa-pen me-1"></i> Edit</a>@endif
-                @if($canDelete)<button type="button" class="btn btn-outline-danger btn-sm" onclick="sbDelete()"><i class="fa fa-trash me-1"></i> Hapus</button>@endif
+                @if($canDelete)<button type="button" class="btn btn-outline-danger btn-sm" onclick="sbDelete()"><i class="fa fa-trash me-1"></i> Delete</button>@endif
                 @if($canApprove)
-                    <button type="button" class="btn btn-success btn-sm" id="sb-verify-btn" onclick="sbVerify()"><i class="fa fa-check me-1"></i> Verifikasi</button>
+                    <button type="button" class="btn btn-success btn-sm" id="sb-verify-btn" onclick="sbVerify()"><i class="fa fa-check me-1"></i> Verify</button>
                 @endif
             </div>
         </div>
@@ -79,22 +79,22 @@
     @case('verified')
     @case('partially_paid')
         <div class="sb-next {{ $bill->isOverdue() ? 'danger' : 'warn' }}">
-            <div class="txt"><strong>{{ $bill->isOverdue() ? 'Lewat jatuh tempo '.(int) $bill->due_date->diffInDays(now()->startOfDay()).' hari' : 'Hutang aktif — jatuh tempo '.$bill->due_date->format('d/m/Y') }}</strong>Sisa hutang {{ $bill->currency }} {{ $money($bill->outstanding()) }}.</div>
+            <div class="txt"><strong>{{ $bill->isOverdue() ? 'Overdue by '.(int) $bill->due_date->diffInDays(now()->startOfDay()).' days' : 'Open payable — due '.$bill->due_date->format('d/m/Y') }}</strong>Outstanding {{ $bill->currency }} {{ $money($bill->outstanding()) }}.</div>
             <div class="d-flex gap-2 flex-wrap">
                 @if($canApprove && $bill->canBeVoided())
                     <button type="button" class="btn btn-outline-danger btn-sm" onclick="sbOpenVoid()"><i class="fa fa-ban me-1"></i> Void</button>
                 @endif
                 @if($canCreatePayment)
-                    <a href="{{ route('supplier-payment.create', ['bill_id' => $bill->id]) }}" class="btn btn-primary btn-sm"><i class="fa fa-money-bill-transfer me-1"></i> Catat Pembayaran</a>
+                    <a href="{{ route('supplier-payment.create', ['bill_id' => $bill->id]) }}" class="btn btn-primary btn-sm"><i class="fa fa-money-bill-transfer me-1"></i> Record Payment</a>
                 @endif
             </div>
         </div>
         @break
     @case('paid')
-        <div class="sb-next ok"><div class="txt"><strong><i class="fa fa-circle-check me-1"></i>Lunas</strong>Tagihan sudah dibayar penuh.</div></div>
+        <div class="sb-next ok"><div class="txt"><strong><i class="fa fa-circle-check me-1"></i>Paid</strong>The bill has been paid in full.</div></div>
         @break
     @case('void')
-        <div class="sb-next muted"><div class="txt"><strong>Void{{ $bill->voider ? ' oleh '.$bill->voider->display_name : '' }}{{ $bill->voided_at ? ' · '.$bill->voided_at->format('d/m/Y H:i') : '' }}</strong>{{ $bill->void_reason }} — qty tagihan ini kembali bisa ditagih.</div></div>
+        <div class="sb-next muted"><div class="txt"><strong>Void{{ $bill->voider ? ' by '.$bill->voider->display_name : '' }}{{ $bill->voided_at ? ' · '.$bill->voided_at->format('d/m/Y H:i') : '' }}</strong>{{ $bill->void_reason }} — the quantities of this bill can be billed again.</div></div>
         @break
 @endswitch
 
@@ -103,44 +103,44 @@
         @if($bill->isAdvance())
         @php $advPo = $bill->purchaseOrder; @endphp
         <div class="card-custom fade-in mb-3">
-            <div class="card-header-custom"><span><i class="fa-solid fa-hand-holding-dollar me-2" style="color:var(--accent)"></i>Uang Muka {{ $advPo?->po_number }}</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-hand-holding-dollar me-2" style="color:var(--accent)"></i>Down Payment {{ $advPo?->po_number }}</span></div>
             <div class="card-body-custom">
-                <p class="mb-2" style="font-size:13px">Pembayaran di muka sebelum barang diterima. Setelah dibayar, nilainya otomatis dipotongkan dari tagihan reguler PO ini; sisa yang tidak terpakai dikembalikan lewat Refund Supplier.</p>
+                <p class="mb-2" style="font-size:13px">Advance payment before the goods are received. Once paid, it is automatically deducted from this PO's regular bills; any unused balance is returned via Supplier Refund.</p>
                 @if($advPo)
                 <dl class="sb-dl">
-                    <dt>Nilai PO</dt><dd>{{ $bill->currency }} {{ $money($advPo->netTotal()) }}</dd>
-                    <dt>Batas Supplier</dt><dd>{{ rtrim(rtrim(number_format((float) $advPo->supplier?->max_advance_percent, 2), '0'), '.') }}% · {{ $bill->currency }} {{ $money($advPo->advanceLimit()) }}</dd>
-                    <dt>Uang Muka Dibayar</dt><dd>{{ $bill->currency }} {{ $money($advPo->advancePaid()) }}</dd>
-                    <dt>Sudah Dipotongkan</dt><dd>{{ $bill->currency }} {{ $money($advPo->advanceApplied()) }}</dd>
-                    <dt>Saldo Uang Muka</dt><dd class="fw-semibold">{{ $bill->currency }} {{ $money($advPo->advanceBalance()) }}</dd>
+                    <dt>PO Value</dt><dd>{{ $bill->currency }} {{ $money($advPo->netTotal()) }}</dd>
+                    <dt>Supplier Limit</dt><dd>{{ rtrim(rtrim(number_format((float) $advPo->supplier?->max_advance_percent, 2), '0'), '.') }}% · {{ $bill->currency }} {{ $money($advPo->advanceLimit()) }}</dd>
+                    <dt>Down Payment Paid</dt><dd>{{ $bill->currency }} {{ $money($advPo->advancePaid()) }}</dd>
+                    <dt>Already Deducted</dt><dd>{{ $bill->currency }} {{ $money($advPo->advanceApplied()) }}</dd>
+                    <dt>Down Payment Balance</dt><dd class="fw-semibold">{{ $bill->currency }} {{ $money($advPo->advanceBalance()) }}</dd>
                 </dl>
                 @endif
             </div>
         </div>
         @else
         <div class="card-custom fade-in mb-3">
-            <div class="card-header-custom"><span><i class="fa-solid fa-list me-2" style="color:var(--accent)"></i>Baris Tagihan</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-list me-2" style="color:var(--accent)"></i>Bill Lines</span></div>
             <div class="card-body-custom p-2">
                 <div class="table-responsive">
                     <table class="table table-custom mb-0">
                         <thead>
                             <tr>
-                                <th>Barang</th>
+                                <th>Item</th>
                                 <th>Project</th>
                                 <th class="text-center">Qty</th>
-                                <th class="text-end">Harga</th>
-                                <th class="text-end">Jumlah</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Amount</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($bill->items as $item)
                                 @php $poPrice = $item->purchaseOrderItem?->price; @endphp
                                 <tr>
-                                    <td>@if($item->line_type === 'charge')<div class="fw-semibold" style="font-size:13px"><i class="fa-solid fa-truck-fast me-1" style="color:var(--text-muted)"></i>Biaya tambahan</div><div class="sb-muted">{{ $item->description }}</div>@else<div class="fw-semibold" style="font-size:13px">{{ $item->part_number ?: '—' }}</div><div class="sb-muted">{!! $item->description !!}</div>@endif</td>
-                                    <td style="font-size:12.5px">{{ $item->project ? $item->project->project_number.' — '.$item->project->project_name : 'Stok / Internal' }}</td>
+                                    <td>@if($item->line_type === 'charge')<div class="fw-semibold" style="font-size:13px"><i class="fa-solid fa-truck-fast me-1" style="color:var(--text-muted)"></i>Additional charge</div><div class="sb-muted">{{ $item->description }}</div>@else<div class="fw-semibold" style="font-size:13px">{{ $item->part_number ?: '—' }}</div><div class="sb-muted">{!! $item->description !!}</div>@endif</td>
+                                    <td style="font-size:12.5px">{{ $item->project ? $item->project->project_number.' — '.$item->project->project_name : 'Stock / Internal' }}</td>
                                     <td class="text-center">{{ $item->qty }} <span class="sb-muted">{{ $item->unit }}</span></td>
                                     <td class="text-end">{{ $money($item->price) }}
-                                        @if($poPrice !== null && abs($poPrice - $item->price) > 0.004)<div class="sb-muted" title="Harga PO">PO {{ $money($poPrice) }}</div>@endif
+                                        @if($poPrice !== null && abs($poPrice - $item->price) > 0.004)<div class="sb-muted" title="PO price">PO {{ $money($poPrice) }}</div>@endif
                                     </td>
                                     <td class="text-end fw-semibold">{{ $money($item->amount) }}</td>
                                 </tr>
@@ -153,7 +153,7 @@
         @endif
         @if($bill->allocations->isNotEmpty())
         <div class="card-custom fade-in mb-3">
-            <div class="card-header-custom"><span><i class="fa-solid fa-money-bill-transfer me-2" style="color:var(--accent)"></i>Riwayat Pembayaran</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-money-bill-transfer me-2" style="color:var(--accent)"></i>Payment History</span></div>
             <div class="card-body-custom p-2">
                 <table class="table table-custom align-middle mb-0">
                     <tbody>
@@ -162,11 +162,11 @@
                                 <td><a href="{{ route('supplier-payment.show', $allocation->supplier_payment_id) }}" class="fw-semibold">{{ $allocation->payment?->payment_number }}</a><div class="sb-muted">{{ $allocation->payment?->method_label }}{{ $allocation->payment?->reference_number ? ' · Ref '.$allocation->payment->reference_number : '' }}</div></td>
                                 <td>{{ $allocation->payment?->payment_date?->format('d/m/Y') }}</td>
                                 <td class="text-end fw-semibold" style="white-space:nowrap">{{ $bill->currency }} {{ $money($allocation->amount) }}
-                                    @if($bill->isForeign())<div class="sb-muted" style="font-weight:400">{{ $baseCurrency }} {{ $money($allocation->amount_base_paid) }} · kurs {{ $money($allocation->payment?->exchange_rate) }}</div>@endif
+                                    @if($bill->isForeign())<div class="sb-muted" style="font-weight:400">{{ $baseCurrency }} {{ $money($allocation->amount_base_paid) }} · rate {{ $money($allocation->payment?->exchange_rate) }}</div>@endif
                                 </td>
                                 @if($bill->isForeign())
-                                <td class="text-end" style="white-space:nowrap" title="Selisih kurs: + rugi / − laba">
-                                    <span class="{{ $allocation->fx_difference > 0 ? 'text-danger' : ($allocation->fx_difference < 0 ? 'text-success' : 'sb-muted') }}">{{ $allocation->fx_difference > 0 ? 'Rugi kurs ' : ($allocation->fx_difference < 0 ? 'Laba kurs ' : 'Selisih ') }}{{ $money(abs($allocation->fx_difference)) }}</span>
+                                <td class="text-end" style="white-space:nowrap" title="Exchange difference: + loss / − gain">
+                                    <span class="{{ $allocation->fx_difference > 0 ? 'text-danger' : ($allocation->fx_difference < 0 ? 'text-success' : 'sb-muted') }}">{{ $allocation->fx_difference > 0 ? 'Exchange loss ' : ($allocation->fx_difference < 0 ? 'Exchange gain ' : 'Difference ') }}{{ $money(abs($allocation->fx_difference)) }}</span>
                                 </td>
                                 @endif
                                 <td class="text-end">{!! $allocation->payment?->statusBadgeHtml() !!}</td>
@@ -174,7 +174,7 @@
                         @endforeach
                     </tbody>
                 </table>
-                <div class="sb-muted px-2 pt-2">Hanya pembayaran Posted yang mengurangi hutang.@if($bill->isForeign()) Selisih kurs = Rupiah dibayar − nilai buku (kurs tagihan); total terealisasi {{ $bill->realizedFx() > 0 ? 'rugi' : 'laba' }} {{ $baseCurrency }} {{ $money(abs($bill->realizedFx())) }}.@endif</div>
+                <div class="sb-muted px-2 pt-2">Only Posted payments reduce the payable.@if($bill->isForeign()) Exchange difference = Rupiah paid − book value (bill rate); total realized {{ $bill->realizedFx() > 0 ? 'loss' : 'gain' }} {{ $baseCurrency }} {{ $money(abs($bill->realizedFx())) }}.@endif</div>
             </div>
         </div>
         @endif
@@ -183,7 +183,7 @@
             'types' => $bill->documentTypes(),
             'uploadUrl' => route('supplier-bill.documents.store', $bill->id),
             'canUpload' => $canCreate,
-            'hint' => 'Lampirkan scan invoice dan faktur pajak. Setelah diverifikasi, dokumen hanya bisa ditambah.',
+            'hint' => 'Attach the invoice scan and tax invoice (faktur pajak). After verification, documents can only be added.',
         ])
     </div>
     <div class="col-xl-4">
@@ -191,20 +191,20 @@
             <div class="card-header-custom"><span><i class="fa-solid fa-calculator me-2" style="color:var(--accent)"></i>Total ({{ $bill->currency }})</span></div>
             <div class="card-body-custom">
                 <div class="sb-sum"><span>Sub Total</span><span class="v">{{ $money($bill->subtotal) }}</span></div>
-                @if($bill->discount_amount > 0)<div class="sb-sum"><span>Diskon {{ $pct($bill->discount_percent) }}%</span><span class="v text-danger">- {{ $money($bill->discount_amount) }}</span></div>@endif
-                @if($bill->other_charges > 0)<div class="sb-sum"><span>Biaya Tambahan</span><span class="v">{{ $money($bill->other_charges) }}</span></div>@endif
+                @if($bill->discount_amount > 0)<div class="sb-sum"><span>Discount {{ $pct($bill->discount_percent) }}%</span><span class="v text-danger">- {{ $money($bill->discount_amount) }}</span></div>@endif
+                @if($bill->other_charges > 0)<div class="sb-sum"><span>Additional Charges</span><span class="v">{{ $money($bill->other_charges) }}</span></div>@endif
                 @if($bill->other_charges > 0 || $bill->discount_amount > 0)<div class="sb-sum"><span>DPP</span><span class="v">{{ $money($bill->taxBase()) }}</span></div>@endif
                 @if($bill->ppn_amount > 0)<div class="sb-sum"><span>PPN {{ $pct($bill->ppn_percent) }}%</span><span class="v">{{ $money($bill->ppn_amount) }}</span></div>@endif
                 <div class="sb-sum grand"><span>Total</span><span>{{ $money($bill->total) }}</span></div>
-                @if($bill->pph_amount > 0)<div class="sb-sum"><span>{{ $bill->pph_label }} {{ $pct($bill->pph_percent) }}% dipotong<div class="sb-muted">dasar {{ $money($bill->pph_base) }}</div></span><span class="v text-danger">- {{ $money($bill->pph_amount) }}</span></div>@endif
+                @if($bill->pph_amount > 0)<div class="sb-sum"><span>{{ $bill->pph_label }} {{ $pct($bill->pph_percent) }}% withheld<div class="sb-muted">base {{ $money($bill->pph_base) }}</div></span><span class="v text-danger">- {{ $money($bill->pph_amount) }}</span></div>@endif
                 @if($bill->advance_deduction > 0)
-                    <div class="sb-sum"><span>Dipotong Uang Muka</span><span class="v text-danger">- {{ $money($bill->advance_deduction) }}</span></div>
+                    <div class="sb-sum"><span>Down Payment Deduction</span><span class="v text-danger">- {{ $money($bill->advance_deduction) }}</span></div>
                 @endif
                 @if($bill->advance_deduction > 0 || $bill->pph_amount > 0)
-                    <div class="sb-sum"><span class="fw-semibold">Yang Ditransfer</span><span class="v">{{ $money($bill->amountDue()) }}</span></div>
+                    <div class="sb-sum"><span class="fw-semibold">Amount to Transfer</span><span class="v">{{ $money($bill->amountDue()) }}</span></div>
                 @endif
-                <div class="sb-sum"><span>Sudah Dibayar</span><span class="v">{{ $money($bill->paidAmount()) }}</span></div>
-                <div class="sb-sum"><span>Sisa Hutang</span><span class="v">{{ $money($bill->outstanding()) }}</span></div>
+                <div class="sb-sum"><span>Paid to Date</span><span class="v">{{ $money($bill->paidAmount()) }}</span></div>
+                <div class="sb-sum"><span>Outstanding</span><span class="v">{{ $money($bill->outstanding()) }}</span></div>
             </div>
         </div>
         @if($bill->pph_amount > 0 && ! $bill->isDraft() && ! $bill->isVoid())
@@ -213,38 +213,38 @@
             <div class="card-body-custom">
                 @if($bill->pph_slip_number)
                     <div class="fw-semibold">{{ $bill->pph_slip_number }}</div>
-                    <div class="sb-muted">Tanggal {{ $bill->pph_slip_date?->format('d/m/Y') }} · {{ $bill->currency }} {{ $money($bill->pph_amount) }}</div>
+                    <div class="sb-muted">Date {{ $bill->pph_slip_date?->format('d/m/Y') }} · {{ $bill->currency }} {{ $money($bill->pph_amount) }}</div>
                 @else
-                    <div class="sb-muted mb-2"><i class="fa fa-triangle-exclamation me-1 text-warning"></i>PPh {{ $bill->currency }} {{ $money($bill->pph_amount) }} sudah dipotong — bukti potong wajib diterbitkan untuk supplier.</div>
+                    <div class="sb-muted mb-2"><i class="fa fa-triangle-exclamation me-1 text-warning"></i>PPh {{ $bill->currency }} {{ $money($bill->pph_amount) }} has been withheld — a withholding slip (bukti potong) must be issued to the supplier.</div>
                 @endif
                 @if($canUpdate)
                 <div class="row g-2 mt-1">
-                    <div class="col-7"><input type="text" id="sb-slip-number" class="form-control form-control-sm" maxlength="100" placeholder="No. bukti potong" value="{{ $bill->pph_slip_number }}" aria-label="No. bukti potong"></div>
-                    <div class="col-5"><input type="date" id="sb-slip-date" class="form-control form-control-sm" max="{{ now()->toDateString() }}" value="{{ $bill->pph_slip_date?->toDateString() ?? now()->toDateString() }}" aria-label="Tanggal bukti potong"></div>
+                    <div class="col-7"><input type="text" id="sb-slip-number" class="form-control form-control-sm" maxlength="100" placeholder="Withholding slip no." value="{{ $bill->pph_slip_number }}" aria-label="Withholding slip no."></div>
+                    <div class="col-5"><input type="date" id="sb-slip-date" class="form-control form-control-sm" max="{{ now()->toDateString() }}" value="{{ $bill->pph_slip_date?->toDateString() ?? now()->toDateString() }}" aria-label="Withholding slip date"></div>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm mt-2" onclick="sbSaveSlip()"><i class="fa fa-save me-1"></i> Simpan Bukti Potong</button>
+                <button type="button" class="btn btn-secondary btn-sm mt-2" onclick="sbSaveSlip()"><i class="fa fa-save me-1"></i> Save Withholding Slip</button>
                 @endif
             </div>
         </div>
         @endif
         <div class="card-custom fade-in">
-            <div class="card-header-custom"><span><i class="fa-solid fa-circle-info me-2" style="color:var(--accent)"></i>Informasi</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-circle-info me-2" style="color:var(--accent)"></i>Information</span></div>
             <div class="card-body-custom">
                 <dl class="sb-dl">
                     <dt>Supplier</dt><dd class="fw-semibold">{{ $bill->supplier?->name }}</dd>
-                    @if($bill->supplier?->bank_account_no)<dt>Rekening</dt><dd>{{ $bill->supplier->bank_name }} {{ $bill->supplier->bank_account_no }}<div class="sb-muted">a.n. {{ $bill->supplier->bank_account_name }}</div></dd>@endif
-                    <dt>Tgl Tagihan</dt><dd>{{ $bill->bill_date?->format('d/m/Y') }}</dd>
-                    <dt>Jatuh Tempo</dt><dd>{{ $bill->due_date?->format('d/m/Y') }}</dd>
-                    @if($bill->isForeign())<dt>Kurs Tagihan</dt><dd>1 {{ $bill->currency }} = {{ $baseCurrency }} {{ $money($bill->exchange_rate) }}<div class="sb-muted">{{ $bill->rate_estimated ? 'Perkiraan dari kurs master — koreksi sesuai tanggal invoice' : 'Kurs tanggal invoice supplier' }}</div>
+                    @if($bill->supplier?->bank_account_no)<dt>Bank Account</dt><dd>{{ $bill->supplier->bank_name }} {{ $bill->supplier->bank_account_no }}<div class="sb-muted">Acc. name: {{ $bill->supplier->bank_account_name }}</div></dd>@endif
+                    <dt>Bill Date</dt><dd>{{ $bill->bill_date?->format('d/m/Y') }}</dd>
+                    <dt>Due Date</dt><dd>{{ $bill->due_date?->format('d/m/Y') }}</dd>
+                    @if($bill->isForeign())<dt>Bill Exchange Rate</dt><dd>1 {{ $bill->currency }} = {{ $baseCurrency }} {{ $money($bill->exchange_rate) }}<div class="sb-muted">{{ $bill->rate_estimated ? 'Estimated from the master rate — correct it to the invoice date' : 'Rate as of the supplier invoice date' }}</div>
                         @if($bill->receipt_rate)
                             @php $receiptFx = $bill->receiptFxDifference(); @endphp
-                            <div class="sb-muted">Kurs penerimaan barang {{ $money($bill->receipt_rate) }}@if(abs($receiptFx) >= 0.01) · <span class="{{ $receiptFx > 0 ? 'text-danger' : 'text-success' }}" title="Nilai barang × (kurs tagihan − kurs penerimaan). Nilai stok tidak diubah.">{{ $receiptFx > 0 ? 'rugi' : 'laba' }} selisih {{ $baseCurrency }} {{ $money(abs($receiptFx)) }}</span>@endif</div>
+                            <div class="sb-muted">Goods receipt rate {{ $money($bill->receipt_rate) }}@if(abs($receiptFx) >= 0.01) · <span class="{{ $receiptFx > 0 ? 'text-danger' : 'text-success' }}" title="Goods value × (bill rate − receipt rate). Stock value is not changed.">{{ $receiptFx > 0 ? 'exchange loss' : 'exchange gain' }} {{ $baseCurrency }} {{ $money(abs($receiptFx)) }}</span>@endif</div>
                         @endif
                     </dd>@endif
-                    @if($bill->tax_invoice_number)<dt>Faktur Pajak</dt><dd>{{ $bill->tax_invoice_number }}</dd>@endif
-                    <dt>Dibuat</dt><dd>{{ $bill->creator?->display_name ?? '—' }}<div class="sb-muted">{{ $bill->created_at?->format('d/m/Y H:i') }}</div></dd>
-                    @if($bill->verified_at)<dt>Diverifikasi</dt><dd>{{ $bill->verifier?->display_name ?? '—' }}<div class="sb-muted">{{ $bill->verified_at->format('d/m/Y H:i') }}</div></dd>@endif
-                    @if($bill->notes)<dt>Catatan</dt><dd>{{ $bill->notes }}</dd>@endif
+                    @if($bill->tax_invoice_number)<dt>Tax Invoice (Faktur Pajak)</dt><dd>{{ $bill->tax_invoice_number }}</dd>@endif
+                    <dt>Created</dt><dd>{{ $bill->creator?->display_name ?? '—' }}<div class="sb-muted">{{ $bill->created_at?->format('d/m/Y H:i') }}</div></dd>
+                    @if($bill->verified_at)<dt>Verified</dt><dd>{{ $bill->verifier?->display_name ?? '—' }}<div class="sb-muted">{{ $bill->verified_at->format('d/m/Y H:i') }}</div></dd>@endif
+                    @if($bill->notes)<dt>Note</dt><dd>{{ $bill->notes }}</dd>@endif
                 </dl>
             </div>
         </div>
@@ -257,17 +257,17 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Void Tagihan {{ $bill->bill_number }}</h6>
+                <h6 class="modal-title">Void Bill {{ $bill->bill_number }}</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p class="sb-muted">Tagihan dibatalkan dan tidak lagi dihitung sebagai hutang. Qty-nya kembali bisa ditagih.</p>
-                <label class="form-label" for="sb-void-reason">Alasan <span class="text-danger">*</span></label>
-                <textarea id="sb-void-reason" class="form-control" rows="3" placeholder="Contoh: invoice salah, supplier menerbitkan ulang"></textarea>
+                <p class="sb-muted">The bill is voided and no longer counted as a payable. Its quantities can be billed again.</p>
+                <label class="form-label" for="sb-void-reason">Reason <span class="text-danger">*</span></label>
+                <textarea id="sb-void-reason" class="form-control" rows="3" placeholder="e.g. wrong invoice, supplier reissued it"></textarea>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
-                <button type="button" class="btn btn-danger btn-sm" id="sb-void-btn" onclick="sbVoid()"><i class="fa fa-ban me-1"></i> Void Tagihan</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-danger btn-sm" id="sb-void-btn" onclick="sbVoid()"><i class="fa fa-ban me-1"></i> Void Bill</button>
             </div>
         </div>
     </div>
@@ -282,23 +282,23 @@ let sbVoidModal = null;
 function sbError(xhr, fallback) { toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : fallback); }
 
 function sbVerify() {
-    Swal.fire({ title: 'Verifikasi tagihan?', text: 'Qty dan harga sudah cocok dengan PO dan penerimaan. Tagihan akan tercatat sebagai hutang.', icon: 'question', showCancelButton: true, confirmButtonText: 'Ya, Verifikasi', cancelButtonText: 'Batal' })
+    Swal.fire({ title: 'Verify bill?', text: 'Qty and prices match the PO and goods receipt. The bill will be recorded as a payable.', icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, Verify', cancelButtonText: 'Cancel' })
         .then(function(r) {
             if (!r.isConfirmed) return;
             $('#sb-verify-btn').prop('disabled', true);
             $.post('{{ route("supplier-bill.approve", $bill->id) }}', { _token: sbCsrf })
                 .done(function(res) { toastr.success(res.message); setTimeout(function() { location.reload(); }, 700); })
-                .fail(function(xhr) { sbError(xhr, 'Gagal memverifikasi.'); $('#sb-verify-btn').prop('disabled', false); });
+                .fail(function(xhr) { sbError(xhr, 'Failed to verify.'); $('#sb-verify-btn').prop('disabled', false); });
         });
 }
 
 function sbDelete() {
-    Swal.fire({ title: 'Hapus draft tagihan?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' })
+    Swal.fire({ title: 'Delete bill draft?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Yes, Delete', cancelButtonText: 'Cancel' })
         .then(function(r) {
             if (!r.isConfirmed) return;
             $.ajax({ url: '{{ route("supplier-bill.destroy", $bill->id) }}', method: 'DELETE', headers: { 'X-CSRF-TOKEN': sbCsrf } })
                 .done(function(res) { toastr.success(res.message); setTimeout(function() { location.href = '{{ route("supplier-bill.index") }}'; }, 600); })
-                .fail(function(xhr) { sbError(xhr, 'Gagal menghapus.'); });
+                .fail(function(xhr) { sbError(xhr, 'Failed to delete.'); });
         });
 }
 
@@ -307,26 +307,26 @@ function sbSaveSlip() {
         .done(function(res) { toastr.success(res.message); setTimeout(function() { location.reload(); }, 600); })
         .fail(function(xhr) {
             var msg = xhr.responseJSON && xhr.responseJSON.errors ? xhr.responseJSON.errors[Object.keys(xhr.responseJSON.errors)[0]][0] : null;
-            toastr.error(msg || (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menyimpan.');
+            toastr.error(msg || (xhr.responseJSON && xhr.responseJSON.message) || 'Failed to save.');
         });
 }
 
 function sbCorrectRate() {
     Swal.fire({
-        title: 'Kurs {{ $bill->currency }} → {{ $baseCurrency }}',
-        text: 'Kurs pada tanggal invoice supplier {{ $bill->bill_date?->format('d/m/Y') }}.',
+        title: 'Exchange rate {{ $bill->currency }} → {{ $baseCurrency }}',
+        text: 'Rate on the supplier invoice date {{ $bill->bill_date?->format('d/m/Y') }}.',
         input: 'text',
         inputValue: '{{ \App\Support\Number::rate($bill->exchange_rate) }}',
         showCancelButton: true,
-        confirmButtonText: 'Simpan',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Save',
+        cancelButtonText: 'Cancel'
     }).then(function(r) {
         if (!r.isConfirmed) return;
         var rate = Num.parse(r.value);
-        if (!(rate > 0)) { toastr.error('Kurs harus lebih dari 0.'); return; }
+        if (!(rate > 0)) { toastr.error('The exchange rate must be greater than 0.'); return; }
         $.ajax({ url: '{{ route("supplier-bill.exchange-rate", $bill->id) }}', method: 'PATCH', data: { _token: sbCsrf, exchange_rate: rate } })
             .done(function(res) { toastr.success(res.message); setTimeout(function() { location.reload(); }, 600); })
-            .fail(function(xhr) { sbError(xhr, 'Gagal menyimpan kurs.'); });
+            .fail(function(xhr) { sbError(xhr, 'Failed to save the exchange rate.'); });
     });
 }
 
@@ -338,11 +338,11 @@ function sbOpenVoid() {
 
 function sbVoid() {
     var reason = $('#sb-void-reason').val().trim();
-    if (!reason) { toastr.error('Alasan void wajib diisi.'); return; }
+    if (!reason) { toastr.error('A void reason is required.'); return; }
     $('#sb-void-btn').prop('disabled', true);
     $.post('{{ route("supplier-bill.void", $bill->id) }}', { _token: sbCsrf, void_reason: reason })
         .done(function(res) { toastr.success(res.message); setTimeout(function() { location.reload(); }, 700); })
-        .fail(function(xhr) { sbError(xhr, 'Gagal void.'); $('#sb-void-btn').prop('disabled', false); });
+        .fail(function(xhr) { sbError(xhr, 'Failed to void.'); $('#sb-void-btn').prop('disabled', false); });
 }
 </script>
 @endsection

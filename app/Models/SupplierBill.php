@@ -37,9 +37,9 @@ class SupplierBill extends Model
 
     public const STATUS_LABELS = [
         self::STATUS_DRAFT => 'Draft',
-        self::STATUS_VERIFIED => 'Belum Dibayar',
-        self::STATUS_PARTIALLY_PAID => 'Dibayar Sebagian',
-        self::STATUS_PAID => 'Lunas',
+        self::STATUS_VERIFIED => 'Unpaid',
+        self::STATUS_PARTIALLY_PAID => 'Partially Paid',
+        self::STATUS_PAID => 'Paid',
         self::STATUS_VOID => 'Void',
     ];
 
@@ -358,7 +358,7 @@ class SupplierBill extends Model
             'discount_percent' => 0,
             'ppn_percent' => (float) $dp->ppn_percent,
             'status' => self::STATUS_VERIFIED,
-            'notes' => 'Otomatis dari Direct Purchase '.($dp->dp_number ?: '#'.$dp->id).'.',
+            'notes' => 'Automatically from Direct Purchase '.($dp->dp_number ?: '#'.$dp->id).'.',
             'created_by' => $dp->created_by,
             'verified_by' => $verifierId,
             'verified_at' => now(),
@@ -393,10 +393,10 @@ class SupplierBill extends Model
         return match ($this->status) {
             self::STATUS_DRAFT => '<span class="status-badge" style="background:var(--info-soft);color:#1e40af;">Draft</span>',
             self::STATUS_VERIFIED => $this->isOverdue()
-                ? '<span class="status-badge" style="background:var(--danger-soft);color:#7f1d1d;">Terlambat</span>'
-                : '<span class="status-badge" style="background:#fef3c7;color:#92400e;">Belum Dibayar</span>',
-            self::STATUS_PARTIALLY_PAID => '<span class="status-badge" style="background:#ede9fe;color:#5b21b6;">Dibayar Sebagian</span>',
-            self::STATUS_PAID => '<span class="status-badge status-active">Lunas</span>',
+                ? '<span class="status-badge" style="background:var(--danger-soft);color:#7f1d1d;">Overdue</span>'
+                : '<span class="status-badge" style="background:#fef3c7;color:#92400e;">Unpaid</span>',
+            self::STATUS_PARTIALLY_PAID => '<span class="status-badge" style="background:#ede9fe;color:#5b21b6;">Partially Paid</span>',
+            self::STATUS_PAID => '<span class="status-badge status-active">Paid</span>',
             self::STATUS_VOID => '<span class="status-badge" style="background:#f3f4f6;color:#4b5563;">Void</span>',
             default => '<span class="status-badge">'.e($this->status).'</span>',
         };

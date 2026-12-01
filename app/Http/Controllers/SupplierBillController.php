@@ -212,7 +212,7 @@ class SupplierBillController extends Controller
 
         $this->log($bill, 'create_supplier_bill', ($isAdvance ? 'uang muka ' : '').'dibuat (draft)');
 
-        return response()->json(['success' => true, 'message' => 'Tagihan '.$bill->bill_number.' disimpan sebagai draft.', 'id' => $bill->id]);
+        return response()->json(['success' => true, 'message' => 'Bill '.$bill->bill_number.' saved as draft.', 'id' => $bill->id]);
     }
 
     public function show($id)
@@ -231,7 +231,7 @@ class SupplierBillController extends Controller
     public function edit($id)
     {
         $bill = SupplierBill::with('items')->findOrFail($id);
-        abort_unless($bill->isDraft(), 403, 'Hanya tagihan Draft yang bisa diubah.');
+        abort_unless($bill->isDraft(), 403, 'Only Draft bills can be edited.');
 
         return view('supplier-bill.form', [
             'bill' => $bill,
@@ -248,7 +248,7 @@ class SupplierBillController extends Controller
     {
         $bill = SupplierBill::with('items')->findOrFail($id);
         if (! $bill->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Hanya tagihan Draft yang bisa diubah.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Draft bills can be edited.'], 422);
         }
 
         $request->merge(['bill_type' => $bill->bill_type]);
@@ -271,20 +271,20 @@ class SupplierBillController extends Controller
             $this->applyAdvance($bill);
         });
 
-        return response()->json(['success' => true, 'message' => 'Tagihan '.$bill->bill_number.' diperbarui.', 'id' => $bill->id]);
+        return response()->json(['success' => true, 'message' => 'Bill '.$bill->bill_number.' updated.', 'id' => $bill->id]);
     }
 
     public function destroy($id): JsonResponse
     {
         $bill = SupplierBill::findOrFail($id);
         if (! $bill->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Hanya tagihan Draft yang bisa dihapus. Tagihan terverifikasi dibatalkan lewat Void.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Draft bills can be deleted. Verified bills are cancelled via Void.'], 422);
         }
 
         $bill->documents()->get()->each->delete();
         $bill->delete();
 
-        return response()->json(['success' => true, 'message' => 'Tagihan dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Bill deleted.']);
     }
 
     /**
@@ -294,7 +294,7 @@ class SupplierBillController extends Controller
     {
         $bill = SupplierBill::with('items')->findOrFail($id);
         if (! $bill->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Tagihan ini sudah diverifikasi atau dibatalkan.'], 422);
+            return response()->json(['success' => false, 'message' => 'This bill is already verified or voided.'], 422);
         }
 
         $po = $this->loadPurchaseOrder($bill->purchase_order_id);
@@ -302,7 +302,7 @@ class SupplierBillController extends Controller
             $this->checkAdvance($po, $bill->total, $bill->id);
         } else {
             if ($po->supplier?->is_pkp && $bill->ppn_amount > 0 && ! $bill->tax_invoice_number) {
-                return response()->json(['success' => false, 'message' => 'Supplier PKP: isi no. faktur pajak sebelum tagihan ber-PPN diverifikasi.'], 422);
+                return response()->json(['success' => false, 'message' => 'VAT-registered (PKP) supplier: enter the tax invoice no. before verifying a bill with VAT.'], 422);
             }
             $this->matchLines($po, $bill->items->where('line_type', SupplierBillItem::TYPE_ITEM)->map(fn ($item) => [
                 'purchase_order_item_id' => $item->purchase_order_item_id, 'qty' => $item->qty, 'price' => $item->price,
@@ -322,19 +322,19 @@ class SupplierBillController extends Controller
         $this->log($bill, 'verify_supplier_bill', 'diverifikasi');
 
         $bill->refresh();
-        $note = $bill->advance_deduction > 0 ? ' Dipotong uang muka '.$bill->currency.' '.SupplierBill::formatMoney($bill->advance_deduction).'.' : '';
+        $note = $bill->advance_deduction > 0 ? ' Down payment deducted: '.$bill->currency.' '.SupplierBill::formatMoney($bill->advance_deduction).'.' : '';
 
-        return response()->json(['success' => true, 'message' => 'Tagihan '.$bill->bill_number.' diverifikasi'.($bill->status === SupplierBill::STATUS_PAID ? ' dan langsung lunas (tertutup uang muka).' : ' — tercatat sebagai hutang jatuh tempo '.$bill->due_date->format('d/m/Y').'.').$note]);
+        return response()->json(['success' => true, 'message' => 'Bill '.$bill->bill_number.' verified'.($bill->status === SupplierBill::STATUS_PAID ? ' and fully paid right away (covered by the down payment).' : ' — recorded as a payable due '.$bill->due_date->format('d/m/Y').'.').$note]);
     }
 
     public function void(Request $request, $id): JsonResponse
     {
         $bill = SupplierBill::findOrFail($id);
         if (! $bill->canBeVoided()) {
-            return response()->json(['success' => false, 'message' => 'Tagihan yang sudah dibayar atau sudah void tidak bisa dibatalkan.'], 422);
+            return response()->json(['success' => false, 'message' => 'A paid or voided bill cannot be voided.'], 422);
         }
 
-        $validated = $request->validate(['void_reason' => 'required|string|max:1000'], ['void_reason.required' => 'Alasan void wajib diisi.']);
+        $validated = $request->validate(['void_reason' => 'required|string|max:1000'], ['void_reason.required' => 'A void reason is required.']);
 
         $bill->update([
             'status' => SupplierBill::STATUS_VOID,
@@ -344,7 +344,7 @@ class SupplierBillController extends Controller
         ]);
         $this->log($bill, 'void_supplier_bill', 'di-void: '.$validated['void_reason']);
 
-        return response()->json(['success' => true, 'message' => 'Tagihan di-void. Qty-nya kembali bisa ditagih.']);
+        return response()->json(['success' => true, 'message' => 'Bill voided. Its quantities can be billed again.']);
     }
 
     // ── Internal ──
@@ -374,14 +374,14 @@ class SupplierBillController extends Controller
             'pph_base' => 'nullable|numeric|min:0',
             'exchange_rate' => 'nullable|numeric|gt:0',
         ], [
-            'exchange_rate.gt' => 'Kurs harus lebih dari 0.',
-            'charges.*.description.required' => 'Keterangan biaya tambahan wajib diisi.',
-            'pph_percent.max' => 'Tarif PPh maksimal 100%.',
-            'advance_amount.required' => 'Nominal uang muka wajib diisi.',
-            'supplier_invoice_number.required' => 'No. invoice supplier wajib diisi.',
-            'bill_date.before_or_equal' => 'Tanggal tagihan tidak boleh melebihi hari ini.',
-            'due_date.after_or_equal' => 'Jatuh tempo tidak boleh sebelum tanggal tagihan.',
-            'items.required' => 'Isi qty minimal satu baris yang ditagih.',
+            'exchange_rate.gt' => 'The exchange rate must be greater than 0.',
+            'charges.*.description.required' => 'The additional charge description is required.',
+            'pph_percent.max' => 'The PPh rate cannot exceed 100%.',
+            'advance_amount.required' => 'The down payment amount is required.',
+            'supplier_invoice_number.required' => 'The supplier invoice no. is required.',
+            'bill_date.before_or_equal' => 'The bill date cannot be after today.',
+            'due_date.after_or_equal' => 'The due date cannot be before the bill date.',
+            'items.required' => 'Enter a qty on at least one billed line.',
         ]);
         $validated['bill_type'] ??= SupplierBill::TYPE_REGULAR;
         $validated['items'] ??= [];
@@ -399,7 +399,7 @@ class SupplierBillController extends Controller
         // Kurs tanggal invoice supplier = nilai buku hutang; wajib untuk tagihan valas.
         $foreign = $po->currencyCode() !== Currency::baseName();
         if ($foreign && empty($validated['exchange_rate'])) {
-            abort(response()->json(['success' => false, 'message' => 'Kurs '.$po->currencyCode().' ke '.Currency::baseName().' pada tanggal invoice supplier wajib diisi.'], 422));
+            abort(response()->json(['success' => false, 'message' => 'The '.$po->currencyCode().' to '.Currency::baseName().' rate on the supplier invoice date is required.'], 422));
         }
 
         // Uang muka jatuh tempo saat diminta; tagihan reguler mengikuti termin.
@@ -434,21 +434,21 @@ class SupplierBillController extends Controller
         foreach (array_values($items) as $i => $row) {
             $item = $poItems->get((int) $row['purchase_order_item_id']);
             if (! $item) {
-                $fail('Baris '.($i + 1).' bukan bagian dari PO ini.');
+                $fail('Line '.($i + 1).' is not part of this PO.');
             }
 
-            $label = $item->part_number ?: 'baris '.($i + 1);
+            $label = $item->part_number ?: 'line '.($i + 1);
             $billable = $item->billableQty() + (int) ($own[$item->id] ?? 0);
             $qty = (int) $row['qty'];
             if ($qty > $billable) {
-                $fail($label.': qty ditagih ('.$qty.') melebihi yang sudah diterima dan belum ditagih ('.$billable.'). Tagih hanya barang yang sudah datang.');
+                $fail($label.': billed qty ('.$qty.') exceeds what has been received and not yet billed ('.$billable.'). Bill only goods that have arrived.');
             }
 
             $price = round((float) $row['price'], 2);
             $poPrice = (float) $item->price;
             $tolerance = $poPrice * SupplierBill::PRICE_TOLERANCE_PERCENT / 100;
             if (abs($price - $poPrice) > $tolerance + 0.005) {
-                $fail($label.': harga tagihan '.SupplierBill::formatMoney($price).' berbeda dari harga PO '.SupplierBill::formatMoney($poPrice).' (toleransi '.SupplierBill::PRICE_TOLERANCE_PERCENT.'%). Konfirmasi ke supplier atau revisi PO.');
+                $fail($label.': bill price '.SupplierBill::formatMoney($price).' differs from the PO price '.SupplierBill::formatMoney($poPrice).' (tolerance '.SupplierBill::PRICE_TOLERANCE_PERCENT.'%). Confirm with the supplier or revise the PO.');
             }
 
             $rows[] = [
@@ -528,16 +528,16 @@ class SupplierBillController extends Controller
         $fail = fn (string $message) => abort(response()->json(['success' => false, 'message' => $message], 422));
 
         if (! in_array($po->status, PurchaseOrder::RECEIVABLE_STATUSES, true)) {
-            $fail('Uang muka hanya untuk PO Approved yang barangnya belum diterima penuh.');
+            $fail('Down payments are only for Approved POs whose goods are not fully received.');
         }
         $percent = (float) ($po->supplier?->max_advance_percent ?? 0);
         if ($percent <= 0) {
-            $fail('Supplier '.$po->supplier?->name.' tidak diizinkan uang muka (batas 0%). Minta approver Supplier mengatur batasnya.');
+            $fail('Supplier '.$po->supplier?->name.' is not allowed a down payment (limit 0%). Ask a Supplier approver to set the limit.');
         }
 
         $room = round($po->advanceLimit() - $po->advanceBilled($exceptBillId), 2);
         if ($amount > $room + 0.005) {
-            $fail('Uang muka melebihi batas '.rtrim(rtrim(number_format($percent, 2), '0'), '.').'% nilai PO. Sisa yang boleh: '.$po->currencyCode().' '.SupplierBill::formatMoney(max(0, $room)).'.');
+            $fail('The down payment exceeds the limit of '.rtrim(rtrim(number_format($percent, 2), '0'), '.').'% of the PO value. Remaining allowed: '.$po->currencyCode().' '.SupplierBill::formatMoney(max(0, $room)).'.');
         }
     }
 
@@ -580,10 +580,10 @@ class SupplierBillController extends Controller
     {
         $bill = SupplierBill::with('allocations.payment')->findOrFail($id);
         if (! $this->rateCorrectable($bill)) {
-            return response()->json(['success' => false, 'message' => 'Kurs tagihan ini sudah terkunci (kurs tanggal invoice sudah dikonfirmasi).'], 422);
+            return response()->json(['success' => false, 'message' => 'This bill\'s exchange rate is locked (the invoice date rate is confirmed).'], 422);
         }
 
-        $validated = $request->validate(['exchange_rate' => 'required|numeric|gt:0'], ['exchange_rate.gt' => 'Kurs harus lebih dari 0.']);
+        $validated = $request->validate(['exchange_rate' => 'required|numeric|gt:0'], ['exchange_rate.gt' => 'The exchange rate must be greater than 0.']);
 
         DB::transaction(function () use ($bill, $validated) {
             $bill->update(['exchange_rate' => round((float) $validated['exchange_rate'], 6), 'rate_estimated' => false]);
@@ -594,7 +594,7 @@ class SupplierBillController extends Controller
         });
         $this->log($bill, 'update_supplier_bill_rate', 'kurs dikoreksi menjadi '.$validated['exchange_rate']);
 
-        return response()->json(['success' => true, 'message' => 'Kurs tagihan disimpan: 1 '.$bill->currency.' = '.Currency::baseName().' '.SupplierBill::formatMoney($bill->exchange_rate).'.']);
+        return response()->json(['success' => true, 'message' => 'Bill exchange rate saved: 1 '.$bill->currency.' = '.Currency::baseName().' '.SupplierBill::formatMoney($bill->exchange_rate).'.']);
     }
 
     /**
@@ -604,18 +604,18 @@ class SupplierBillController extends Controller
     {
         $bill = SupplierBill::findOrFail($id);
         if ($bill->pph_amount <= 0 || $bill->isDraft() || $bill->isVoid()) {
-            return response()->json(['success' => false, 'message' => 'Bukti potong hanya untuk tagihan terverifikasi yang memotong PPh.'], 422);
+            return response()->json(['success' => false, 'message' => 'Withholding slips are only for verified bills that withhold PPh.'], 422);
         }
 
         $validated = $request->validate([
             'pph_slip_number' => 'required|string|max:100',
             'pph_slip_date' => 'required|date|before_or_equal:today',
-        ], ['pph_slip_number.required' => 'No. bukti potong wajib diisi.']);
+        ], ['pph_slip_number.required' => 'The withholding slip no. is required.']);
 
         $bill->update($validated);
         $this->log($bill, 'pph_slip_supplier_bill', 'bukti potong '.$bill->pph_label.' '.$validated['pph_slip_number'].' dicatat');
 
-        return response()->json(['success' => true, 'message' => 'Bukti potong '.$validated['pph_slip_number'].' dicatat.']);
+        return response()->json(['success' => true, 'message' => 'Withholding slip '.$validated['pph_slip_number'].' recorded.']);
     }
 
     private function ensureUniqueInvoice(int $supplierId, string $invoiceNumber, ?int $exceptId = null): void
@@ -627,7 +627,7 @@ class SupplierBillController extends Controller
             ->first();
 
         if ($exists) {
-            abort(response()->json(['success' => false, 'message' => 'No. invoice supplier '.$invoiceNumber.' sudah tercatat di tagihan '.$exists->bill_number.'. Satu invoice supplier hanya boleh ditagih sekali.'], 422));
+            abort(response()->json(['success' => false, 'message' => 'No. invoice supplier '.$invoiceNumber.' is already recorded on bill '.$exists->bill_number.'. A supplier invoice can only be billed once.'], 422));
         }
     }
 
@@ -655,10 +655,10 @@ class SupplierBillController extends Controller
         ])->findOrFail($id);
 
         if (! in_array($po->status, self::BILLABLE_PO_STATUSES, true)) {
-            abort(response()->json(['success' => false, 'message' => 'PO harus sudah Approved untuk bisa ditagih.'], 422));
+            abort(response()->json(['success' => false, 'message' => 'The PO must be Approved before it can be billed.'], 422));
         }
         if (! $po->supplier_id) {
-            abort(response()->json(['success' => false, 'message' => 'PO belum tertaut ke master Supplier. Tautkan supplier di PO dulu.'], 422));
+            abort(response()->json(['success' => false, 'message' => 'The PO is not linked to a Supplier master record. Link the supplier on the PO first.'], 422));
         }
 
         return $po;
@@ -680,7 +680,7 @@ class SupplierBillController extends Controller
             'receipt_rate' => $item->receiptRate($item->billedQty() - (int) ($own[$item->id] ?? 0), $item->billableQty() + (int) ($own[$item->id] ?? 0)),
             'project_label' => ($request = $item->goodsRequest()) && $request->isForProject()
                 ? ($request->project?->project_number.' — '.$request->project?->project_name)
-                : 'Stok / Internal',
+                : 'Stock / Internal',
         ]);
     }
 

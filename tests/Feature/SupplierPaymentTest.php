@@ -164,7 +164,7 @@ class SupplierPaymentTest extends TestCase
         $this->actingAs($this->staff)->get(route('supplier-payment.show', $id))->assertOk()->assertSee('INV-A');
         $this->actingAs($this->staff)->get(route('supplier-payment.edit', $usdPayment))->assertOk();
         $this->actingAs($this->staff)->getJson(route('supplier-payment.data', ['status' => 'posted']))->assertOk()->assertJsonPath('recordsFiltered', 1);
-        $this->actingAs($this->admin)->get(route('supplier-bill.show', $a->id))->assertOk()->assertSee('Riwayat Pembayaran');
+        $this->actingAs($this->admin)->get(route('supplier-bill.show', $a->id))->assertOk()->assertSee('Payment History');
     }
 
     public function test_direct_purchase_approval_creates_verified_bill(): void

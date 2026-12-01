@@ -31,9 +31,9 @@
         <h1 class="page-header-title">{{ $mr ? 'Handover '.$mr->request_number : 'Material Handover' }}</h1>
         <p class="page-header-sub">
             @if($mr)
-                Isi qty yang diserahkan. Barang langsung keluar dari stok dan tidak bisa dibatalkan.
+                Enter the quantities handed over. Goods are issued from stock immediately and cannot be undone.
             @else
-                Pilih Material Request yang sudah disetujui.
+                Select an approved Material Request.
             @endif
         </p>
     </div>

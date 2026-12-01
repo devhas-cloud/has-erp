@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Estimasi PL')
-@section('page-title', 'Estimasi Perhitungan Pendapatan')
+@section('title', 'Profit Estimates')
+@section('page-title', 'Profit Estimates')
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Estimasi PL</h1>
-        <p class="page-header-sub">Estimasi Perhitungan Pendapatan (profit &amp; loss) per quotation</p>
+        <h1 class="page-header-title">Profit Estimates</h1>
+        <p class="page-header-sub">Estimated profit &amp; loss per quotation</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <a href="{{ route('profit-estimate.create') }}" class="btn-accent">
             <i class="fa fa-plus"></i>
-            <span>Buat Estimasi PL</span>
+            <span>New Profit Estimate</span>
         </a>
     </div>
     @endif
@@ -21,7 +21,7 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-chart-line me-2" style="color:var(--accent)"></i>Daftar Estimasi PL</span>
+        <span><i class="fa-solid fa-chart-line me-2" style="color:var(--accent)"></i>Profit Estimate List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
@@ -29,14 +29,14 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>Nomor Quotation</th>
+                        <th>Quotation No.</th>
                         <th>Project / Company</th>
-                        <th>Tanggal</th>
-                        <th class="text-end">Nilai Real Project</th>
-                        <th class="text-end">Total Biaya</th>
+                        <th>Date</th>
+                        <th class="text-end">Real Project Value</th>
+                        <th class="text-end">Total Costs</th>
                         <th class="text-end">Real Profit</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:160px">Aksi</th>
+                        <th class="text-center" style="width:160px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -79,7 +79,7 @@ function initPlTable() {
                     btn += '<a href="' + plShowUrl.replace('__ID__', id) + '" class="btn-icon" title="Detail"><i class="fa fa-eye"></i></a>';
                     btn += '<a href="' + plPdfUrl.replace('__ID__', id) + '" target="_blank" class="btn-icon" title="View PDF"><i class="fa fa-file-pdf"></i></a>';
                     if (plCanUpdate) btn += '<a href="' + plEditUrl.replace('__ID__', id) + '" class="btn-icon" title="Edit"><i class="fa fa-pen"></i></a>';
-                    if (plCanDelete) btn += '<button class="btn-icon" title="Hapus" onclick="deletePl(' + id + ')"><i class="fa fa-trash"></i></button>';
+                    if (plCanDelete) btn += '<button class="btn-icon" title="Delete" onclick="deletePl(' + id + ')"><i class="fa fa-trash"></i></button>';
                     btn += '</div>';
                     return btn;
                 }
@@ -90,12 +90,12 @@ function initPlTable() {
 
 function deletePl(id) {
     Swal.fire({
-        title: 'Hapus Estimasi PL?',
-        text: 'Estimasi PL #' + id + ' akan dihapus permanen.',
+        title: 'Delete Profit Estimate?',
+        text: 'Profit Estimate #' + id + ' will be permanently deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.ajax({
@@ -103,10 +103,10 @@ function deletePl(id) {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
         }).done(function(res) {
-            toastr.success(res.message || 'Estimasi PL dihapus.');
+            toastr.success(res.message || 'Profit estimate deleted.');
             plTable.ajax.reload();
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete.');
         });
     });
 }

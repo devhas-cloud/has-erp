@@ -154,7 +154,7 @@ class CustomerReceiptTest extends TestCase
         $invoice = $this->invoice();
         $receipt = $this->draft($invoice);
         $this->actingAs($this->staff)->postJson(route('customer-receipt.store'), $this->payload($invoice))
-            ->assertStatus(422)->assertJsonPath('message', 'Invoice '.$invoice->invoice_number.' sudah dicatat di penerimaan '.$receipt->receipt_number.' (Draft).');
+            ->assertStatus(422)->assertJsonPath('message', 'Invoice '.$invoice->invoice_number.' is already recorded on receipt '.$receipt->receipt_number.' (Draft).');
 
         // Invoice dengan penerimaan aktif tidak muncul di pilihan.
         $ids = collect($this->actingAs($this->staff)->getJson(route('customer-receipt.open-invoices'))->assertOk()->json('results'))->pluck('id');
@@ -190,7 +190,7 @@ class CustomerReceiptTest extends TestCase
 
         // Detail invoice merujuk ke Penerimaan Customer (satu istilah).
         $this->actingAs($this->approver)->get(route('invoice.show', $invoice->id))->assertOk()
-            ->assertSee('Riwayat Penerimaan Customer')
+            ->assertSee('Customer Receipt History')
             ->assertSee(route('customer-receipt.show', $receipt->id), false)
             ->assertDontSee('Penerimaan Pembayaran');
 
@@ -230,7 +230,7 @@ class CustomerReceiptTest extends TestCase
         $receipt = $this->draft($invoice);
 
         $this->actingAs($this->approver)->postJson(route('invoice.cancel', $invoice->id), ['cancel_reason' => 'Batal'])
-            ->assertStatus(422)->assertJsonPath('message', 'Invoice ini sedang dicatat di penerimaan '.$receipt->receipt_number.'. Hapus draft penerimaan itu dulu.');
+            ->assertStatus(422)->assertJsonPath('message', 'This invoice is recorded on receipt '.$receipt->receipt_number.'. Delete that receipt draft first.');
 
         $this->actingAs($this->staff)->deleteJson(route('customer-receipt.destroy', $receipt->id))->assertOk();
         $this->actingAs($this->approver)->postJson(route('invoice.cancel', $invoice->id), ['cancel_reason' => 'Batal'])->assertOk();
@@ -261,7 +261,7 @@ class CustomerReceiptTest extends TestCase
             ->assertJsonPath('status_counts.draft', 1);
         $this->actingAs($this->viewer)->get(route('customer-receipt.show', $receipt->id))->assertOk()
             ->assertSee($invoice->invoice_number)->assertDontSee('Posting Penerimaan');
-        $this->actingAs($this->approver)->get(route('customer-receipt.show', $receipt->id))->assertOk()->assertSee('Posting Penerimaan');
+        $this->actingAs($this->approver)->get(route('customer-receipt.show', $receipt->id))->assertOk()->assertSee('Post Receipt');
         $this->actingAs($this->staff)->get(route('customer-receipt.edit', $receipt->id))->assertOk();
 
         $other = $this->invoice();

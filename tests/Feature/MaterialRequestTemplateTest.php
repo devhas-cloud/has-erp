@@ -122,7 +122,7 @@ class MaterialRequestTemplateTest extends TestCase
         $this->actingAs($this->viewer)->deleteJson(route('material-request.template-destroy', $id))->assertForbidden();
 
         $this->actingAs($this->user)->get(route('material-request.create'))->assertOk()
-            ->assertSee('Ambil dari Template')->assertSee('Simpan sebagai Template');
+            ->assertSee('Take from Template')->assertSee('Save as Template');
     }
 
     public function test_product_picker_search_is_paginated_and_filtered(): void

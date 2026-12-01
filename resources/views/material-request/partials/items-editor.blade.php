@@ -131,7 +131,7 @@
                             <option value="25">25</option>
                             <option value="50">50</option>
                         </select>
-                        per halaman
+                        per page
                     </div>
                     <nav><ul class="pagination pagination-sm mb-0 mr-pp-pager" id="mr-pp-pager"></ul></nav>
                 </div>

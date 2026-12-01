@@ -16,8 +16,8 @@
     };
 @endphp
 
-@section('title', 'Estimasi PL '.($q?->quotation_number ?? '#'.$estimate->id))
-@section('page-title', 'Detail Estimasi PL')
+@section('title', 'Profit Estimate '.($q?->quotation_number ?? '#'.$estimate->id))
+@section('page-title', 'Profit Estimate Details')
 
 @section('styles')
 <style>
@@ -41,11 +41,11 @@
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Estimasi PL &mdash; {{ $q?->quotation_number ?? 'Quotation #'.$estimate->quotation_id }}</h1>
+        <h1 class="page-header-title">Profit Estimate &mdash; {{ $q?->quotation_number ?? 'Quotation #'.$estimate->quotation_id }}</h1>
         <p class="page-header-sub">{{ $estimate->project_name ?? '—' }} &middot; {{ PL::formatDateId($estimate->date) }}</p>
     </div>
     <div class="page-header-actions">
-        <a href="{{ route('profit-estimate.index') }}" class="btn btn-secondary btn-sm"><i class="fa fa-arrow-left me-1"></i> Kembali</a>
+        <a href="{{ route('profit-estimate.index') }}" class="btn btn-secondary btn-sm"><i class="fa fa-arrow-left me-1"></i> Back</a>
         @if($q)
             <a href="{{ route('quotation.show', $q->id) }}" class="btn btn-secondary btn-sm"><i class="fa fa-file-invoice me-1"></i> Quotation</a>
         @endif
@@ -56,16 +56,16 @@
 @if($estimate->is_outdated)
 <div class="alert alert-warning" style="font-size:13px">
     <i class="fa fa-triangle-exclamation me-1"></i>
-    <strong>Outdated.</strong> Quotation sumber berubah pada {{ $estimate->outdated_at?->format('d/m/Y H:i') }}.
+    <strong>Outdated.</strong> The source quotation changed on {{ $estimate->outdated_at?->format('d/m/Y H:i') }}.
     @if($currentQuotation && $currentQuotation->id !== $estimate->quotation_id)
-        Quotation sudah direvisi menjadi versi {{ $currentQuotation->version }} ({{ $currentQuotation->quotation_number }}).
+        The quotation has been revised to version {{ $currentQuotation->version }} ({{ $currentQuotation->quotation_number }}).
         @if($currentQuotation->profitEstimate)
-            <a href="{{ route('profit-estimate.show', $currentQuotation->profitEstimate->id) }}">Lihat PL versi terbaru</a>.
+            <a href="{{ route('profit-estimate.show', $currentQuotation->profitEstimate->id) }}">View the latest version's estimate</a>.
         @elseif($canCreate)
-            <a href="{{ route('profit-estimate.create', ['quotation_id' => $currentQuotation->id]) }}">Buat PL untuk versi terbaru</a> (input manual akan disalin dari PL ini).
+            <a href="{{ route('profit-estimate.create', ['quotation_id' => $currentQuotation->id]) }}">Create an estimate for the latest version</a> (manual inputs will be copied from this estimate).
         @endif
     @elseif($canCreate)
-        Klik <strong>Sinkronkan</strong> untuk membuka form yang diisi ulang dari quotation (nilai dan daftar item); vendor/amount item, koreksi HPP, biaya, persentase, dan kurs dipertahankan.
+        Click <strong>Sync</strong> to open the form refilled from the quotation (values and item list); item vendor/amount, COGS corrections, costs, percentages and exchange rates are kept.
     @endif
 </div>
 @endif
@@ -79,43 +79,43 @@
     </span>
     <div class="spacer"></div>
     @if($estimate->is_outdated && $canCreate && (! $currentQuotation || $currentQuotation->id === $estimate->quotation_id))
-        <a href="{{ route('profit-estimate.sync', $estimate->id) }}" class="btn btn-primary btn-sm"><i class="fa fa-rotate me-1"></i> Sinkronkan</a>
+        <a href="{{ route('profit-estimate.sync', $estimate->id) }}" class="btn btn-primary btn-sm"><i class="fa fa-rotate me-1"></i> Sync</a>
     @endif
     @if($canUpdate)
         <a href="{{ route('profit-estimate.edit', $estimate->id) }}" class="btn btn-secondary btn-sm"><i class="fa fa-pen me-1"></i> Edit</a>
     @endif
     @if($canDelete)
-        <button type="button" class="btn btn-danger btn-sm" onclick="deletePl()"><i class="fa fa-trash me-1"></i> Hapus</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deletePl()"><i class="fa fa-trash me-1"></i> Delete</button>
     @endif
 </div>
 
 <div class="row g-3">
     <div class="col-lg-6">
          <div class="card-custom pl-card">
-            <div class="card-header-custom"><span><i class="fa-solid fa-money-bill-transfer me-2" style="color:var(--accent)"></i>Kurs (snapshot)</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-money-bill-transfer me-2" style="color:var(--accent)"></i>Exchange Rates (snapshot)</span></div>
             <div class="card-body-custom">
                 <table class="info-table w-100">
                     @forelse($rates as $code => $rate)
-                        <tr><td>Kurs {{ $code }}</td><td>{{ PL::formatMoney($rate) }}</td></tr>
+                        <tr><td>Rate {{ $code }}</td><td>{{ PL::formatMoney($rate) }}</td></tr>
                     @empty
-                        <tr><td colspan="2" style="color:var(--text-muted)">Tidak ada kurs tersimpan.</td></tr>
+                        <tr><td colspan="2" style="color:var(--text-muted)">No exchange rates saved.</td></tr>
                     @endforelse
                 </table>
             </div>
         </div>
 
         <div class="card-custom pl-card">
-            <div class="card-header-custom"><span><i class="fa-solid fa-coins me-2" style="color:var(--accent)"></i>Nilai Project</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-coins me-2" style="color:var(--accent)"></i>Project Value</span></div>
             <div class="card-body-custom p-2">
                 <table class="w-100 pl-summary">
                     <tr><td class="k">Project / Company</td><td class="v">{{ $estimate->project_name ?? '—' }}</td></tr>
-                    <tr><td class="k">Nilai Awal</td><td class="v">{{ PL::formatMoney($estimate->nilai_awal) }}</td></tr>
+                    <tr><td class="k">Initial Value</td><td class="v">{{ PL::formatMoney($estimate->nilai_awal) }}</td></tr>
                     <tr><td class="k">PPN</td><td class="v">{{ PL::formatMoney($estimate->ppn_amount) }}</td></tr>
                     <tr><td class="k">Sub Total I</td><td class="v">{{ PL::formatMoney($estimate->subtotal_1) }}</td></tr>
                     <tr><td class="k">Discount</td><td class="v">{{ PL::formatMoney($estimate->discount_amount) }}</td></tr>
                     <tr><td class="k">Sub Total II</td><td class="v">{{ PL::formatMoney($estimate->subtotal_2) }}</td></tr>
-                    <tr><td class="k">Referen {{ number_format($estimate->referral_percent, 2) }}%</td><td class="v">{{ PL::formatMoney($estimate->referral_amount) }}</td></tr>
-                    <tr class="total"><td class="k">Nilai Real Project</td><td class="v">{{ PL::formatMoney($estimate->real_project_value) }}</td></tr>
+                    <tr><td class="k">Referral {{ number_format($estimate->referral_percent, 2) }}%</td><td class="v">{{ PL::formatMoney($estimate->referral_amount) }}</td></tr>
+                    <tr class="total"><td class="k">Real Project Value</td><td class="v">{{ PL::formatMoney($estimate->real_project_value) }}</td></tr>
                 </table>
             </div>
         </div>
@@ -123,7 +123,7 @@
     <div class="col-lg-6">
 
         <div class="card-custom pl-card">
-            <div class="card-header-custom"><span><i class="fa-solid fa-list me-2" style="color:var(--accent)"></i>Daftar Item</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-list me-2" style="color:var(--accent)"></i>Item List</span></div>
             <div class="card-body-custom p-2">
                 <table class="table table-custom align-middle mb-0">
                     <thead><tr><th>Item</th><th class="text-center" style="width:90px">Qty</th><th style="width:140px">Vendor</th><th class="text-end" style="width:130px">Amount</th><th class="text-end" style="width:130px">Rp</th></tr></thead>
@@ -137,7 +137,7 @@
                             <td class="num">{{ PL::formatMoney($l->amount_idr) }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="text-center" style="color:var(--text-muted)">Belum ada item.</td></tr>
+                        <tr><td colspan="5" class="text-center" style="color:var(--text-muted)">No items yet.</td></tr>
                     @endforelse
                     </tbody>
                 </table>
@@ -147,19 +147,19 @@
 </div>
 
 <div class="card-custom pl-card">
-    <div class="card-header-custom"><span><i class="fa-solid fa-table me-2" style="color:var(--accent)"></i>Biaya</span></div>
+    <div class="card-header-custom"><span><i class="fa-solid fa-table me-2" style="color:var(--accent)"></i>Costs</span></div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
             <table class="table table-custom align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Deskripsi</th>
+                        <th>Description</th>
                         @foreach($fx as $code)<th class="text-end" style="width:140px">{{ $code }}</th>@endforeach
                         <th class="text-end" style="width:170px">Rp</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr style="background:var(--bg)"><td colspan="{{ 2 + count($fx) }}" style="font-weight:700">Harga Pokok Product (FOB, TT)</td></tr>
+                    <tr style="background:var(--bg)"><td colspan="{{ 2 + count($fx) }}" style="font-weight:700">Cost of Goods (FOB, TT)</td></tr>
                     @foreach($estimate->linesOf(PL::SECTION_HPP) as $l)
                         <tr>
                             <td style="padding-left:24px">{{ $l->vendor ?: $l->label }}
@@ -169,17 +169,17 @@
                             <td class="num">{{ PL::formatMoney($l->amount_idr) }}</td>
                         </tr>
                     @endforeach
-                    <tr style="background:var(--bg)"><td colspan="{{ 2 + count($fx) }}" style="font-weight:700">Operasional Cost &mdash; 1. Yang Telah Dikeluarkan</td></tr>
+                    <tr style="background:var(--bg)"><td colspan="{{ 2 + count($fx) }}" style="font-weight:700">Operating Costs &mdash; 1. Already Incurred</td></tr>
                     @foreach($estimate->linesOf(PL::SECTION_COST_SPENT) as $l)
                         <tr>
                             <td style="padding-left:24px">{{ chr(97 + $loop->index) }}. {{ $l->label }}
-                                @if($l->percent !== null)<span style="font-size:11px;color:var(--text-muted)">({{ number_format($l->percent, 2) }}% dari HPP non-IDR)</span>@endif
+                                @if($l->percent !== null)<span style="font-size:11px;color:var(--text-muted)">({{ number_format($l->percent, 2) }}% of non-IDR COGS)</span>@endif
                             </td>
                             @foreach($fx as $code)<td class="num">{{ $l->currency === $code ? $money($l->amount, $code) : '' }}</td>@endforeach
                             <td class="num">{{ PL::formatMoney($l->amount_idr) }}</td>
                         </tr>
                     @endforeach
-                    <tr style="background:var(--bg)"><td colspan="{{ 2 + count($fx) }}" style="font-weight:700">Operasional Cost &mdash; 2. Yang Akan Dikeluarkan</td></tr>
+                    <tr style="background:var(--bg)"><td colspan="{{ 2 + count($fx) }}" style="font-weight:700">Operating Costs &mdash; 2. To Be Incurred</td></tr>
                     @foreach($estimate->linesOf(PL::SECTION_COST_PLANNED) as $l)
                         <tr>
                             <td style="padding-left:24px">{{ $l->label }}</td>
@@ -193,7 +193,7 @@
                         <td class="num">{{ PL::formatMoney($estimate->investment_amount) }}</td>
                     </tr>
                     <tr style="background:var(--accent-soft);color:var(--accent);font-weight:700">
-                        <td>Total Biaya Yang Dikeluarkan</td>
+                        <td>Total Costs Incurred</td>
                         @foreach($fx as $code)
                             <td class="num">{{ $money($estimate->lines->where('section', '!=', PL::SECTION_PRODUCT)->where('currency', $code)->sum('amount'), $code) }}</td>
                         @endforeach
@@ -208,12 +208,12 @@
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card-custom pl-card">
-            <div class="card-header-custom"><span><i class="fa-solid fa-calculator me-2" style="color:var(--accent)"></i>Ringkasan Profit</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-calculator me-2" style="color:var(--accent)"></i>Profit Summary</span></div>
             <div class="card-body-custom p-2">
                 <table class="w-100 pl-summary">
-                    <tr><td class="k">Nilai Real Project</td><td class="v">{{ PL::formatMoney($estimate->real_project_value) }}</td><td></td></tr>
-                    <tr><td class="k">Nilai Biaya Yang Dikeluarkan</td><td class="v">{{ PL::formatMoney($estimate->total_cost) }}</td><td></td></tr>
-                    <tr class="{{ $estimate->estimated_profit >= 0 ? 'profit' : 'loss' }}"><td class="k">Estimasi Nilai Profit</td><td class="v">{{ PL::formatMoney($estimate->estimated_profit) }}</td><td class="v">{{ number_format($estimate->profit_percent, 2) }} %</td></tr>
+                    <tr><td class="k">Real Project Value</td><td class="v">{{ PL::formatMoney($estimate->real_project_value) }}</td><td></td></tr>
+                    <tr><td class="k">Total Costs Incurred</td><td class="v">{{ PL::formatMoney($estimate->total_cost) }}</td><td></td></tr>
+                    <tr class="{{ $estimate->estimated_profit >= 0 ? 'profit' : 'loss' }}"><td class="k">Estimated Profit</td><td class="v">{{ PL::formatMoney($estimate->estimated_profit) }}</td><td class="v">{{ number_format($estimate->profit_percent, 2) }} %</td></tr>
                     <tr><td class="k">Fee Marketing {{ number_format($estimate->marketing_fee_percent, 2) }}%</td><td class="v">{{ PL::formatMoney($estimate->marketing_fee_amount) }}</td><td></td></tr>
                     <tr><td class="k">Fee PM {{ number_format($estimate->pm_fee_percent, 2) }}%</td><td class="v">{{ PL::formatMoney($estimate->pm_fee_amount) }}</td><td></td></tr>
                     <tr class="{{ $estimate->real_profit >= 0 ? 'profit' : 'loss' }}"><td class="k">Real Profit</td><td class="v">{{ PL::formatMoney($estimate->real_profit) }}</td><td class="v">{{ number_format($estimate->real_profit_percent, 2) }} %</td></tr>
@@ -223,13 +223,13 @@
     </div>
     <div class="col-lg-5">
         <div class="card-custom pl-card">
-            <div class="card-header-custom"><span><i class="fa-solid fa-signature me-2" style="color:var(--accent)"></i>Tanda Tangan &amp; Catatan</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-signature me-2" style="color:var(--accent)"></i>Signatures &amp; Notes</span></div>
             <div class="card-body-custom">
                 <table class="info-table w-100">
                     <tr><td>Sales Person</td><td>{{ $estimate->sales_person_name ?? '—' }}</td></tr>
                     <tr><td>Finance Dept</td><td>{{ $estimate->finance_name ?? '—' }}</td></tr>
                     <tr><td>Accounting</td><td>{{ $estimate->accounting_name ?? '—' }}</td></tr>
-                    <tr><td>Catatan</td><td>{!! $estimate->notes ? nl2br(e($estimate->notes)) : '—' !!}</td></tr>
+                    <tr><td>Note</td><td>{!! $estimate->notes ? nl2br(e($estimate->notes)) : '—' !!}</td></tr>
                 </table>
             </div>
         </div>
@@ -241,12 +241,12 @@
 <script>
 function deletePl() {
     Swal.fire({
-        title: 'Hapus Estimasi PL?',
-        text: 'Estimasi PL ini akan dihapus permanen.',
+        title: 'Delete Profit Estimate?',
+        text: 'This profit estimate will be permanently deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.ajax({
@@ -257,7 +257,7 @@ function deletePl() {
             toastr.success(res.message || 'Dihapus.');
             setTimeout(function() { window.location.href = '{{ route('profit-estimate.index') }}'; }, 600);
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete.');
         });
     });
 }

@@ -65,7 +65,7 @@ class CurrencyManagementTest extends TestCase
             ->get(route('currency.index'))
             ->assertOk()
             ->assertSee('Currency Management')
-            ->assertSee('Tambah Currency');
+            ->assertSee('Add Currency');
     }
 
     public function test_store_creates_currency(): void
@@ -139,7 +139,7 @@ class CurrencyManagementTest extends TestCase
             ->assertJsonPath('recordsTotal', 3);
 
         $this->assertSame('IDR', $response->json('data.0.name'));
-        $this->assertSame('Ya', $response->json('data.0.is_base_label'));
+        $this->assertSame('Yes', $response->json('data.0.is_base_label'));
         $this->assertSame('18,000.00', $response->json('data.1.rate_formatted'));
     }
 

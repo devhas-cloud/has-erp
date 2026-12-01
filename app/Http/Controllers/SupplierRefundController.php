@@ -104,13 +104,13 @@ class SupplierRefundController extends Controller
         $amount = round((float) $validated['amount'], 2);
         $room = $this->refundRoom($po);
         if ($amount > $room + 0.005) {
-            return response()->json(['success' => false, 'message' => 'Nominal refund melebihi saldo uang muka yang harus dikembalikan ('.$po->currencyCode().' '.SupplierBill::formatMoney($room).').'], 422);
+            return response()->json(['success' => false, 'message' => 'The refund amount exceeds the down payment balance to be returned ('.$po->currencyCode().' '.SupplierBill::formatMoney($room).').'], 422);
         }
 
         $currency = $po->currencyCode();
         $isBase = $currency === Currency::baseName();
         if (! $isBase && empty($validated['exchange_rate'])) {
-            return response()->json(['success' => false, 'message' => 'Kurs '.$currency.' wajib diisi untuk refund valas.'], 422);
+            return response()->json(['success' => false, 'message' => 'The '.$currency.' exchange rate is required for a foreign-currency refund.'], 422);
         }
         $rate = $isBase ? 1.0 : (float) $validated['exchange_rate'];
 
@@ -134,7 +134,7 @@ class SupplierRefundController extends Controller
 
         $this->log($refund, 'create_supplier_refund', 'dibuat (draft)');
 
-        return response()->json(['success' => true, 'message' => 'Refund '.$refund->refund_number.' disimpan sebagai draft.', 'id' => $refund->id]);
+        return response()->json(['success' => true, 'message' => 'Refund '.$refund->refund_number.' saved as draft.', 'id' => $refund->id]);
     }
 
     public function edit($id)
@@ -142,7 +142,7 @@ class SupplierRefundController extends Controller
         $refund = SupplierRefund::with('purchaseOrder.supplier')->findOrFail($id);
         if (! $refund->isDraft()) {
             return redirect()->route('supplier-refund.show', $refund->id)
-                ->with('error', 'Hanya refund Draft yang bisa diedit.');
+                ->with('error', 'Only Draft refunds can be edited.');
         }
 
         $po = $this->loadPurchaseOrder($refund->purchase_order_id);
@@ -161,7 +161,7 @@ class SupplierRefundController extends Controller
     {
         $refund = SupplierRefund::findOrFail($id);
         if (! $refund->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Hanya refund Draft yang bisa diedit.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Draft refunds can be edited.'], 422);
         }
 
         $validated = $this->validateRefund($request, false);
@@ -169,13 +169,13 @@ class SupplierRefundController extends Controller
         $amount = round((float) $validated['amount'], 2);
         $room = $this->refundRoom($po, $refund->id);
         if ($amount > $room + 0.005) {
-            return response()->json(['success' => false, 'message' => 'Nominal refund melebihi saldo uang muka yang harus dikembalikan ('.$po->currencyCode().' '.SupplierBill::formatMoney($room).').'], 422);
+            return response()->json(['success' => false, 'message' => 'The refund amount exceeds the down payment balance to be returned ('.$po->currencyCode().' '.SupplierBill::formatMoney($room).').'], 422);
         }
 
         $currency = $po->currencyCode();
         $isBase = $currency === Currency::baseName();
         if (! $isBase && empty($validated['exchange_rate'])) {
-            return response()->json(['success' => false, 'message' => 'Kurs '.$currency.' wajib diisi untuk refund valas.'], 422);
+            return response()->json(['success' => false, 'message' => 'The '.$currency.' exchange rate is required for a foreign-currency refund.'], 422);
         }
         $rate = $isBase ? 1.0 : (float) $validated['exchange_rate'];
         $received = round($amount * $rate, 2);
@@ -193,7 +193,7 @@ class SupplierRefundController extends Controller
 
         $this->log($refund, 'update_supplier_refund', 'diubah (draft)');
 
-        return response()->json(['success' => true, 'message' => 'Draft refund '.$refund->refund_number.' diperbarui.', 'id' => $refund->id]);
+        return response()->json(['success' => true, 'message' => 'Refund draft '.$refund->refund_number.' updated.', 'id' => $refund->id]);
     }
 
     public function show($id)
@@ -211,46 +211,46 @@ class SupplierRefundController extends Controller
     {
         $refund = SupplierRefund::findOrFail($id);
         if (! $refund->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Hanya refund Draft yang bisa dihapus. Refund Posted dibatalkan lewat Void.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Draft refunds can be deleted. Posted refunds are cancelled via Void.'], 422);
         }
 
         $refund->documents()->get()->each->delete();
         $refund->delete();
 
-        return response()->json(['success' => true, 'message' => 'Draft refund dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Refund draft deleted.']);
     }
 
     public function approve($id): JsonResponse
     {
         $refund = SupplierRefund::findOrFail($id);
         if (! $refund->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Refund ini sudah diposting atau dibatalkan.'], 422);
+            return response()->json(['success' => false, 'message' => 'This refund is already posted or voided.'], 422);
         }
 
         $po = $this->loadPurchaseOrder($refund->purchase_order_id);
         if ($refund->amount > $po->refundDue() + 0.005) {
-            return response()->json(['success' => false, 'message' => 'Nominal refund melebihi saldo uang muka yang harus dikembalikan ('.$refund->currency.' '.SupplierBill::formatMoney($po->refundDue()).').'], 422);
+            return response()->json(['success' => false, 'message' => 'The refund amount exceeds the down payment balance to be returned ('.$refund->currency.' '.SupplierBill::formatMoney($po->refundDue()).').'], 422);
         }
 
         $refund->update($this->fxAttributes($po, $refund->amount, $refund->amount_base) + ['status' => SupplierRefund::STATUS_POSTED, 'posted_by' => Auth::id(), 'posted_at' => now()]);
         $this->log($refund, 'post_supplier_refund', 'diposting');
 
-        return response()->json(['success' => true, 'message' => 'Refund '.$refund->refund_number.' diposting — saldo uang muka PO berkurang.']);
+        return response()->json(['success' => true, 'message' => 'Refund '.$refund->refund_number.' posted — the PO down payment balance was reduced.']);
     }
 
     public function void(Request $request, $id): JsonResponse
     {
         $refund = SupplierRefund::findOrFail($id);
         if ($refund->status !== SupplierRefund::STATUS_POSTED) {
-            return response()->json(['success' => false, 'message' => 'Hanya refund Posted yang bisa di-void. Draft cukup dihapus.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Posted refunds can be voided. Drafts can simply be deleted.'], 422);
         }
 
-        $validated = $request->validate(['void_reason' => 'required|string|max:1000'], ['void_reason.required' => 'Alasan void wajib diisi.']);
+        $validated = $request->validate(['void_reason' => 'required|string|max:1000'], ['void_reason.required' => 'A void reason is required.']);
 
         $refund->update(['status' => SupplierRefund::STATUS_VOID, 'void_reason' => $validated['void_reason'], 'voided_by' => Auth::id(), 'voided_at' => now()]);
         $this->log($refund, 'void_supplier_refund', 'di-void: '.$validated['void_reason']);
 
-        return response()->json(['success' => true, 'message' => 'Refund di-void. PO kembali berstatus Menunggu Refund.']);
+        return response()->json(['success' => true, 'message' => 'Refund voided. The PO is back to Awaiting Refund.']);
     }
 
     /**
@@ -294,8 +294,8 @@ class SupplierRefundController extends Controller
         }
 
         return $request->validate($rules, [
-            'refund_date.before_or_equal' => 'Tanggal refund tidak boleh melebihi hari ini.',
-            'reference_number.required_unless' => 'No. referensi wajib diisi untuk transfer / giro.',
+            'refund_date.before_or_equal' => 'The refund date cannot be after today.',
+            'reference_number.required_unless' => 'A reference no. is required for transfer / giro.',
         ]);
     }
 

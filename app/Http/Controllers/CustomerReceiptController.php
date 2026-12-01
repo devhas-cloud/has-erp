@@ -144,7 +144,7 @@ class CustomerReceiptController extends Controller
 
         $this->log($receipt, 'create_customer_receipt', 'dibuat (draft)');
 
-        return response()->json(['success' => true, 'message' => 'Penerimaan '.$receipt->receipt_number.' disimpan sebagai draft.', 'id' => $receipt->id]);
+        return response()->json(['success' => true, 'message' => 'Receipt '.$receipt->receipt_number.' saved as draft.', 'id' => $receipt->id]);
     }
 
     public function show($id)
@@ -160,7 +160,7 @@ class CustomerReceiptController extends Controller
     public function edit($id)
     {
         $receipt = CustomerReceipt::with('invoice.project.company', 'invoice.billingTerm')->findOrFail($id);
-        abort_unless($receipt->isDraft(), 403, 'Hanya penerimaan Draft yang bisa diubah.');
+        abort_unless($receipt->isDraft(), 403, 'Only Draft receipts can be edited.');
 
         return view('customer-receipt.form', [
             'receipt' => $receipt,
@@ -173,31 +173,31 @@ class CustomerReceiptController extends Controller
     {
         $receipt = CustomerReceipt::findOrFail($id);
         if (! $receipt->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Hanya penerimaan Draft yang bisa diubah.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Draft receipts can be edited.'], 422);
         }
 
         $validated = $this->validateReceipt($request);
         if ((int) $validated['invoice_id'] !== (int) $receipt->invoice_id) {
-            return response()->json(['success' => false, 'message' => 'Invoice penerimaan tidak bisa diganti. Hapus draft ini dan buat penerimaan baru.'], 422);
+            return response()->json(['success' => false, 'message' => 'The receipt invoice cannot be changed. Delete this draft and create a new receipt.'], 422);
         }
         $invoice = $this->receivableInvoice($receipt->invoice_id, $receipt->id);
 
         $receipt->update($this->attributes($validated, $invoice));
 
-        return response()->json(['success' => true, 'message' => 'Penerimaan '.$receipt->receipt_number.' diperbarui.', 'id' => $receipt->id]);
+        return response()->json(['success' => true, 'message' => 'Receipt '.$receipt->receipt_number.' updated.', 'id' => $receipt->id]);
     }
 
     public function destroy($id): JsonResponse
     {
         $receipt = CustomerReceipt::findOrFail($id);
         if (! $receipt->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Hanya penerimaan Draft yang bisa dihapus. Penerimaan Posted dibatalkan lewat Void.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Draft receipts can be deleted. Posted receipts are cancelled via Void.'], 422);
         }
 
         $receipt->documents()->get()->each->delete();
         $receipt->delete();
 
-        return response()->json(['success' => true, 'message' => 'Draft penerimaan dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Receipt draft deleted.']);
     }
 
     /**
@@ -207,13 +207,13 @@ class CustomerReceiptController extends Controller
     {
         $receipt = CustomerReceipt::findOrFail($id);
         if (! $receipt->isDraft()) {
-            return response()->json(['success' => false, 'message' => 'Penerimaan ini sudah diposting atau dibatalkan.'], 422);
+            return response()->json(['success' => false, 'message' => 'This receipt is already posted or voided.'], 422);
         }
 
         DB::transaction(function () use ($receipt) {
             $invoice = Invoice::lockForUpdate()->findOrFail($receipt->invoice_id);
             if (! $invoice->canRecordPayment()) {
-                abort(response()->json(['success' => false, 'message' => 'Invoice '.$invoice->invoice_number.' sudah tidak menunggu pembayaran ('.$invoice->status_label.').'], 422));
+                abort(response()->json(['success' => false, 'message' => 'Invoice '.$invoice->invoice_number.' is no longer awaiting payment ('.$invoice->status_label.').'], 422));
             }
 
             // Nominal mengikuti total invoice terbaru (customer selalu membayar pas).
@@ -235,17 +235,17 @@ class CustomerReceiptController extends Controller
 
         $this->log($receipt, 'post_customer_receipt', 'diposting');
 
-        return response()->json(['success' => true, 'message' => 'Penerimaan '.$receipt->receipt_number.' diposting — invoice '.$receipt->invoice->invoice_number.' Lunas.']);
+        return response()->json(['success' => true, 'message' => 'Receipt '.$receipt->receipt_number.' posted — invoice '.$receipt->invoice->invoice_number.' is Paid.']);
     }
 
     public function void(Request $request, $id): JsonResponse
     {
         $receipt = CustomerReceipt::with('invoice')->findOrFail($id);
         if (! $receipt->isPosted()) {
-            return response()->json(['success' => false, 'message' => 'Hanya penerimaan Posted yang bisa di-void. Draft cukup dihapus.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only Posted receipts can be voided. Drafts can simply be deleted.'], 422);
         }
 
-        $validated = $request->validate(['void_reason' => 'required|string|max:1000'], ['void_reason.required' => 'Alasan void wajib diisi.']);
+        $validated = $request->validate(['void_reason' => 'required|string|max:1000'], ['void_reason.required' => 'A void reason is required.']);
 
         DB::transaction(function () use ($receipt, $validated) {
             $receipt->update([
@@ -266,7 +266,7 @@ class CustomerReceiptController extends Controller
 
         $this->log($receipt, 'void_customer_receipt', 'di-void: '.$validated['void_reason']);
 
-        return response()->json(['success' => true, 'message' => 'Penerimaan di-void. Invoice '.$receipt->invoice->invoice_number.' kembali Belum Dibayar.']);
+        return response()->json(['success' => true, 'message' => 'Receipt voided. Invoice '.$receipt->invoice->invoice_number.' is back to Unpaid.']);
     }
 
     // ── Internal ──
@@ -281,10 +281,10 @@ class CustomerReceiptController extends Controller
             'reference_number' => 'required_unless:method,cash|nullable|string|max:100',
             'notes' => 'nullable|string|max:2000',
         ], [
-            'invoice_id.required' => 'Pilih invoice yang dibayar.',
-            'receipt_date.required' => 'Tanggal terima wajib diisi.',
-            'receipt_date.before_or_equal' => 'Tanggal terima tidak boleh melebihi hari ini.',
-            'reference_number.required_unless' => 'No. referensi wajib diisi untuk transfer / giro.',
+            'invoice_id.required' => 'Select the invoice paid.',
+            'receipt_date.required' => 'The received date is required.',
+            'receipt_date.before_or_equal' => 'The received date cannot be after today.',
+            'reference_number.required_unless' => 'A reference no. is required for transfer / giro.',
         ]);
     }
 
@@ -297,12 +297,12 @@ class CustomerReceiptController extends Controller
         $fail = fn (string $message) => abort(response()->json(['success' => false, 'message' => $message], 422));
 
         if (! $invoice->canRecordPayment()) {
-            $fail('Invoice '.$invoice->invoice_number.' belum Approved atau sudah tidak menunggu pembayaran.');
+            $fail('Invoice '.$invoice->invoice_number.' is not Approved or is no longer awaiting payment.');
         }
 
         $active = $invoice->activeReceipt();
         if ($active && (int) $active->id !== (int) $exceptReceiptId) {
-            $fail('Invoice '.$invoice->invoice_number.' sudah dicatat di penerimaan '.$active->receipt_number.' ('.$active->status_label.').');
+            $fail('Invoice '.$invoice->invoice_number.' is already recorded on receipt '.$active->receipt_number.' ('.$active->status_label.').');
         }
 
         return $invoice;
@@ -332,7 +332,7 @@ class CustomerReceiptController extends Controller
             'invoice_number' => $invoice->invoice_number,
             'company_name' => $project?->company?->account_name,
             'project_label' => $project ? $project->project_number.' — '.$project->project_name : null,
-            'term_label' => ($invoice->noted ?: ($invoice->billingTerm?->name ?? 'Pembayaran')).' ('.Invoice::formatNumber($invoice->percent_payment).'%)',
+            'term_label' => ($invoice->noted ?: ($invoice->billingTerm?->name ?? 'Payment')).' ('.Invoice::formatNumber($invoice->percent_payment).'%)',
             'outside_timeline' => $invoice->isOutsideTimeline(),
             'invoice_date' => $invoice->invoice_date?->format('d/m/Y'),
             'due_date' => $invoice->due_date?->format('d/m/Y'),

@@ -111,14 +111,14 @@ class ProjectBillingTerm extends Model
         if (! $invoice) {
             return $this->isUnlocked()
                 ? ['label' => 'Open', 'style' => 'background:#dcfce7;color:#166534;']
-                : ['label' => 'Terkunci', 'style' => 'background:#f3f4f6;color:#4b5563;'];
+                : ['label' => 'Locked', 'style' => 'background:#f3f4f6;color:#4b5563;'];
         }
 
         return match (true) {
-            $invoice->status === Invoice::STATUS_PAID => ['label' => 'Lunas', 'style' => 'background:#dcfce7;color:#166534;'],
-            $invoice->isApproved() => ['label' => 'Belum Dibayar', 'style' => 'background:#fef3c7;color:#92400e;'],
-            $invoice->approval_status === Invoice::APPROVAL_WAITING_APPROVAL => ['label' => 'Menunggu Approval', 'style' => 'background:#ede9fe;color:#5b21b6;'],
-            $invoice->approval_status === Invoice::APPROVAL_REJECTED => ['label' => 'Ditolak', 'style' => 'background:var(--danger-soft);color:#7f1d1d;'],
+            $invoice->status === Invoice::STATUS_PAID => ['label' => 'Paid', 'style' => 'background:#dcfce7;color:#166534;'],
+            $invoice->isApproved() => ['label' => 'Unpaid', 'style' => 'background:#fef3c7;color:#92400e;'],
+            $invoice->approval_status === Invoice::APPROVAL_WAITING_APPROVAL => ['label' => 'Pending Approval', 'style' => 'background:#ede9fe;color:#5b21b6;'],
+            $invoice->approval_status === Invoice::APPROVAL_REJECTED => ['label' => 'Rejected', 'style' => 'background:var(--danger-soft);color:#7f1d1d;'],
             default => ['label' => 'Draft', 'style' => 'background:var(--info-soft);color:#1e40af;'],
         };
     }

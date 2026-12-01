@@ -28,11 +28,11 @@ use Illuminate\Support\Collection;
 class PayableReport
 {
     public const AGING_BUCKETS = [
-        'current' => 'Belum jatuh tempo',
-        'd1_30' => '1–30 hari',
-        'd31_60' => '31–60 hari',
-        'd61_90' => '61–90 hari',
-        'd90' => '> 90 hari',
+        'current' => 'Not yet due',
+        'd1_30' => '1–30 days',
+        'd31_60' => '31–60 days',
+        'd61_90' => '61–90 days',
+        'd90' => '> 90 days',
     ];
 
     private Carbon $today;
@@ -234,13 +234,13 @@ class PayableReport
             return $weeks >= 8 ? '9_later' : '1_w'.$weeks;
         })->sortKeys()->map(function (Collection $bills, string $key) use ($weekStart) {
             $label = match (true) {
-                $key === '0_overdue' => 'Terlambat',
-                $key === '9_later' => 'Lebih dari 8 minggu',
+                $key === '0_overdue' => 'Overdue',
+                $key === '9_later' => 'More than 8 weeks',
                 default => (function () use ($key, $weekStart) {
                     $w = (int) substr($key, 3);
                     $from = $weekStart->copy()->addWeeks($w);
 
-                    return ($w === 0 ? 'Minggu ini' : ($w === 1 ? 'Minggu depan' : 'Minggu +'.$w)).' ('.$from->format('d/m').'–'.$from->copy()->addDays(6)->format('d/m').')';
+                    return ($w === 0 ? 'This week' : ($w === 1 ? 'Next week' : 'Week +'.$w)).' ('.$from->format('d/m').'–'.$from->copy()->addDays(6)->format('d/m').')';
                 })(),
             };
 

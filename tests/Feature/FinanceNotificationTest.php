@@ -71,13 +71,13 @@ class FinanceNotificationTest extends TestCase
     public function test_page_shows_both_reminders_with_defaults(): void
     {
         $this->actingAs($this->reader)->get(route('finance-notification.index'))->assertOk()
-            ->assertSee('Pengingat Hutang Supplier')->assertSee('Pengingat Piutang Customer')
+            ->assertSee('Supplier Payables Reminder')->assertSee('Customer Receivables Reminder')
             ->assertSee('value="08:05"', false)->assertSee('value="08:10"', false)
             ->assertSee('PT Alpha')->assertSee('lewat 8 hari')
             ->assertDontSee('Simpan Pengaturan')->assertDontSee('Kirim Sekarang');
 
         $this->actingAs($this->manager)->get(route('finance-notification.index'))->assertOk()
-            ->assertSee('Simpan Pengaturan')->assertSee('Kirim Sekarang');
+            ->assertSee('Save Settings')->assertSee('Send Now');
     }
 
     public function test_permissions(): void

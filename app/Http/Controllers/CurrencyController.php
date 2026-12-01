@@ -62,7 +62,7 @@ class CurrencyController extends Controller
                 'rate' => $currency->rate,
                 'rate_formatted' => number_format((float) $currency->rate, 2, '.', ','),
                 'is_base' => (bool) $currency->is_base,
-                'is_base_label' => $currency->isBase() ? 'Ya' : 'Tidak',
+                'is_base_label' => $currency->isBase() ? 'Yes' : 'No',
                 'status' => $currency->status,
                 'description' => $currency->description,
             ];
@@ -83,7 +83,7 @@ class CurrencyController extends Controller
         if ($request->boolean('is_base') && Currency::where('is_base', true)->exists()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Currency base sudah ada. Ubah currency base yang ada terlebih dahulu.',
+                'message' => 'A base currency already exists. Change the existing base currency first.',
             ], 422);
         }
 
@@ -95,7 +95,7 @@ class CurrencyController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Currency '.$currency->name.' berhasil ditambahkan.',
+            'message' => 'Currency '.$currency->name.' added.',
         ]);
     }
 
@@ -120,7 +120,7 @@ class CurrencyController extends Controller
             if (! $request->boolean('is_base') || $request->input('status') !== 'Active') {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Currency base wajib aktif dan tidak dapat diubah menjadi non-base.',
+                    'message' => 'The base currency must be active and cannot be changed to non-base.',
                 ], 422);
             }
 
@@ -132,7 +132,7 @@ class CurrencyController extends Controller
             if ($request->boolean('is_base')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Currency base sudah ada. Ubah currency base yang ada terlebih dahulu.',
+                    'message' => 'A base currency already exists. Change the existing base currency first.',
                 ], 422);
             }
         }
@@ -141,7 +141,7 @@ class CurrencyController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Currency '.$currency->name.' berhasil diupdate.',
+            'message' => 'Currency '.$currency->name.' updated.',
         ]);
     }
 
@@ -152,14 +152,14 @@ class CurrencyController extends Controller
         if ($currency->isBase()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Currency base tidak dapat dihapus.',
+                'message' => 'The base currency cannot be deleted.',
             ], 422);
         }
 
         if (MasterProduct::where('currency_id', $id)->exists()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Currency masih dipakai oleh produk dan tidak dapat dihapus.',
+                'message' => 'The currency is used by products and cannot be deleted.',
             ], 422);
         }
 
@@ -168,7 +168,7 @@ class CurrencyController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Currency '.$name.' berhasil dihapus.',
+            'message' => 'Currency '.$name.' deleted.',
         ]);
     }
 

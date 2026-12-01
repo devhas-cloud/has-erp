@@ -40,9 +40,9 @@
         <h1 class="page-header-title">{{ $isEdit ? 'Edit '.$mr->request_number : 'New Material Request' }}</h1>
         <p class="page-header-sub">
             @if($isEdit && $mr->status === \App\Models\MaterialRequest::STATUS_REJECTED)
-                Perbaiki lalu simpan — Material Request akan diajukan ulang untuk approval.
+                Fix it and save — the Material Request will be resubmitted for approval.
             @else
-                Material yang dibutuhkan project untuk produksi. Disimpan langsung diajukan untuk approval.
+                Materials the project needs for production. Saving submits it for approval directly.
             @endif
         </p>
     </div>
@@ -54,7 +54,7 @@
 </div>
 
 @if($isEdit && $mr->reject_reason)
-<div class="alert alert-danger py-2" style="font-size:13px"><i class="fa fa-circle-xmark me-1"></i>Ditolak: {{ $mr->reject_reason }}</div>
+<div class="alert alert-danger py-2" style="font-size:13px"><i class="fa fa-circle-xmark me-1"></i>Rejected: {{ $mr->reject_reason }}</div>
 @endif
 
 <div class="row g-3">
@@ -120,7 +120,7 @@
                 </button>
                 @if($canCreate)
                 <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-2" onclick="mrOpenSaveTemplate()">
-                    <i class="fa fa-floppy-disk me-1"></i> Simpan sebagai Template
+                    <i class="fa fa-floppy-disk me-1"></i> Save as Template
                 </button>
                 @endif
                 <div style="font-size:11px;color:var(--text-muted);margin-top:8px">Units follow the master product. Once approved, the warehouse hands over the materials via Material Handover.</div>

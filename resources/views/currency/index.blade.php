@@ -27,13 +27,13 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">Currency Management</h1>
-        <p class="page-header-sub">Kelola mata uang dan nilai kurs konversi</p>
+        <p class="page-header-sub">Manage currencies and exchange rates</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <button type="button" class="btn-accent" onclick="openCreateModal()">
             <i class="fa fa-plus"></i>
-            <span>Tambah Currency</span>
+            <span>Add Currency</span>
         </button>
     </div>
     @endif
@@ -41,7 +41,7 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-money-bill me-2" style="color:var(--accent)"></i>Daftar Mata Uang</span>
+        <span><i class="fa-solid fa-money-bill me-2" style="color:var(--accent)"></i>Currency List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
@@ -49,12 +49,12 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>Nama</th>
-                        <th>Simbol</th>
-                        <th>Nilai Kurs (Rate)</th>
+                        <th>Name</th>
+                        <th>Symbol</th>
+                        <th>Exchange Rate</th>
                         <th>Base</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:130px">Aksi</th>
+                        <th class="text-center" style="width:130px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -69,7 +69,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title" id="currencyModalTitle">Tambah Currency</h6>
+                <h6 class="modal-title" id="currencyModalTitle">Add Currency</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -77,15 +77,15 @@
                     <input type="hidden" id="currency-edit-id" value="">
                     <input type="hidden" id="currency-edit-is-base" value="">
                     <div class="mb-3">
-                        <label class="form-label">Nama / Kode <span style="color:var(--danger)">*</span></label>
+                        <label class="form-label">Name / Code <span style="color:var(--danger)">*</span></label>
                         <input type="text" id="currency-name" class="form-control" maxlength="10"
-                            placeholder="Contoh: IDR, USD, EUR, GBP" required>
-                        <div class="form-text">Kode standar mata uang (ISO 4217), contoh IDR / USD.</div>
+                            placeholder="e.g. IDR, USD, EUR, GBP" required>
+                        <div class="form-text">Standard currency code (ISO 4217), e.g. IDR / USD.</div>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Simbol</label>
+                                <label class="form-label">Symbol</label>
                                 <input type="text" id="currency-symbol" class="form-control" maxlength="10"
                                     placeholder="Rp / $ / € / £">
                             </div>
@@ -103,34 +103,34 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Nilai Kurs (Rate) <span style="color:var(--danger)">*</span></label>
+                                <label class="form-label">Exchange Rate <span style="color:var(--danger)">*</span></label>
                                 <input type="text" inputmode="decimal" autocomplete="off" data-number="rate" id="currency-rate" class="form-control"
                                     placeholder="1" required>
-                                <div class="form-text">1 unit mata uang ini = berapa base (contoh: USD 20000).</div>
+                                <div class="form-text">1 unit of this currency = how many base units (e.g. USD 20000).</div>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Jadikan Base</label>
+                                <label class="form-label">Set as Base</label>
                                 <select id="currency-is-base" class="form-select">
-                                    <option value="0">Tidak</option>
-                                    <option value="1">Ya</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
                                 </select>
-                                <div class="form-text">Base = acuan kurs. Hanya boleh satu.</div>
+                                <div class="form-text">Base = reference currency for rates. Only one allowed.</div>
                             </div>
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Deskripsi</label>
+                        <label class="form-label">Description</label>
                         <textarea id="currency-description" class="form-control" rows="2"
-                            placeholder="Keterangan tambahan (opsional)"></textarea>
+                            placeholder="Additional notes (optional)"></textarea>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary btn-sm" id="btn-save-currency">
-                    <i class="fa fa-save me-1"></i> Simpan
+                    <i class="fa fa-save me-1"></i> Save
                 </button>
             </div>
         </div>
@@ -202,7 +202,7 @@ function initCurrencyTable() {
                     btn += '<button class="btn-icon" title="Edit" onclick="openEditModal(' + data + ')"><i class="fa-solid fa-pen"></i></button>';
                     @endif
                     @if($canDelete)
-                    btn += '<button class="btn-icon danger" title="Hapus" onclick="deleteCurrency(' + data + ', \'' + row.name + '\')"><i class="fa-solid fa-trash-can"></i></button>';
+                    btn += '<button class="btn-icon danger" title="Delete" onclick="deleteCurrency(' + data + ', \'' + row.name + '\')"><i class="fa-solid fa-trash-can"></i></button>';
                     @endif
                     btn += '</div>';
                     return btn;
@@ -223,7 +223,7 @@ function resetCurrencyForm() {
 
 function openCreateModal() {
     resetCurrencyForm();
-    document.getElementById('currencyModalTitle').textContent = 'Tambah Currency';
+    document.getElementById('currencyModalTitle').textContent = 'Add Currency';
     if (!currencyModalInstance) {
         currencyModalInstance = new bootstrap.Modal(document.getElementById('currencyModal'));
     }
@@ -261,7 +261,7 @@ function openEditModal(id) {
         }
         currencyModalInstance.show();
     }).fail(function(xhr) {
-        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal memuat data currency.');
+        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to load the currency.');
     });
 }
 
@@ -277,11 +277,11 @@ $(document).on('click', '#btn-save-currency', function() {
     if (rate === null) rate = '';
     var status = $('#currency-status').val();
 
-    if (!name) { toastr.error('Nama currency wajib diisi.'); $('#currency-name').addClass('is-invalid'); return; }
+    if (!name) { toastr.error('Currency name is required.'); $('#currency-name').addClass('is-invalid'); return; }
     if ($('#currency-is-base').val() === '0' && (rate === '' || isNaN(parseFloat(rate)) || parseFloat(rate) <= 0)) {
-        toastr.error('Nilai kurs wajib diisi lebih dari 0.'); $('#currency-rate').addClass('is-invalid'); return;
+        toastr.error('The exchange rate must be greater than 0.'); $('#currency-rate').addClass('is-invalid'); return;
     }
-    if (!status) { toastr.error('Status wajib diisi.'); return; }
+    if (!status) { toastr.error('Status is required.'); return; }
 
     var id = $('#currency-edit-id').val();
     var isEdit = !!id;
@@ -295,7 +295,7 @@ $(document).on('click', '#btn-save-currency', function() {
         description: $('#currency-description').val().trim()
     };
 
-    $('#btn-save-currency').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Menyimpan...');
+    $('#btn-save-currency').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
 
     $.ajax({
         url: isEdit ? currencyUpdateUrl.replace('__ID__', id) : '{{ route("currency.store") }}',
@@ -304,11 +304,11 @@ $(document).on('click', '#btn-save-currency', function() {
         dataType: 'json',
         headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
     }).done(function(res) {
-        toastr.success(res.message || 'Currency berhasil disimpan.');
+        toastr.success(res.message || 'Currency saved.');
         currencyModalInstance.hide();
         currencyTable.ajax.reload();
     }).fail(function(xhr) {
-        var msg = 'Terjadi kesalahan saat menyimpan.';
+        var msg = 'An error occurred while saving.';
         if (xhr.responseJSON) {
             if (xhr.responseJSON.errors) {
                 var firstKey = Object.keys(xhr.responseJSON.errors)[0];
@@ -330,18 +330,18 @@ $(document).on('click', '#btn-save-currency', function() {
         }
         toastr.error(msg);
     }).always(function() {
-        $('#btn-save-currency').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Simpan');
+        $('#btn-save-currency').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Save');
     });
 });
 
 function deleteCurrency(id, name) {
     Swal.fire({
-        title: 'Hapus Currency?',
-        text: 'Currency "' + name + '" akan dihapus permanen.',
+        title: 'Delete Currency?',
+        text: 'Currency "' + name + '" will be permanently deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) {
             return;
@@ -351,10 +351,10 @@ function deleteCurrency(id, name) {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
         }).done(function(res) {
-            toastr.success(res.message || 'Currency dihapus.');
+            toastr.success(res.message || 'Currency deleted.');
             currencyTable.ajax.reload();
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete.');
         });
     });
 }

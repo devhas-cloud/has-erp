@@ -5,8 +5,8 @@
     $q = $quotation;
 @endphp
 
-@section('title', ($isEdit ? 'Edit' : 'Buat').' Estimasi PL')
-@section('page-title', ($isEdit ? 'Edit' : 'Buat').' Estimasi PL')
+@section('title', ($isEdit ? 'Edit' : 'New').' Profit Estimate')
+@section('page-title', ($isEdit ? 'Edit' : 'New').' Profit Estimate')
 
 @section('styles')
 <style>
@@ -38,7 +38,7 @@
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">{{ $isEdit ? 'Edit' : 'Buat' }} Estimasi PL</h1>
+        <h1 class="page-header-title">{{ $isEdit ? 'Edit' : 'New' }} Profit Estimate</h1>
         <p class="page-header-sub">
             Quotation <strong>{{ $q->quotation_number ?? '#'.$q->id }}</strong>
             &middot; {{ $q->to_name ?? ($q->opportunity?->accountCompany?->account_name ?? '—') }}
@@ -47,10 +47,10 @@
     </div>
     <div class="page-header-actions">
         <a href="{{ $isEdit ? route('profit-estimate.show', $estimate->id) : route('profit-estimate.index') }}" class="btn btn-secondary btn-sm">
-            <i class="fa fa-arrow-left me-1"></i> Batal
+            <i class="fa fa-arrow-left me-1"></i> Cancel
         </a>
         <button type="button" class="btn-accent" id="pl-save-btn">
-            <i class="fa fa-save me-1"></i> <span>Simpan</span>
+            <i class="fa fa-save me-1"></i> <span>Save</span>
         </button>
     </div>
 </div>
@@ -58,25 +58,25 @@
 @if(!empty($syncing))
 <div class="alert alert-warning" style="font-size:13px">
     <i class="fa fa-rotate me-1"></i>
-    <strong>Mode sinkronisasi.</strong> Nilai project dan daftar item diisi ulang dari quotation. Periksa vendor dan amount tiap item, lalu <strong>Simpan</strong> untuk menghapus tanda outdated.
+    <strong>Sync mode.</strong> The project value and item list are refilled from the quotation. Check each item's vendor and amount, then <strong>Save</strong> to clear the outdated flag.
 </div>
 @endif
 
 @if($previous)
 <div class="alert alert-info" style="font-size:13px">
     <i class="fa fa-circle-info me-1"></i>
-    Input manual (vendor/amount item, koreksi HPP, biaya, persentase, kurs, tanda tangan) disalin dari Estimasi PL #{{ $previous->id }}
-    milik quotation versi sebelumnya. Nilai project dan daftar item diambil dari quotation versi ini.
+    Manual inputs (item vendor/amount, COGS corrections, costs, percentages, exchange rates, signatures) were copied from Profit Estimate #{{ $previous->id }}
+    of the previous quotation version. The project value and item list come from this quotation version.
 </div>
 @endif
 
 {{-- Header --}}
 <div class="card-custom pl-card fade-in">
-    <div class="card-header-custom"><span><i class="fa-solid fa-circle-info me-2" style="color:var(--accent)"></i>Informasi</span></div>
+    <div class="card-header-custom"><span><i class="fa-solid fa-circle-info me-2" style="color:var(--accent)"></i>Information</span></div>
     <div class="card-body-custom">
         <div class="pl-grid">
             <div>
-                <label class="pl-label">Tanggal</label>
+                <label class="pl-label">Date</label>
                 <input type="date" id="pl-date" class="form-control form-control-sm" value="{{ $data['date'] }}">
             </div>
             <div style="grid-column: span 2">
@@ -86,7 +86,7 @@
             @foreach($currencyCodes as $code)
                 @continue($code === 'IDR')
                 <div>
-                    <label class="pl-label">Kurs {{ $code }} (1 {{ $code }} = Rp)</label>
+                    <label class="pl-label">Exchange Rate {{ $code }} (1 {{ $code }} = Rp)</label>
                     <input type="text" inputmode="decimal" autocomplete="off" data-number="rate" class="form-control form-control-sm text-end pl-rate" data-code="{{ $code }}" id="pl-rate-{{ $code }}" value="{{ $data['rates'][$code] ?? 0 }}">
                 </div>
             @endforeach
@@ -96,20 +96,20 @@
 
 {{-- Nilai project --}}
 <div class="card-custom pl-card fade-in">
-    <div class="card-header-custom"><span><i class="fa-solid fa-coins me-2" style="color:var(--accent)"></i>Nilai Project</span>
-        <span class="pl-src">Nilai Awal = Grand Total quotation. Urutan: PPN dipotong dulu, lalu Discount, lalu Referen.</span>
+    <div class="card-header-custom"><span><i class="fa-solid fa-coins me-2" style="color:var(--accent)"></i>Project Value</span>
+        <span class="pl-src">Initial Value = quotation Grand Total. Order: VAT (PPN) first, then Discount, then Referral.</span>
     </div>
     <div class="card-body-custom">
         <div class="row g-3">
             <div class="col-lg-6">
                 <table class="w-100 pl-summary">
-                    <tr><td class="k">Nilai Awal</td><td class="v"><input type="text" inputmode="decimal" autocomplete="off" data-number="money" id="pl-nilai-awal" class="form-control form-control-sm text-end pl-num" value="{{ $data['nilai_awal'] }}"></td></tr>
+                    <tr><td class="k">Initial Value</td><td class="v"><input type="text" inputmode="decimal" autocomplete="off" data-number="money" id="pl-nilai-awal" class="form-control form-control-sm text-end pl-num" value="{{ $data['nilai_awal'] }}"></td></tr>
                     <tr><td class="k">PPN</td><td class="v"><input type="text" inputmode="decimal" autocomplete="off" data-number="money" id="pl-ppn" class="form-control form-control-sm text-end pl-num" value="{{ $data['ppn_amount'] }}"></td></tr>
                     <tr><td class="k">Sub Total I</td><td class="v" id="pl-subtotal1">0.00</td></tr>
                     <tr><td class="k">Discount</td><td class="v"><input type="text" inputmode="decimal" autocomplete="off" data-number="money" id="pl-discount" class="form-control form-control-sm text-end pl-num" value="{{ $data['discount_amount'] }}"></td></tr>
                     <tr><td class="k">Sub Total II</td><td class="v" id="pl-subtotal2">0.00</td></tr>
-                    <tr><td class="k">Referen <input type="text" inputmode="decimal" autocomplete="off" data-number="percent" id="pl-referral-pct" class="form-control form-control-sm d-inline-block text-end pl-num" style="width:90px" value="{{ $data['referral_percent'] }}"> %</td><td class="v" id="pl-referral">0.00</td></tr>
-                    <tr class="total"><td class="k">Nilai Real Project</td><td class="v" id="pl-real">0.00</td></tr>
+                    <tr><td class="k">Referral <input type="text" inputmode="decimal" autocomplete="off" data-number="percent" id="pl-referral-pct" class="form-control form-control-sm d-inline-block text-end pl-num" style="width:90px" value="{{ $data['referral_percent'] }}"> %</td><td class="v" id="pl-referral">0.00</td></tr>
+                    <tr class="total"><td class="k">Real Project Value</td><td class="v" id="pl-real">0.00</td></tr>
                 </table>
             </div>
         </div>
@@ -118,17 +118,17 @@
 
 {{-- Daftar item --}}
 <div class="card-custom pl-card fade-in">
-    <div class="card-header-custom"><span><i class="fa-solid fa-list me-2" style="color:var(--accent)"></i>Daftar Item &amp; Vendor</span>
-        <span class="pl-src">Amount = nilai total baris (bukan harga satuan). Vendor wajib diisi.</span>
+    <div class="card-header-custom"><span><i class="fa-solid fa-list me-2" style="color:var(--accent)"></i>Item &amp; Vendor List</span>
+        <span class="pl-src">Amount = line total (not unit price). Vendor is required.</span>
         <span class="d-flex gap-2">
             {{-- <button type="button" class="btn btn-sm btn-primary" onclick="plAddFromConfig()"><i class="fa fa-cart-plus me-1"></i> Tambah dari Configuration</button> --}}
-            <button type="button" class="btn btn-sm btn-soft" onclick="plAddLine('product')"><i class="fa fa-plus me-1"></i> Tambah Manual</button>
+            <button type="button" class="btn btn-sm btn-soft" onclick="plAddLine('product')"><i class="fa fa-plus me-1"></i> Add Manually</button>
         </span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
             <table class="table table-custom align-middle mb-0 pl-lines" id="pl-lines-product">
-                <thead><tr><th>Item</th><th style="width:80px">Qty</th><th style="width:90px">Unit</th><th style="width:190px">Vendor</th><th style="width:100px">Mata Uang</th><th style="width:160px">Amount</th><th class="text-end" style="width:150px">Rp</th><th style="width:76px"></th></tr></thead>
+                <thead><tr><th>Item</th><th style="width:80px">Qty</th><th style="width:90px">Unit</th><th style="width:190px">Vendor</th><th style="width:100px">Currency</th><th style="width:160px">Amount</th><th class="text-end" style="width:150px">Rp</th><th style="width:76px"></th></tr></thead>
                 <tbody></tbody>
                 <tfoot><tr><td colspan="6" class="text-end" style="font-weight:600">Total Item</td><td class="idr-cell" id="pl-total-product">0.00</td><td></td></tr></tfoot>
             </table>
@@ -138,13 +138,13 @@
 
 {{-- HPP --}}
 <div class="card-custom pl-card fade-in">
-    <div class="card-header-custom"><span><i class="fa-solid fa-box me-2" style="color:var(--accent)"></i>Harga Pokok Product (FOB, TT) per Vendor</span>
-        <span class="pl-src">Otomatis dari Daftar Item: Σ amount per vendor &amp; mata uang. Nominal boleh dikoreksi manual.</span>
+    <div class="card-header-custom"><span><i class="fa-solid fa-box me-2" style="color:var(--accent)"></i>Cost of Goods (FOB, TT) per Vendor</span>
+        <span class="pl-src">Automatic from the Item List: Σ amount per vendor &amp; currency. Amounts may be corrected manually.</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
             <table class="table table-custom align-middle mb-0 pl-lines" id="pl-lines-hpp">
-                <thead><tr><th>Vendor</th><th style="width:110px">Mata Uang</th><th style="width:200px">Nominal</th><th class="pl-derived-col" style="width:150px">Otomatis</th><th class="text-end" style="width:160px">Rp</th><th style="width:40px"></th></tr></thead>
+                <thead><tr><th>Vendor</th><th style="width:110px">Currency</th><th style="width:200px">Amount</th><th class="pl-derived-col" style="width:150px">Automatic</th><th class="text-end" style="width:160px">Rp</th><th style="width:40px"></th></tr></thead>
                 <tbody></tbody>
                 <tfoot><tr><td colspan="4" class="text-end" style="font-weight:600">Sub Total HPP</td><td class="idr-cell" id="pl-total-hpp">0.00</td><td></td></tr></tfoot>
             </table>
@@ -154,14 +154,14 @@
 
 {{-- Operasional --}}
 <div class="card-custom pl-card fade-in">
-    <div class="card-header-custom"><span><i class="fa-solid fa-truck me-2" style="color:var(--accent)"></i>Operasional Cost &mdash; 1. Yang Telah Dikeluarkan</span>
-        <span class="pl-src">Isi % untuk menghitung dari total HPP vendor non-IDR (<span id="pl-foreign-hpp">0.00</span> Rp). Mengetik nominal secara manual mengabaikan % (persen dikosongkan).</span>
-        <button type="button" class="btn btn-sm btn-soft" onclick="plAddLine('cost_spent')"><i class="fa fa-plus me-1"></i> Tambah</button>
+    <div class="card-header-custom"><span><i class="fa-solid fa-truck me-2" style="color:var(--accent)"></i>Operating Costs &mdash; 1. Already Incurred</span>
+        <span class="pl-src">Enter a % to calculate from the total non-IDR vendor COGS (HPP) (<span id="pl-foreign-hpp">0.00</span> Rp). Typing an amount manually ignores the % (the percentage is cleared).</span>
+        <button type="button" class="btn btn-sm btn-soft" onclick="plAddLine('cost_spent')"><i class="fa fa-plus me-1"></i> Add</button>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
             <table class="table table-custom align-middle mb-0 pl-lines" id="pl-lines-cost_spent">
-                <thead><tr><th>Deskripsi</th><th style="width:150px" title="Persentase dari total HPP (Rp) vendor bermata uang selain IDR">% HPP non-IDR</th><th style="width:110px">Mata Uang</th><th style="width:180px">Nominal</th><th class="text-end" style="width:160px">Rp</th><th style="width:40px"></th></tr></thead>
+                <thead><tr><th>Description</th><th style="width:150px" title="Percentage of the total COGS (Rp) of non-IDR vendors">% non-IDR COGS</th><th style="width:110px">Currency</th><th style="width:180px">Amount</th><th class="text-end" style="width:160px">Rp</th><th style="width:40px"></th></tr></thead>
                 <tbody></tbody>
                 <tfoot><tr><td colspan="4" class="text-end" style="font-weight:600">Sub Total</td><td class="idr-cell" id="pl-total-cost_spent">0.00</td><td></td></tr></tfoot>
             </table>
@@ -170,13 +170,13 @@
 </div>
 
 <div class="card-custom pl-card fade-in">
-    <div class="card-header-custom"><span><i class="fa-solid fa-screwdriver-wrench me-2" style="color:var(--accent)"></i>Operasional Cost &mdash; 2. Yang Akan Dikeluarkan</span>
-        <button type="button" class="btn btn-sm btn-soft" onclick="plAddLine('cost_planned')"><i class="fa fa-plus me-1"></i> Tambah</button>
+    <div class="card-header-custom"><span><i class="fa-solid fa-screwdriver-wrench me-2" style="color:var(--accent)"></i>Operating Costs &mdash; 2. To Be Incurred</span>
+        <button type="button" class="btn btn-sm btn-soft" onclick="plAddLine('cost_planned')"><i class="fa fa-plus me-1"></i> Add</button>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
             <table class="table table-custom align-middle mb-0 pl-lines" id="pl-lines-cost_planned">
-                <thead><tr><th>Deskripsi</th><th style="width:110px">Mata Uang</th><th style="width:180px">Nominal</th><th class="text-end" style="width:160px">Rp</th><th style="width:40px"></th></tr></thead>
+                <thead><tr><th>Description</th><th style="width:110px">Currency</th><th style="width:180px">Amount</th><th class="text-end" style="width:160px">Rp</th><th style="width:40px"></th></tr></thead>
                 <tbody></tbody>
                 <tfoot><tr><td colspan="3" class="text-end" style="font-weight:600">Sub Total</td><td class="idr-cell" id="pl-total-cost_planned">0.00</td><td></td></tr></tfoot>
             </table>
@@ -186,15 +186,15 @@
 
 {{-- Ringkasan --}}
 <div class="card-custom pl-card fade-in">
-    <div class="card-header-custom"><span><i class="fa-solid fa-calculator me-2" style="color:var(--accent)"></i>Ringkasan Profit</span></div>
+    <div class="card-header-custom"><span><i class="fa-solid fa-calculator me-2" style="color:var(--accent)"></i>Profit Summary</span></div>
     <div class="card-body-custom">
         <div class="row g-3">
             <div class="col-lg-7">
                 <table class="w-100 pl-summary">
                     <tr><td class="k">Company Investment &amp; Development <input type="text" inputmode="decimal" autocomplete="off" data-number="percent" id="pl-investment-pct" class="form-control form-control-sm d-inline-block text-end pl-num" style="width:90px" value="{{ $data['investment_percent'] }}"> %</td><td class="v" id="pl-investment">0.00</td><td class="pct"></td></tr>
-                    <tr class="total"><td class="k">Total Biaya Yang Dikeluarkan</td><td class="v" id="pl-total-cost">0.00</td><td class="pct"></td></tr>
-                    <tr><td class="k">Nilai Real Project</td><td class="v" id="pl-real-2">0.00</td><td class="pct"></td></tr>
-                    <tr><td class="k">Estimasi Nilai Profit</td><td class="v" id="pl-profit">0.00</td><td class="pct v" id="pl-profit-pct">0.00 %</td></tr>
+                    <tr class="total"><td class="k">Total Costs Incurred</td><td class="v" id="pl-total-cost">0.00</td><td class="pct"></td></tr>
+                    <tr><td class="k">Real Project Value</td><td class="v" id="pl-real-2">0.00</td><td class="pct"></td></tr>
+                    <tr><td class="k">Estimated Profit</td><td class="v" id="pl-profit">0.00</td><td class="pct v" id="pl-profit-pct">0.00 %</td></tr>
                     <tr><td class="k">Fee Marketing <input type="text" inputmode="decimal" autocomplete="off" data-number="percent" id="pl-marketing-pct" class="form-control form-control-sm d-inline-block text-end pl-num" style="width:90px" value="{{ $data['marketing_fee_percent'] }}"> %</td><td class="v" id="pl-marketing">0.00</td><td class="pct"></td></tr>
                     <tr><td class="k">Fee PM <input type="text" inputmode="decimal" autocomplete="off" data-number="percent" id="pl-pm-pct" class="form-control form-control-sm d-inline-block text-end pl-num" style="width:90px" value="{{ $data['pm_fee_percent'] }}"> %</td><td class="v" id="pl-pm">0.00</td><td class="pct"></td></tr>
                     <tr class="total"><td class="k">Real Profit</td><td class="v" id="pl-real-profit">0.00</td><td class="pct v" id="pl-real-profit-pct">0.00 %</td></tr>
@@ -207,7 +207,7 @@
                 <input type="text" id="pl-finance" class="form-control form-control-sm mb-2" value="{{ $data['finance_name'] }}" maxlength="150">
                 <label class="pl-label">Accounting</label>
                 <input type="text" id="pl-accounting" class="form-control form-control-sm mb-2" value="{{ $data['accounting_name'] }}" maxlength="150">
-                <label class="pl-label">Catatan</label>
+                <label class="pl-label">Note</label>
                 <textarea id="pl-notes" class="form-control form-control-sm" rows="3">{{ $data['notes'] }}</textarea>
             </div>
         </div>
@@ -216,7 +216,7 @@
 
 <div class="d-flex justify-content-end mb-4">
     <button type="button" class="btn-accent" onclick="$('#pl-save-btn').click()">
-        <i class="fa fa-save me-1"></i> <span>Simpan</span>
+        <i class="fa fa-save me-1"></i> <span>Save</span>
     </button>
 </div>
 @endsection
@@ -226,8 +226,8 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title"><i class="fa-solid fa-cart-plus me-2" style="color:var(--accent)"></i>Pilih Item dari List Configuration
-                    <small style="font-size:11px;color:var(--text-muted);font-weight:400">centang satu atau lebih; total harga belinya (HPP) dimasukkan ke Amount baris</small></h6>
+                <h6 class="modal-title"><i class="fa-solid fa-cart-plus me-2" style="color:var(--accent)"></i>Pick Items from the Configuration List
+                    <small style="font-size:11px;color:var(--text-muted);font-weight:400">tick one or more; their total purchase price (COGS) goes into the line Amount</small></h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -235,11 +235,11 @@
                     <table class="table table-custom align-middle mb-0">
                         <thead>
                             <tr>
-                                <th style="width:40px" class="text-center"><input type="checkbox" class="form-check-input" id="pl-picker-check-all" title="Pilih semua"></th>
+                                <th style="width:40px" class="text-center"><input type="checkbox" class="form-check-input" id="pl-picker-check-all" title="Select all"></th>
                                 <th style="width:150px">Part Number</th>
-                                <th>Deskripsi</th>
+                                <th>Description</th>
                                 <th style="width:90px" class="text-center">Qty</th>
-                                <th style="width:170px" class="text-end">Harga Beli</th>
+                                <th style="width:170px" class="text-end">Purchase Price</th>
                                 <th style="width:140px" class="text-end">Rp (HPP)</th>
                                 <th style="width:150px" class="text-end">Amount</th>
                             </tr>
@@ -250,8 +250,8 @@
             </div>
             <div class="modal-footer">
                 <span id="pl-picker-summary" class="me-auto" style="font-size:13px;font-weight:600"></span>
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="plApplyConfigPicker()"><i class="fa fa-check me-1"></i> Masukkan ke Amount</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="plApplyConfigPicker()"><i class="fa fa-check me-1"></i> Put into Amount</button>
             </div>
         </div>
     </div>
@@ -292,26 +292,26 @@ function plCurrencySelect(selected) {
 
 function plRowHtml(section, line) {
     line = line || {};
-    var del = '<td class="text-center"><button type="button" class="btn-icon text-danger" title="Hapus" onclick="plRemoveLine(this)"><i class="fa fa-trash"></i></button></td>';
+    var del = '<td class="text-center"><button type="button" class="btn-icon text-danger" title="Delete" onclick="plRemoveLine(this)"><i class="fa fa-trash"></i></button></td>';
     if (section === 'product') {
         return '<tr data-section="product">'
-            + '<td><input type="text" class="form-control form-control-sm pl-label-in" value="' + plEsc(line.label) + '" maxlength="255" placeholder="Nama item"></td>'
+            + '<td><input type="text" class="form-control form-control-sm pl-label-in" value="' + plEsc(line.label) + '" maxlength="255" placeholder="Item name"></td>'
             + '<td><input type="text" inputmode="decimal" autocomplete="off" data-number="decimal" class="form-control form-control-sm text-end pl-qty" value="' + plEsc(Num.format(line.qty == null ? 1 : line.qty, 2)) + '"></td>'
             + '<td><input type="text" class="form-control form-control-sm pl-unit" value="' + plEsc(line.unit || 'Each') + '" maxlength="50"></td>'
-            + '<td><input type="text" class="form-control form-control-sm pl-vendor" value="' + plEsc(line.vendor) + '" maxlength="150" list="pl-vendor-list" placeholder="Wajib"></td>'
+            + '<td><input type="text" class="form-control form-control-sm pl-vendor" value="' + plEsc(line.vendor) + '" maxlength="150" list="pl-vendor-list" placeholder="Required"></td>'
             + '<td>' + plCurrencySelect(line.currency) + '</td>'
             + '<td><input type="text" inputmode="decimal" autocomplete="off" data-number="decimal" class="form-control form-control-sm text-end pl-amount pl-num" value="' + plEsc(Num.format(line.amount == null ? 0 : line.amount, 4)) + '"></td>'
             + '<td class="idr-cell pl-idr">0.00</td>'
             + '<td class="text-center" style="white-space:nowrap">'
-            + '<button type="button" class="btn-icon" title="Pilih item dari List Configuration" onclick="plOpenConfigPicker(this)"><i class="fa fa-cart-plus"></i></button>'
-            + '<button type="button" class="btn-icon text-danger" title="Hapus" onclick="plRemoveLine(this)"><i class="fa fa-trash"></i></button>'
+            + '<button type="button" class="btn-icon" title="Pick items from the Configuration List" onclick="plOpenConfigPicker(this)"><i class="fa fa-cart-plus"></i></button>'
+            + '<button type="button" class="btn-icon text-danger" title="Delete" onclick="plRemoveLine(this)"><i class="fa fa-trash"></i></button>'
             + '</td></tr>';
     }
     var pctCell = section === 'cost_spent'
         ? '<td><div class="input-group input-group-sm"><input type="text" inputmode="decimal" autocomplete="off" data-number="percent" class="form-control text-end pl-percent pl-num" value="' + plEsc(line.percent == null || line.percent === '' ? '' : Num.percent(line.percent)) + '" placeholder="manual"><span class="input-group-text">%</span></div></td>'
         : '';
     return '<tr data-section="' + section + '">'
-        + '<td><input type="text" class="form-control form-control-sm pl-label-in" value="' + plEsc(line.label) + '" maxlength="255" placeholder="Deskripsi biaya"></td>'
+        + '<td><input type="text" class="form-control form-control-sm pl-label-in" value="' + plEsc(line.label) + '" maxlength="255" placeholder="Cost description"></td>'
         + pctCell
         + '<td>' + plCurrencySelect(line.currency) + '</td>'
         + '<td><input type="text" inputmode="decimal" autocomplete="off" data-number="decimal" class="form-control form-control-sm text-end pl-amount pl-num" value="' + plEsc(Num.format(line.amount == null ? 0 : line.amount, 4)) + '"></td>'
@@ -325,11 +325,11 @@ function plHppRowHtml(g) {
         + '<td class="pl-hpp-cur"></td>'
         + '<td><div class="d-flex align-items-center gap-1">'
         + '<input type="text" inputmode="decimal" autocomplete="off" data-number="decimal" class="form-control form-control-sm text-end pl-amount pl-hpp-amount" value="0">'
-        + '<button type="button" class="btn btn-sm btn-soft pl-up" title="Naikkan nominal +' + PL.hppUp + ' (biaya TT); klik lagi untuk membatalkan" onclick="plToggleHppUp(this)" style="display:none">+' + PL.hppUp + '</button>'
+        + '<button type="button" class="btn btn-sm btn-soft pl-up" title="Increase the amount by +' + PL.hppUp + ' (TT charge); click again to undo" onclick="plToggleHppUp(this)" style="display:none">+' + PL.hppUp + '</button>'
         + '</div></td>'
         + '<td class="pl-derived pl-derived-col">0.00</td>'
         + '<td class="idr-cell pl-idr">0.00</td>'
-        + '<td class="text-center"><button type="button" class="btn-icon pl-reset" title="Kembalikan ke nilai otomatis" onclick="plResetHpp(this)" style="display:none"><i class="fa fa-rotate-left"></i></button></td>'
+        + '<td class="text-center"><button type="button" class="btn-icon pl-reset" title="Reset to the automatic value" onclick="plResetHpp(this)" style="display:none"><i class="fa fa-rotate-left"></i></button></td>'
         + '</tr>';
 }
 
@@ -379,7 +379,7 @@ function plOpenConfigPicker(btn) {
     var $body = $('#pl-config-picker-body').empty();
     var items = PL.configItems || [];
     if (!items.length) {
-        $body.html('<tr><td colspan="7" class="text-center" style="color:var(--text-muted);padding:16px">Quotation ini belum memiliki item di tab List Configuration.</td></tr>');
+        $body.html('<tr><td colspan="7" class="text-center" style="color:var(--text-muted);padding:16px">This quotation has no items in the Configuration List tab yet.</td></tr>');
     } else {
         var lastCat = null;
         items.forEach(function(it, idx) {
@@ -423,8 +423,8 @@ function plPickerSelection() {
 function plUpdatePickerSummary() {
     var r = plPickerSelection();
     $('#pl-picker-summary').text(r.items.length
-        ? r.items.length + ' item dipilih → Amount ' + plSymbol(r.currency) + ' ' + plFmt(r.amount) + ' (' + r.currency + ')'
-        : 'Belum ada item dipilih.');
+        ? r.items.length + ' item(s) selected → Amount ' + plSymbol(r.currency) + ' ' + plFmt(r.amount) + ' (' + r.currency + ')'
+        : 'No items selected yet.');
 }
 
 $(document).on('change', '.pl-picker-check', plUpdatePickerSummary);
@@ -440,7 +440,7 @@ $(document).on('click', '.pl-picker-row', function(e) {
 
 function plApplyConfigPicker() {
     var r = plPickerSelection();
-    if (!r.items.length) { toastr.error('Pilih minimal 1 item.'); return; }
+    if (!r.items.length) { toastr.error('Select at least 1 item.'); return; }
     if (!plPickerTargetRow || !plPickerTargetRow.length) return;
     var $row = plPickerTargetRow;
     if (!($row.find('.pl-label-in').val() || '').trim()) {
@@ -451,7 +451,7 @@ function plApplyConfigPicker() {
     $row.find('.pl-amount').val(Num.format(r.amount, 4));
     plRecalc();
     if (plPickerModal) plPickerModal.hide();
-    toastr.success(r.items.length + ' item configuration dimasukkan ke Amount baris.');
+    toastr.success(r.items.length + ' configuration item(s) put into the line Amount.');
 }
 
 function plRates() {
@@ -523,7 +523,7 @@ function plRebuildHpp(rates) {
         if (!foreign) $row.attr('data-up', '0');
         var manual = $row.attr('data-manual') === '1';
         var up = $row.attr('data-up') === '1';
-        $row.find('.pl-hpp-vendor').text(g.vendor || '(tanpa vendor)');
+        $row.find('.pl-hpp-vendor').text(g.vendor || '(no vendor)');
         $row.find('.pl-hpp-cur').text(g.currency);
         $row.find('.pl-derived').text(plFmt(g.amount)).attr('data-derived', g.amount);
         $row.toggleClass('pl-missing-vendor', !g.vendor).toggleClass('pl-manual', manual);
@@ -634,7 +634,7 @@ function plCollectLines() {
         var $r = $(this);
         lines.push({
             section: 'hpp',
-            vendor: $r.find('.pl-hpp-vendor').text() === '(tanpa vendor)' ? '' : $r.find('.pl-hpp-vendor').text(),
+            vendor: $r.find('.pl-hpp-vendor').text() === '(no vendor)' ? '' : $r.find('.pl-hpp-vendor').text(),
             currency: $r.find('.pl-hpp-cur').text() || '',
             amount: plRaw($r.find('.pl-hpp-amount').val()),
             is_manual: $r.attr('data-manual') === '1' ? 1 : 0,
@@ -681,7 +681,7 @@ $('#pl-save-btn').on('click', function() {
         if (!($(this).find('.pl-vendor').val() || '').trim()) missing.push($(this).find('.pl-label-in').val() || '(tanpa nama)');
     });
     if (missing.length) {
-        toastr.error('Setiap item harus memiliki vendor. Item tanpa vendor: ' + missing.join(', '));
+        toastr.error('Every item must have a vendor. Items without a vendor: ' + missing.join(', '));
         return;
     }
     var $btn = $(this).prop('disabled', true);
@@ -708,10 +708,10 @@ $('#pl-save-btn').on('click', function() {
             lines: plCollectLines()
         }
     }).done(function(res) {
-        toastr.success(res.message || 'Tersimpan.');
+        toastr.success(res.message || 'Saved.');
         setTimeout(function() { window.location.href = PL.showUrl.replace('__ID__', res.id); }, 600);
     }).fail(function(xhr) {
-        var msg = 'Gagal menyimpan.';
+        var msg = 'Failed to save.';
         if (xhr.responseJSON) {
             if (xhr.responseJSON.errors) {
                 msg = Object.values(xhr.responseJSON.errors).map(function(e) { return e.join(' '); }).join('<br>');

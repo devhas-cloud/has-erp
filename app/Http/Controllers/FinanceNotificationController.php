@@ -28,19 +28,19 @@ class FinanceNotificationController extends Controller
         return [
             'payable' => [
                 'notifier' => PayableDueNotifier::class,
-                'title' => 'Pengingat Hutang Supplier',
-                'description' => 'Tagihan supplier yang terlambat, jatuh tempo hari ini, dan yang akan jatuh tempo.',
-                'recipient_label' => 'user Pembayaran Supplier',
+                'title' => 'Supplier Payables Reminder',
+                'description' => 'Supplier bills that are overdue, due today, or coming due.',
+                'recipient_label' => 'Supplier Payment users',
                 'report_route' => 'payable-report.index',
-                'report_label' => 'Laporan Hutang',
+                'report_label' => 'Payables Report',
             ],
             'receivable' => [
                 'notifier' => ReceivableDueNotifier::class,
-                'title' => 'Pengingat Piutang Customer',
-                'description' => 'Invoice customer yang lewat jatuh tempo, jatuh tempo hari ini, yang akan jatuh tempo, dan termin yang terlambat ditagih.',
-                'recipient_label' => 'user Penerimaan Customer',
+                'title' => 'Customer Receivables Reminder',
+                'description' => 'Customer invoices that are overdue, due today or coming due, and billing terms billed late.',
+                'recipient_label' => 'Customer Receipt users',
                 'report_route' => 'receivable-report.index',
-                'report_label' => 'Laporan Piutang',
+                'report_label' => 'Receivables Report',
             ],
         ];
     }
@@ -82,11 +82,11 @@ class FinanceNotificationController extends Controller
             ],
             $flag => 'required|boolean',
         ], [
-            'send_time.date_format' => 'Jam kirim harus berformat JJ:MM, contoh 08:05.',
+            'send_time.date_format' => 'Send time must be in HH:MM format, e.g. 08:05.',
         ]);
 
         if ($validated['enabled'] && ! $validated['whatsapp_group_id'] && ! $validated[$flag]) {
-            return response()->json(['success' => false, 'message' => 'Pilih minimal satu tujuan: grup WhatsApp atau '.$config['recipient_label'].'.'], 422);
+            return response()->json(['success' => false, 'message' => 'Select at least one recipient: a WhatsApp group or '.$config['recipient_label'].'.'], 422);
         }
 
         AppSetting::put($notifier::SETTING_KEY, array_merge($notifier::settings(), [
@@ -105,7 +105,7 @@ class FinanceNotificationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $config['title'].' disimpan.',
+            'message' => $config['title'].' saved.',
             'preview' => app($notifier)->buildMessage((int) $validated['days_ahead']),
         ]);
     }
@@ -116,12 +116,12 @@ class FinanceNotificationController extends Controller
         $result = app($config['notifier'])->send(true);
 
         $message = match ($result['status']) {
-            'sent' => 'Pengingat terkirim ke '.$result['sent'].' tujuan.',
-            'partial' => 'Terkirim '.$result['sent'].', gagal '.$result['failed'].'. Cek log WhatsApp.',
-            'nothing_due' => 'Tidak ada yang perlu diingatkan saat ini — tidak ada yang dikirim.',
-            'not_configured' => 'Gateway WhatsApp belum dikonfigurasi di server.',
-            'no_recipient' => 'Belum ada tujuan: pilih grup WhatsApp atau pastikan '.$config['recipient_label'].' punya nomor WA.',
-            default => 'Tidak terkirim.',
+            'sent' => 'Reminder sent to '.$result['sent'].' recipient(s).',
+            'partial' => 'Sent '.$result['sent'].', failed '.$result['failed'].'. Check the WhatsApp log.',
+            'nothing_due' => 'Nothing to remind at the moment — nothing was sent.',
+            'not_configured' => 'The WhatsApp gateway is not configured on the server.',
+            'no_recipient' => 'No recipients: select a WhatsApp group or make sure the '.$config['recipient_label'].' have WhatsApp numbers.',
+            default => 'Not sent.',
         };
 
         return response()->json(

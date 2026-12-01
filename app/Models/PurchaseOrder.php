@@ -255,12 +255,12 @@ class PurchaseOrder extends Model
     }
 
     public const PAYMENT_LABELS = [
-        'unbilled' => 'Belum Ditagih',
-        'unpaid' => 'Belum Dibayar',
-        'partial' => 'Dibayar Sebagian',
-        'advance' => 'Uang Muka Dibayar',
-        'refund' => 'Menunggu Refund',
-        'paid' => 'Lunas',
+        'unbilled' => 'Not Billed',
+        'unpaid' => 'Unpaid',
+        'partial' => 'Partially Paid',
+        'advance' => 'Down Payment Paid',
+        'refund' => 'Awaiting Refund',
+        'paid' => 'Paid',
     ];
 
     public function supplierRefunds(): HasMany

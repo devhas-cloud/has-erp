@@ -265,7 +265,7 @@ class ProjectBillingTimelineTest extends TestCase
         $this->actingAs($this->staff)->postJson(route('invoice.store'), $this->invoicePayload($project, $dp->id, [
             'items' => [['description' => 'Paket SPARING', 'qty' => 1, 'unit' => 'lot', 'unit_price' => 1800000]],
         ]))->assertStatus(422)->assertJsonValidationErrors('items')
-            ->assertJsonFragment(['items' => ['Sub total invoice termin (Rp 1,800,000) harus sama dengan subtotal quotation (Rp 2,000,000, sebelum diskon). Ambil semua item dari quotation; perubahan nilai dilakukan lewat revisi quotation/project.']]);
+            ->assertJsonFragment(['items' => ['The term invoice subtotal (Rp 1,800,000) must equal the quotation subtotal (Rp 2,000,000, before discount). Take all items from the quotation; value changes are made by revising the quotation/project.']]);
 
         // Subtotal = subtotal quotation; diskon dari client diabaikan, selalu diskon quotation 10%.
         $this->actingAs($this->staff)->postJson(route('invoice.store'), $this->invoicePayload($project, $dp->id, [
@@ -664,7 +664,7 @@ class ProjectBillingTimelineTest extends TestCase
         $this->assertNull($dp->unlocked_at);
         $this->assertFalse($dp->isOpen());
         $this->actingAs($this->staff)->get(route('project.show', $project->id))
-            ->assertOk()->assertSee('Terkunci')->assertSee('Buka Tagihan');
+            ->assertOk()->assertSee('Locked')->assertSee('Open Billing');
         $this->actingAs($invoicer)->get(route('project.show', $project->id))
             ->assertOk()->assertSee('Menunggu dibuka')->assertDontSee('onclick="pjSetTermAccess', false);
 

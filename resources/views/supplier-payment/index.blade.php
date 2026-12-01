@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Pembayaran Supplier')
-@section('page-title', 'Pembayaran Supplier')
+@section('title', 'Supplier Payments')
+@section('page-title', 'Supplier Payments')
 
 @section('styles')
 @include('partials.list-toolbar')
@@ -14,55 +14,55 @@
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Pembayaran Supplier</h1>
-        <p class="page-header-sub">Dana keluar ke supplier untuk tagihan terverifikasi. Satu pembayaran bisa melunasi beberapa tagihan, boleh sebagian. Hutang berkurang setelah diposting approver Finance.</p>
+        <h1 class="page-header-title">Supplier Payments</h1>
+        <p class="page-header-sub">Outgoing payments to suppliers for verified bills. One payment can settle several bills, partially if needed. The payable is reduced after posting by a Finance approver.</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
-        <a href="{{ route('supplier-payment.create') }}" class="btn-accent"><i class="fa fa-plus"></i><span>Catat Pembayaran</span></a>
+        <a href="{{ route('supplier-payment.create') }}" class="btn-accent"><i class="fa fa-plus"></i><span>New Payment</span></a>
     </div>
     @endif
 </div>
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-money-bill-transfer me-2" style="color:var(--accent)"></i>Daftar Pembayaran Supplier</span>
+        <span><i class="fa-solid fa-money-bill-transfer me-2" style="color:var(--accent)"></i>Supplier Payment List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="list-toolbar" id="sp-toolbar">
             <div class="lt-search">
                 <i class="fa fa-magnifying-glass"></i>
-                <input type="search" class="form-control" data-search placeholder="Cari no. pembayaran, referensi, supplier, no. tagihan…" autocomplete="off">
-                <button type="button" class="lt-clear" title="Hapus pencarian"><i class="fa fa-xmark"></i></button>
+                <input type="search" class="form-control" data-search placeholder="Search payment no., reference, supplier, bill no.…" autocomplete="off">
+                <button type="button" class="lt-clear" title="Clear search"><i class="fa fa-xmark"></i></button>
             </div>
             <select class="form-select" data-filter="status" data-status-select aria-label="Status">
-                <option value="">Semua Status</option>
+                <option value="">All Statuses</option>
                 @foreach(\App\Models\SupplierPayment::STATUS_LABELS as $key => $label)
                     <option value="{{ $key }}" data-label="{{ $label }}">{{ $label }}</option>
                 @endforeach
             </select>
             @if($suppliers->count() > 1)
             <select class="form-select" data-filter="supplier_id" data-searchable aria-label="Supplier">
-                <option value="">Semua Supplier</option>
+                <option value="">All Suppliers</option>
                 @foreach($suppliers as $supplier)
                     <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
                 @endforeach
             </select>
             @endif
-            <select class="form-select" data-filter="method" aria-label="Metode">
-                <option value="">Semua Metode</option>
+            <select class="form-select" data-filter="method" aria-label="Method">
+                <option value="">All Methods</option>
                 @foreach(\App\Models\SupplierPayment::METHOD_LABELS as $key => $label)
                     <option value="{{ $key }}">{{ $label }}</option>
                 @endforeach
             </select>
-            <div class="lt-date" title="Tanggal bayar">
-                <input type="date" class="form-control" data-filter="date_from" aria-label="Dari tanggal">
+            <div class="lt-date" title="Payment date">
+                <input type="date" class="form-control" data-filter="date_from" aria-label="From date">
                 <span>–</span>
-                <input type="date" class="form-control" data-filter="date_to" aria-label="Sampai tanggal">
+                <input type="date" class="form-control" data-filter="date_to" aria-label="To date">
             </div>
-            <select class="form-select" data-filter="mine" aria-label="Pembuat">
-                <option value="">Semua Pembuat</option>
-                <option value="1">Dibuat oleh Saya</option>
+            <select class="form-select" data-filter="mine" aria-label="Creator">
+                <option value="">All Creators</option>
+                <option value="1">Created by Me</option>
             </select>
             <button type="button" class="btn btn-sm btn-outline-secondary lt-reset" data-reset disabled><i class="fa fa-rotate-left me-1"></i>Reset <span class="badge rounded-pill ms-1" style="display:none">0</span></button>
         </div>
@@ -71,14 +71,14 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>No. Pembayaran</th>
+                        <th>Payment No.</th>
                         <th>Supplier</th>
-                        <th>Tanggal</th>
-                        <th>Metode / Referensi</th>
-                        <th class="text-center">Tagihan</th>
-                        <th class="text-end">Nominal</th>
+                        <th>Date</th>
+                        <th>Method / Reference</th>
+                        <th class="text-center">Bills</th>
+                        <th class="text-end">Amount</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:70px">Aksi</th>
+                        <th class="text-center" style="width:70px">Actions</th>
                     </tr>
                 </thead>
             </table>
