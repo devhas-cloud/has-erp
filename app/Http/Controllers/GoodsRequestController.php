@@ -12,6 +12,7 @@ use App\Models\Project;
 use App\Models\Quotation;
 use App\Models\QuoteConfiguration;
 use App\Models\QuoteConfigurationItem;
+use App\Services\PurchaseRequestNotifier;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -314,7 +315,15 @@ class GoodsRequestController extends Controller
 
         $goodsRequest->update(['status' => GoodsRequest::STATUS_WAITING_APPROVAL]);
 
-        return response()->json(['success' => true, 'message' => 'Permintaan barang dikirim untuk approval.']);
+        // Notif ke approver satu divisi (aplikasi + WA).
+        $notified = app(PurchaseRequestNotifier::class)->submitted($goodsRequest);
+
+        return response()->json([
+            'success' => true,
+            'message' => $notified > 0
+                ? 'Permintaan barang dikirim untuk approval. '.$notified.' approver diberi notifikasi.'
+                : 'Permintaan barang dikirim untuk approval. Belum ada approver lain di divisi ini yang menerima notifikasi.',
+        ]);
     }
 
     /**
@@ -356,6 +365,11 @@ class GoodsRequestController extends Controller
 
         $count = $goodsRequest->approvals()->count();
         $approved = $goodsRequest->fresh()->status === GoodsRequest::STATUS_APPROVED;
+
+        // Notif ke pembuat PR + pemegang can_create Purchase Order.
+        if ($approved) {
+            app(PurchaseRequestNotifier::class)->approved($goodsRequest->fresh());
+        }
 
         return response()->json([
             'success' => true,
