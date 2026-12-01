@@ -53,7 +53,7 @@
                             @if($entry->project)
                                 <a href="{{ route('project.show', $entry->project_id) }}" class="fw-semibold">{{ $entry->project->project_number }} — {{ $entry->project->project_name }}</a>
                             @else
-                                Free stock
+                                General Stock
                             @endif
                         </td>
                     </tr>
@@ -71,7 +71,7 @@
             <div class="card-body-custom">
                 <div class="row g-2">
                     <div class="col-6"><div class="se-stat"><div class="label">Material lines</div><div class="value">{{ $materialLines }}</div></div></div>
-                    <div class="col-6"><div class="se-stat"><div class="label">SN units</div><div class="value">{{ $serialUnits }}</div></div></div>
+                    <div class="col-6"><div class="se-stat"><div class="label">Serialized units</div><div class="value">{{ $serialUnits }}</div></div></div>
                 </div>
                 <div class="d-flex justify-content-between mt-3 px-1" style="font-size:13px">
                     <span style="color:var(--text-muted)">Value added to stock</span>
@@ -125,7 +125,7 @@
                                 <div>{{ $item->qty == 1 ? '1 stock row' : $fmtQty($item->qty).' stock rows' }} (one per unit)</div>
                             @endif
                             @if($item->master_product_id && $entry->warehouse_id)
-                                <a href="{{ $cardUrl($item) }}"><i class="fa fa-clock-rotate-left me-1"></i>Stock card</a>
+                                <a href="{{ $cardUrl($item) }}"><i class="fa fa-clock-rotate-left me-1"></i>Stock Card</a>
                             @endif
                         </td>
                     </tr>
@@ -133,13 +133,13 @@
                     <tr>
                         <td></td>
                         <td colspan="5" style="font-size:12px;padding-top:0;color:var(--text-muted)">
-                            @if($item->batch_number)<span class="me-3">Batch / MFG No.: <strong>{{ $item->batch_number }}</strong></span>@endif
+                            @if($item->batch_number)<span class="me-3">Batch / Lot No.: <strong>{{ $item->batch_number }}</strong></span>@endif
                             @if($item->expiry_date)<span class="me-3">Expiry: <strong>{{ $item->expiry_date->format('d/m/Y') }}</strong></span>@endif
                             @if($item->warranty_until)<span class="me-3">Warranty until: <strong>{{ $item->warranty_until->format('d/m/Y') }}</strong>{{ $item->supplier ? ' ('.$item->supplier->name.')' : '' }}</span>@endif
                             @if($item->note)<span class="me-3">Note: {{ $item->note }}</span>@endif
-                            @if($serials->isNotEmpty())<div class="mt-1">SN: {{ $serials->implode(', ') }}</div>@endif
+                            @if($serials->isNotEmpty())<div class="mt-1">Serial No.: {{ $serials->implode(', ') }}</div>@endif
                             @if($missing)
-                                <div class="mt-1" style="color:#b45309"><i class="fa fa-triangle-exclamation me-1"></i>{{ $missing }} SN {{ \Illuminate\Support\Str::plural('unit', $missing) }} not filled in —
+                                <div class="mt-1" style="color:#b45309"><i class="fa fa-triangle-exclamation me-1"></i>{{ $missing }} {{ \Illuminate\Support\Str::plural('unit', $missing) }} without serial no. —
                                     <a href="{{ route('stock-detail.index', ['product_id' => $item->master_product_id, 'warehouse_id' => $entry->warehouse_id]) }}">complete now</a></div>
                             @endif
                         </td>

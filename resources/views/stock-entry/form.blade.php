@@ -79,7 +79,7 @@
                     <div class="col-lg-6">
                         <label class="form-label" for="se-project">Ownership</label>
                         <select id="se-project" class="form-select">
-                            <option value="">Free stock</option>
+                            <option value="">General Stock</option>
                             @foreach($projects as $p)
                                 <option value="{{ $p->id }}">Project {{ $p->project_number }} — {{ $p->project_name }}</option>
                             @endforeach
@@ -132,7 +132,7 @@
                 </div>
                 <div class="se-legend">
                     <span><span class="se-kind se-kind-material">Material</span> added to the product balance in this warehouse &amp; ownership; the unit cost moves the weighted average</span>
-                    <span><span class="se-kind se-kind-serial">Serial</span> one stock row per unit; SNs can be filled in later</span>
+                    <span><span class="se-kind se-kind-serial">Serial</span> one stock line per unit; serial numbers can be entered later</span>
                     <span><i class="fa fa-lock me-1"></i>Unit follows the master product</span>
                 </div>
             </div>
@@ -148,7 +148,7 @@
                 <dl class="se-sum mb-0">
                     <dt>Lines</dt><dd id="se-sum-lines">0</dd>
                     <dt style="padding-left:10px">· Material</dt><dd id="se-sum-material" style="font-weight:500">0</dd>
-                    <dt style="padding-left:10px">· SN units</dt><dd id="se-sum-serial" style="font-weight:500">0</dd>
+                    <dt style="padding-left:10px">· Serialized units</dt><dd id="se-sum-serial" style="font-weight:500">0</dd>
                     <dt>Total value</dt><dd id="se-sum-value">0</dd>
                 </dl>
                 @if($canCreate)
@@ -156,7 +156,7 @@
                     <i class="fa fa-check me-1"></i> Post Stock Entry
                 </button>
                 @endif
-                <div style="font-size:11px;color:var(--text-muted);margin-top:8px">Posted immediately and cannot be edited. Unit cost defaults to the master standard cost. Serial units can get their SNs later in <a href="{{ route('stock-detail.index') }}">Complete Stock Data</a>; an SN that left before (customer return) goes back to its own history.</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:8px">Posted immediately and cannot be edited. Unit cost defaults to the master standard cost. Serial numbers can be entered later in <a href="{{ route('stock-detail.index') }}">Complete Stock Data</a>; a serial number issued before (customer return) resumes its own history.</div>
             </div>
         </div>
     </div>
@@ -424,14 +424,14 @@ function seAddProduct(p) {
     html += '<tr class="se-detail" data-for="' + key + '"><td></td><td colspan="6" style="padding-top:0"><div class="row g-2" style="font-size:12px">';
     if (p.serialized) {
         var sup = '<option value="">— Warranty supplier —</option>' + seSupplierOptions.map(function(o) { return '<option value="' + o.id + '">' + seEsc(o.name) + '</option>'; }).join('');
-        html += '<div class="col-md-3"><label class="form-label mb-0" style="font-size:11.5px">Batch / MFG No.</label><input type="text" class="form-control form-control-sm se-batch" maxlength="100" placeholder="Optional"></div>';
+        html += '<div class="col-md-3"><label class="form-label mb-0" style="font-size:11.5px">Batch / Lot No.</label><input type="text" class="form-control form-control-sm se-batch" maxlength="100" placeholder="Optional"></div>';
         html += '<div class="col-md-2"><label class="form-label mb-0" style="font-size:11.5px">Expiry</label><input type="date" class="form-control form-control-sm se-expiry"></div>';
         html += '<div class="col-md-3"><label class="form-label mb-0" style="font-size:11.5px">Warranty supplier</label><select class="form-select form-select-sm se-supplier">' + sup + '</select></div>';
         html += '<div class="col-md-2"><label class="form-label mb-0" style="font-size:11.5px">Warranty until</label><input type="date" class="form-control form-control-sm se-warranty"></div>';
     }
     html += '<div class="' + (p.serialized ? 'col-md-2' : 'col-12') + '"><label class="form-label mb-0" style="font-size:11.5px">Item note</label><input type="text" class="form-control form-control-sm se-item-note" maxlength="255" placeholder="Optional"></div>';
     if (p.serialized) {
-        html += '<div class="col-12"><label class="form-label mb-0" style="font-size:11.5px">SN — one per line, may be left empty (<span class="se-sn-count">0</span> / qty)</label><textarea class="form-control form-control-sm se-serials" rows="2" placeholder="Paste or scan SNs"></textarea></div>';
+        html += '<div class="col-12"><label class="form-label mb-0" style="font-size:11.5px">Serial No. — one per line, optional (<span class="se-sn-count">0</span> / qty)</label><textarea class="form-control form-control-sm se-serials" rows="2" placeholder="Paste or scan serial numbers"></textarea></div>';
     }
     html += '</div></td></tr>';
     $('#se-items').append(html);
@@ -535,7 +535,7 @@ function seSave() {
         });
     });
     if (items.length === 0) { toastr.error('Add at least one item.'); return; }
-    if (invalid) { invalid.addClass('is-invalid')[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); toastr.error('Qty must be greater than 0 and the number of SNs cannot exceed qty.'); return; }
+    if (invalid) { invalid.addClass('is-invalid')[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); toastr.error('Qty must be greater than 0 and the number of serial numbers cannot exceed qty.'); return; }
 
     Swal.fire({
         title: 'Post stock entry?',

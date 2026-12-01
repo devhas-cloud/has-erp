@@ -59,7 +59,7 @@
             @endif
             <select class="form-select" data-filter="ownership" data-searchable aria-label="Ownership">
                 <option value="">All Ownership</option>
-                <option value="free">Free stock</option>
+                <option value="free">General Stock</option>
                 @foreach($projects as $p)
                     <option value="{{ $p->id }}">Project {{ $p->project_number }} — {{ $p->project_name }}</option>
                 @endforeach
@@ -130,13 +130,13 @@ $(document).ready(function() {
                 render: function(data, type, row) { return seEsc(data) + (row.warehouse_branch ? '<div class="se-sub">' + seEsc(row.warehouse_branch) + '</div>' : ''); } },
             { data: 'ownership', orderable: false, searchable: true,
                 render: function(data, type, row) {
-                    return row.project_id ? '<span class="se-own-project">Project</span><div class="se-sub">' + seEsc(data) + '</div>' : '<span class="se-own-free">Free stock</span>';
+                    return row.project_id ? '<span class="se-own-project">Project</span><div class="se-sub">' + seEsc(data) + '</div>' : '<span class="se-own-free">General Stock</span>';
                 } },
             { data: 'item_count', orderable: false, searchable: false, className: 'text-center',
                 render: function(data, type, row) {
                     var chips = '';
                     if (row.material_lines) chips += '<span class="se-chip se-chip-material" title="Added to the material balance">' + row.material_lines + ' material</span> ';
-                    if (row.serial_units) chips += '<span class="se-chip se-chip-serial" title="Serial units (one stock row per unit)">' + row.serial_units + ' SN units</span>';
+                    if (row.serial_units) chips += '<span class="se-chip se-chip-serial" title="Serialized units (one stock line per unit)">' + row.serial_units + ' serialized units</span>';
                     return '<div class="fw-semibold">' + data + (data === 1 ? ' line' : ' lines') + '</div><div>' + chips + '</div>';
                 } },
             { data: 'value', orderable: false, searchable: false, className: 'text-end',
