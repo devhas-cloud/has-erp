@@ -1,16 +1,16 @@
 @extends('layouts.app')
 
 @section('title', 'Master Office & Shift')
-@section('page-title', 'Master Absensi')
+@section('page-title', 'Attendance Master')
 
 @section('content')
 <div class="page-header">
     <div>
         <h1 class="page-header-title">Master Office &amp; Shift</h1>
-        <p class="page-header-sub">Titik geofence untuk absen GPS (Android) dan jam kerja harian</p>
+        <p class="page-header-sub">Geofence points for GPS attendance (Android) and daily working hours</p>
     </div>
     <div class="page-header-actions">
-        <a href="{{ route('attendance.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
+        <a href="{{ route('attendance.index') }}" class="btn btn-secondary btn-sm">Back</a>
     </div>
 </div>
 
@@ -20,7 +20,7 @@
             <div class="card-header-custom">
                 <span><i class="fa-solid fa-building me-2" style="color:var(--accent)"></i>Office (geofence)</span>
                 @if($canCreate)
-                <button type="button" class="btn btn-primary btn-sm" onclick="openOfficeModal()"><i class="fa fa-plus me-1"></i>Tambah</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openOfficeModal()"><i class="fa fa-plus me-1"></i>Add</button>
                 @endif
             </div>
             <div class="card-body-custom p-2">
@@ -28,11 +28,11 @@
                     <thead>
                         <tr>
                             <th style="width:50px">#</th>
-                            <th>Nama</th>
-                            <th style="width:150px">Lokasi</th>
+                            <th>Name</th>
+                            <th style="width:150px">Location</th>
                             <th class="text-center" style="width:100px">Radius</th>
-                            <th class="text-center" style="width:90px">Aktif</th>
-                            @if($canUpdate || $canDelete)<th class="text-center" style="width:110px">Aksi</th>@endif
+                            <th class="text-center" style="width:90px">Active</th>
+                            @if($canUpdate || $canDelete)<th class="text-center" style="width:110px">Actions</th>@endif
                         </tr>
                     </thead>
                 </table>
@@ -44,7 +44,7 @@
             <div class="card-header-custom">
                 <span><i class="fa-solid fa-clock me-2" style="color:var(--accent)"></i>Shift</span>
                 @if($canCreate)
-                <button type="button" class="btn btn-primary btn-sm" onclick="openShiftModal()"><i class="fa fa-plus me-1"></i>Tambah</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openShiftModal()"><i class="fa fa-plus me-1"></i>Add</button>
                 @endif
             </div>
             <div class="card-body-custom p-2">
@@ -52,11 +52,11 @@
                     <thead>
                         <tr>
                             <th style="width:50px">#</th>
-                            <th>Nama</th>
-                            <th style="width:110px">Masuk</th>
-                            <th style="width:110px">Keluar</th>
-                            <th class="text-center" style="width:110px">Toleransi (mnt)</th>
-                            @if($canUpdate || $canDelete)<th class="text-center" style="width:110px">Aksi</th>@endif
+                            <th>Name</th>
+                            <th style="width:110px">Clock In</th>
+                            <th style="width:110px">Clock Out</th>
+                            <th class="text-center" style="width:110px">Tolerance (min)</th>
+                            @if($canUpdate || $canDelete)<th class="text-center" style="width:110px">Actions</th>@endif
                         </tr>
                     </thead>
                 </table>
@@ -72,18 +72,18 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title" id="officeModalTitle">Tambah Office</h6>
+                <h6 class="modal-title" id="officeModalTitle">Add Office</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="office-form" autocomplete="off">
                     <input type="hidden" id="office-edit-id" value="">
                     <div class="mb-3">
-                        <label class="form-label">Nama Office <span style="color:var(--danger)">*</span></label>
+                        <label class="form-label">Office Name <span style="color:var(--danger)">*</span></label>
                         <input type="text" id="office-name" class="form-control" maxlength="150" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Alamat</label>
+                        <label class="form-label">Address</label>
                         <textarea id="office-address" class="form-control" rows="2"></textarea>
                     </div>
                     <div class="row g-3">
@@ -107,14 +107,14 @@
                         </div>
                     </div>
                     <p style="font-size:12px;color:var(--text-muted)">
-                        Kordinat dipakai untuk verifikasi satuan GPS absen Android (jarak kordinat)
-                        berjangka prinsip haversine. Ambil koordinat dari Google Maps → klik kanan → Copy Lane...
+                        Coordinates are used to verify Android GPS attendance (coordinate distance)
+                        using the haversine formula. Get coordinates from Google Maps → right-click → copy the coordinates.
                     </p>
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-save-office"><i class="fa fa-save me-1"></i> Simpan</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-office"><i class="fa fa-save me-1"></i> Save</button>
             </div>
         </div>
     </div>
@@ -125,32 +125,32 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title" id="shiftModalTitle">Tambah Shift</h6>
+                <h6 class="modal-title" id="shiftModalTitle">Add Shift</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="shift-form" autocomplete="off">
                     <input type="hidden" id="shift-edit-id" value="">
                     <div class="mb-3">
-                        <label class="form-label">Nama Shift <span style="color:var(--danger)">*</span></label>
-                        <input type="text" id="shift-name" class="form-control" maxlength="50" placeholder="Contoh: Pagi" required>
+                        <label class="form-label">Shift Name <span style="color:var(--danger)">*</span></label>
+                        <input type="text" id="shift-name" class="form-control" maxlength="50" placeholder="e.g. Morning" required>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Jam Masuk <span style="color:var(--danger)">*</span></label>
+                                <label class="form-label">Clock In <span style="color:var(--danger)">*</span></label>
                                 <input type="time" id="shift-clock-in" class="form-control" required>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Jam Keluar <span style="color:var(--danger)">*</span></label>
+                                <label class="form-label">Clock Out <span style="color:var(--danger)">*</span></label>
                                 <input type="time" id="shift-clock-out" class="form-control" required>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Toleransi (menit)</label>
+                                <label class="form-label">Tolerance (minutes)</label>
                                 <input type="number" id="shift-tolerance" class="form-control" min="0" value="0">
                             </div>
                         </div>
@@ -158,8 +158,8 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-save-shift"><i class="fa fa-save me-1"></i> Simpan</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-shift"><i class="fa fa-save me-1"></i> Save</button>
             </div>
         </div>
     </div>
@@ -196,8 +196,8 @@ function initOfficeTable() {
                 render: d => d + ' m' },
             { data: 'is_active', orderable: false, searchable: false, className: 'text-center',
                 render: d => d
-                    ? '<span class="status-badge status-active">Ya</span>'
-                    : '<span class="status-badge" style="background:var(--danger-soft);color:#7f1d1d;">Tidak</span>' },
+                    ? '<span class="status-badge status-active">Yes</span>'
+                    : '<span class="status-badge" style="background:var(--danger-soft);color:#7f1d1d;">No</span>' },
             { data: 'id', orderable: false, searchable: false, className: 'text-center',
                 @if($canUpdate || $canDelete)
                 render: function(data, t, r) {
@@ -206,7 +206,7 @@ function initOfficeTable() {
                     btn += '<button class="btn-icon" title="Edit" onclick="openOfficeModal(' + data + ')"><i class="fa-solid fa-pen"></i></button>';
                     @endif
                     @if($canDelete)
-                    btn += '<button class="btn-icon danger" title="Hapus" onclick="deleteOffice(' + data + ', \'' + r.name + '\')"><i class="fa-solid fa-trash-can"></i></button>';
+                    btn += '<button class="btn-icon danger" title="Delete" onclick="deleteOffice(' + data + ', \'' + r.name + '\')"><i class="fa-solid fa-trash-can"></i></button>';
                     @endif
                     btn += '</div>';
                     return btn;
@@ -222,7 +222,7 @@ function initOfficeTable() {
 function openOfficeModal(id) {
     document.getElementById('office-form').reset();
     $('#office-edit-id').val('');
-    document.getElementById('officeModalTitle').textContent = 'Tambah Office';
+    document.getElementById('officeModalTitle').textContent = 'Add Office';
 
     if (id) {
         var office = officesData.find(o => o.id === id);
@@ -249,7 +249,7 @@ $('#btn-save-office').on('click', function() {
         longitude: $('#office-lng').val(),
         radius_meters: $('#office-radius').val()
     };
-    if (!payload.name) { toastr.error('Nama office wajib diisi.'); return; }
+    if (!payload.name) { toastr.error('Office name is required.'); return; }
 
     $.ajax({
         url: id ? officeUpdateUrlTemplate.replace(':id', id) : officeStoreUrl,
@@ -261,7 +261,7 @@ $('#btn-save-office').on('click', function() {
         toastr.success(res.message); officeModalInstance.hide();
         setTimeout(() => location.reload(), 500);
     }).fail(err => {
-        var msg = err.responseJSON?.message || 'Gagal menyimpan office.';
+        var msg = err.responseJSON?.message || 'Failed to save the office.';
         if (err.responseJSON?.errors) msg = Object.values(err.responseJSON.errors)[0][0];
         toastr.error(msg);
     });
@@ -269,11 +269,11 @@ $('#btn-save-office').on('click', function() {
 
 function deleteOffice(id, name) {
     Swal.fire({
-        title: 'Hapus Office?',
-        text: '"' + name + '" akan dihapus.',
+        title: 'Delete office?',
+        text: '"' + name + '" will be deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus'
+        confirmButtonText: 'Yes, Delete'
     }).then(r => {
         if (!r.isConfirmed) return;
         $.ajax({
@@ -281,7 +281,7 @@ function deleteOffice(id, name) {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
         }).done(res => { toastr.success(res.message); setTimeout(() => location.reload(), 500); })
-        .fail(err => toastr.error(err.responseJSON?.message || 'Gagal menghapus.'));
+        .fail(err => toastr.error(err.responseJSON?.message || 'Failed to delete.'));
     });
 }
 
@@ -305,7 +305,7 @@ function initShiftTable() {
                     btn += '<button class="btn-icon" title="Edit" onclick="openShiftModal(' + data + ')"><i class="fa-solid fa-pen"></i></button>';
                     @endif
                     @if($canDelete)
-                    btn += '<button class="btn-icon danger" title="Hapus" onclick="deleteShift(' + data + ', \'' + r.name + '\')"><i class="fa-solid fa-trash-can"></i></button>';
+                    btn += '<button class="btn-icon danger" title="Delete" onclick="deleteShift(' + data + ', \'' + r.name + '\')"><i class="fa-solid fa-trash-can"></i></button>';
                     @endif
                     btn += '</div>';
                     return btn;
@@ -321,7 +321,7 @@ function initShiftTable() {
 function openShiftModal(id) {
     document.getElementById('shift-form').reset();
     $('#shift-edit-id').val('');
-    document.getElementById('shiftModalTitle').textContent = 'Tambah Shift';
+    document.getElementById('shiftModalTitle').textContent = 'Add Shift';
 
     if (id) {
         var shift = shiftsData.find(s => s.id === id);
@@ -346,7 +346,7 @@ $('#btn-save-shift').on('click', function() {
         clock_out_time: $('#shift-clock-out').val() + ':00',
         tolerance_minutes: $('#shift-tolerance').val() || 0
     };
-    if (!payload.name) { toastr.error('Nama shift wajib diisi.'); return; }
+    if (!payload.name) { toastr.error('Shift name is required.'); return; }
 
     $.ajax({
         url: id ? shiftUpdateUrlTemplate.replace(':id', id) : shiftStoreUrl,
@@ -358,7 +358,7 @@ $('#btn-save-shift').on('click', function() {
         toastr.success(res.message); shiftModalInstance.hide();
         setTimeout(() => location.reload(), 500);
     }).fail(err => {
-        var msg = err.responseJSON?.message || 'Gagal menyimpan shift.';
+        var msg = err.responseJSON?.message || 'Failed to save the shift.';
         if (err.responseJSON?.errors) msg = Object.values(err.responseJSON.errors)[0][0];
         toastr.error(msg);
     });
@@ -366,11 +366,11 @@ $('#btn-save-shift').on('click', function() {
 
 function deleteShift(id, name) {
     Swal.fire({
-        title: 'Hapus Shift?',
-        text: '"' + name + '" akan dihapus.',
+        title: 'Delete shift?',
+        text: '"' + name + '" will be deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus'
+        confirmButtonText: 'Yes, Delete'
     }).then(r => {
         if (!r.isConfirmed) return;
         $.ajax({
@@ -378,7 +378,7 @@ function deleteShift(id, name) {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
         }).done(res => { toastr.success(res.message); setTimeout(() => location.reload(), 500); })
-        .fail(err => toastr.error(err.responseJSON?.message || 'Gagal menghapus.'));
+        .fail(err => toastr.error(err.responseJSON?.message || 'Failed to delete.'));
     });
 }
 

@@ -154,7 +154,7 @@ class AttendanceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Absen manual berhasil direkam.',
+            'message' => 'Manual attendance recorded.',
         ]);
     }
 
@@ -220,7 +220,7 @@ class AttendanceController extends Controller
         ]);
 
         if (!$validated['proposed_clock_in'] && !$validated['proposed_clock_out']) {
-            return response()->json(['success' => false, 'message' => 'Isi jam masuk dan/atau jam pulang koreksinya.'], 422);
+            return response()->json(['success' => false, 'message' => 'Enter the corrected clock-in and/or clock-out time.'], 422);
         }
 
         $duplicate = \App\Models\AttendanceCorrection::where('employee_id', $validated['employee_id'])
@@ -229,7 +229,7 @@ class AttendanceController extends Controller
             ->exists();
 
         if ($duplicate) {
-            return response()->json(['success' => false, 'message' => 'Sudah ada pengajuan koreksi pending untuk karyawan ini pada tanggal tersebut.'], 422);
+            return response()->json(['success' => false, 'message' => 'There is already a pending correction request for this employee on that date.'], 422);
         }
 
         $correction = \App\Models\AttendanceCorrection::create([
@@ -243,7 +243,7 @@ class AttendanceController extends Controller
             'MOD_ER_ATTENDANCE'
         );
 
-        return response()->json(['success' => true, 'message' => 'Pengajuan koreksi absensi dikirim.']);
+        return response()->json(['success' => true, 'message' => 'Attendance correction request submitted.']);
     }
 
     public function approveCorrection($correctionId): JsonResponse
@@ -251,7 +251,7 @@ class AttendanceController extends Controller
         $correction = \App\Models\AttendanceCorrection::with('employee')->findOrFail($correctionId);
 
         if ($correction->status !== \App\Models\AttendanceCorrection::STATUS_PENDING) {
-            return response()->json(['success' => false, 'message' => 'Koreksi sudah diproses.'], 422);
+            return response()->json(['success' => false, 'message' => 'The correction has already been processed.'], 422);
         }
 
         DB::transaction(function () use ($correction) {
@@ -298,7 +298,7 @@ class AttendanceController extends Controller
             'MOD_ER_ATTENDANCE'
         );
 
-        return response()->json(['success' => true, 'message' => 'Koreksi disetujui dan absensi diperbarui.']);
+        return response()->json(['success' => true, 'message' => 'Correction approved and attendance updated.']);
     }
 
     public function rejectCorrection(Request $request, $correctionId): JsonResponse
@@ -308,7 +308,7 @@ class AttendanceController extends Controller
         $correction = \App\Models\AttendanceCorrection::findOrFail($correctionId);
 
         if ($correction->status !== \App\Models\AttendanceCorrection::STATUS_PENDING) {
-            return response()->json(['success' => false, 'message' => 'Koreksi sudah diproses.'], 422);
+            return response()->json(['success' => false, 'message' => 'The correction has already been processed.'], 422);
         }
 
         $correction->update([
@@ -324,7 +324,7 @@ class AttendanceController extends Controller
             'MOD_ER_ATTENDANCE'
         );
 
-        return response()->json(['success' => true, 'message' => 'Pengajuan koreksi ditolak.']);
+        return response()->json(['success' => true, 'message' => 'Correction request rejected.']);
     }
 
     // ---------------- Import log device fingerprint ----------------
@@ -336,7 +336,7 @@ class AttendanceController extends Controller
         try {
             $rows = $this->parseDeviceFile($request->file('file'));
         } catch (\Throwable $e) {
-            return response()->json(['success' => false, 'message' => 'Berkas tidak dapat dibaca: '.$e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => 'The file could not be read: '.$e->getMessage()], 422);
         }
 
         $imported = 0;
@@ -481,7 +481,7 @@ class AttendanceController extends Controller
         $attendance = Attendance::findOrFail($id);
 
         if ($attendance->status !== Attendance::STATUS_PENDING) {
-            return response()->json(['success' => false, 'message' => 'Absensi sudah diproses.'], 422);
+            return response()->json(['success' => false, 'message' => 'The attendance has already been processed.'], 422);
         }
 
         $attendance->status = $attendance->late_minutes > 0 ? Attendance::STATUS_LATE : Attendance::STATUS_PRESENT;
@@ -494,7 +494,7 @@ class AttendanceController extends Controller
             'actor_id' => auth()->id(),
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Absensi disetujui.']);
+        return response()->json(['success' => true, 'message' => 'Attendance approved.']);
     }
 
     public function reject(Request $request, $id): JsonResponse
@@ -504,7 +504,7 @@ class AttendanceController extends Controller
         $request->validate(['note' => 'required|string']);
 
         if ($attendance->status !== Attendance::STATUS_PENDING) {
-            return response()->json(['success' => false, 'message' => 'Absensi sudah diproses.'], 422);
+            return response()->json(['success' => false, 'message' => 'The attendance has already been processed.'], 422);
         }
 
         $attendance->update(['status' => Attendance::STATUS_ABSENT]);
@@ -516,7 +516,7 @@ class AttendanceController extends Controller
             'actor_id' => auth()->id(),
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Absensi ditolak dan ditandai absent.']);
+        return response()->json(['success' => true, 'message' => 'Attendance rejected and marked absent.']);
     }
 
     // ---------------- Master Office ----------------
@@ -537,7 +537,7 @@ class AttendanceController extends Controller
 
         Log::record('office_create', "Menambah office {$office->name}", 'MOD_ER_ATTENDANCE');
 
-        return response()->json(['success' => true, 'message' => 'Office berhasil ditambahkan.']);
+        return response()->json(['success' => true, 'message' => 'Office added.']);
     }
 
     public function updateOffice(Request $request, $officeId): JsonResponse
@@ -548,7 +548,7 @@ class AttendanceController extends Controller
 
         Log::record('office_update', "Memperbarui office {$office->name}", 'MOD_ER_ATTENDANCE');
 
-        return response()->json(['success' => true, 'message' => 'Office berhasil diperbarui.']);
+        return response()->json(['success' => true, 'message' => 'Office updated.']);
     }
 
     public function destroyOffice($officeId): JsonResponse
@@ -556,7 +556,7 @@ class AttendanceController extends Controller
         $office = Office::findOrFail($officeId);
 
         if ($office->attendances()->exists()) {
-            return response()->json(['success' => false, 'message' => 'Office masih dipakai pada record absensi, tidak dapat dihapus. Nonaktifkan saja.'], 422);
+            return response()->json(['success' => false, 'message' => 'The office is still used by attendance records and cannot be deleted. Deactivate it instead.'], 422);
         }
 
         $name = $office->name;
@@ -564,7 +564,7 @@ class AttendanceController extends Controller
 
         Log::record('office_delete', "Menghapus office {$name}", 'MOD_ER_ATTENDANCE');
 
-        return response()->json(['success' => true, 'message' => 'Office berhasil dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Office deleted.']);
     }
 
     // ---------------- Master Shift ----------------
@@ -577,7 +577,7 @@ class AttendanceController extends Controller
 
         Log::record('shift_create', "Menambah shift {$shift->name}", 'MOD_ER_ATTENDANCE');
 
-        return response()->json(['success' => true, 'message' => 'Shift berhasil ditambahkan.']);
+        return response()->json(['success' => true, 'message' => 'Shift added.']);
     }
 
     public function updateShift(Request $request, $shiftId): JsonResponse
@@ -588,7 +588,7 @@ class AttendanceController extends Controller
 
         Log::record('shift_update', "Memperbarui shift {$shift->name}", 'MOD_ER_ATTENDANCE');
 
-        return response()->json(['success' => true, 'message' => 'Shift berhasil diperbarui.']);
+        return response()->json(['success' => true, 'message' => 'Shift updated.']);
     }
 
     public function destroyShift($shiftId): JsonResponse
@@ -596,7 +596,7 @@ class AttendanceController extends Controller
         $shift = Shift::findOrFail($shiftId);
 
         if ($shift->attendances()->exists()) {
-            return response()->json(['success' => false, 'message' => 'Shift masih dipakai pada record absensi, tidak dapat dihapus.'], 422);
+            return response()->json(['success' => false, 'message' => 'The shift is still used by attendance records and cannot be deleted.'], 422);
         }
 
         $name = $shift->name;
@@ -604,7 +604,7 @@ class AttendanceController extends Controller
 
         Log::record('shift_delete', "Menghapus shift {$name}", 'MOD_ER_ATTENDANCE');
 
-        return response()->json(['success' => true, 'message' => 'Shift berhasil dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Shift deleted.']);
     }
 
     // ---------------- Helper ----------------

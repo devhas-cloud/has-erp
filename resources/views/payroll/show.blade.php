@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Payroll — '.$period->name)
-@section('page-title', 'Periode Payroll')
+@section('page-title', 'Payroll Period')
 
 @section('content')
 <div class="page-header">
@@ -13,7 +13,7 @@
             <span class="status-badge status-active">THR</span>
             @endif
         </h1>
-        <p class="page-header-sub">{{ $period->start_date->format('d-m-Y') }} s/d {{ $period->end_date->format('d-m-Y') }}</p>
+        <p class="page-header-sub">{{ $period->start_date->format('d-m-Y') }} to {{ $period->end_date->format('d-m-Y') }}</p>
     </div>
     <div class="page-header-actions">
         @if($canApprove && $period->status === 'processing')
@@ -26,7 +26,7 @@
             <i class="fa fa-file-excel"></i><span>Excel</span>
         </button>
         @endif
-        <a href="{{ route('payroll.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
+        <a href="{{ route('payroll.index') }}" class="btn btn-secondary btn-sm">Back</a>
     </div>
 </div>
 
@@ -37,7 +37,7 @@
     <div class="card-header-custom">
         <span><i class="fa-solid fa-list-check me-2" style="color:var(--accent)"></i>Step 1: Compile Data (cutoff 25–24)
             @if($period->status === PayrollPeriod::STATUS_PROCESSING)
-            <span class="badge bg-warning-subtle text-dark ms-1" style="font-size:11px">draft sudah dibuat — generate ulang utk menambah/perbarui karyawan</span>
+            <span class="badge bg-warning-subtle text-dark ms-1" style="font-size:11px">draft already created — regenerate to add/update employees</span>
             @endif
         </span>
     </div>
@@ -47,14 +47,14 @@
                 <thead>
                     <tr>
                         <th style="width:40px" class="text-center"><input type="checkbox" id="check-all"></th>
-                        <th style="width:130px">No. Pegawai</th>
-                        <th style="width:180px">Nama</th>
-                        <th class="text-end" style="width:140px">Gaji Pokok</th>
-                        <th class="text-end" style="width:140px">Prorata (hari kerja)</th>
-                        <th class="text-center" style="width:110px">Hadir/Telat</th>
-                        <th class="text-center" style="width:80px">Alpa</th>
-                        <th class="text-end" style="width:140px">Angsuran jatuh tempo</th>
-                        <th class="text-end" style="width:130px">Lembur approved</th>
+                        <th style="width:130px">Employee No.</th>
+                        <th style="width:180px">Name</th>
+                        <th class="text-end" style="width:140px">Basic Salary</th>
+                        <th class="text-end" style="width:140px">Prorated (working days)</th>
+                        <th class="text-center" style="width:110px">Present/Late</th>
+                        <th class="text-center" style="width:80px">Absent</th>
+                        <th class="text-end" style="width:140px">Installments Due</th>
+                        <th class="text-end" style="width:130px">Approved Overtime</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -64,14 +64,14 @@
                         <td><span style="font-family:monospace;font-size:12px">{{ $row['employee_no'] }}</span></td>
                         <td>{{ $row['name'] }}</td>
                         <td class="text-end">Rp {{ number_format($row['base_salary'], 2, ',', '.') }}</td>
-                        <td class="text-end">Rp {{ number_format($row['base_prorata'], 2, ',', '.') }} <span style="color:var(--text-muted);font-size:11px">/{{ $row['attendance']['working_days'] }} hari kerja</span></td>
-                        <td class="text-center">{{ $row['attendance']['present_days'] + $row['attendance']['late_count'] }} ({{ $row['attendance']['late_count'] }} telat)</td>
+                        <td class="text-end">Rp {{ number_format($row['base_prorata'], 2, ',', '.') }} <span style="color:var(--text-muted);font-size:11px">/{{ $row['attendance']['working_days'] }} working days</span></td>
+                        <td class="text-center">{{ $row['attendance']['present_days'] + $row['attendance']['late_count'] }} ({{ $row['attendance']['late_count'] }} late)</td>
                         <td class="text-center">{{ $row['attendance']['absent_days'] ?: '—' }}</td>
                         <td class="text-end">{{ $row['loan_installment'] ? 'Rp '.number_format($row['loan_installment']['amount'], 2, ',', '.').' (due '.$row['loan_installment']['due'].')' : '—' }}</td>
                         <td class="text-end">{{ $row['overtime_amount'] ? 'Rp '.number_format($row['overtime_amount'], 2, ',', '.') : '—' }}</td>
                     </tr>
                     @empty
-                    <tr><td colspan="9" class="text-center" style="color:var(--text-muted)">Tidak ada karyawan aktif.</td></tr>
+                    <tr><td colspan="9" class="text-center" style="color:var(--text-muted)">No active employees.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -97,9 +97,9 @@
                     <table class="table table-custom align-middle mb-0" id="payslip-table">
                         <thead>
                             <tr>
-                                <th style="width:120px">No. Pegawai</th>
-                                <th style="width:180px">Nama</th>
-                                <th class="text-end" style="width:130px">Gaji Pokok</th>
+                                <th style="width:120px">Employee No.</th>
+                                <th style="width:180px">Name</th>
+                                <th class="text-end" style="width:130px">Basic Salary</th>
                                 <th class="text-end" style="width:130px">Gross</th>
                                 <th class="text-end" style="width:120px">Deduction</th>
                                 <th class="text-end" style="width:130px">Net (THP)</th>
@@ -120,12 +120,12 @@
                                 <td class="text-center">
                                     <a class="btn-icon" target="_blank" href="{{ route('payroll.payslip.pdf', [$period->id, $p->id]) }}" title="Slip PDF"><i class="fa-solid fa-file-pdf"></i></a>
                                     @if($canUpdate && !$p->locked_at)
-                                    <button class="btn-icon" title="Edit Komponen" onclick="openSlipModal({{ $p->id }})"><i class="fa-solid fa-pen"></i></button>
+                                    <button class="btn-icon" title="Edit Components" onclick="openSlipModal({{ $p->id }})"><i class="fa-solid fa-pen"></i></button>
                                     @endif
                                 </td>
                             </tr>
                             @empty
-                            <tr><td colspan="8" class="text-center" style="color:var(--text-muted)">Belum ada payslip — generate draft.</td></tr>
+                            <tr><td colspan="8" class="text-center" style="color:var(--text-muted)">No payslips yet — generate a draft.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -135,10 +135,10 @@
     </div>
     <div class="col-lg-4">
         <div class="card-custom">
-            <div class="card-header-custom"><span><i class="fa-solid fa-chart-line me-2" style="color:var(--accent)"></i>Ringkasan Periode</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-chart-line me-2" style="color:var(--accent)"></i>Period Summary</span></div>
             <div class="card-body-custom" style="font-size:13px">
                 <table class="table table-sm mb-0">
-                    <tr><td style="color:var(--text-muted)">Karyawan</td><td>{{ $payslips->count() }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Employee</td><td>{{ $payslips->count() }}</td></tr>
                     <tr><td style="color:var(--text-muted)">Total Gross</td><td>Rp {{ number_format((float) $payslips->sum('total_gross'), 2, ',', '.') }}</td></tr>
                     <tr><td style="color:var(--text-muted)">Total Deduction</td><td>Rp {{ number_format((float) $payslips->sum('total_deduction'), 2, ',', '.') }}</td></tr>
                     <tr><td style="color:var(--text-muted)">THR</td><td>Rp {{ number_format((float) $payslips->sum('total_thr'), 2, ',', '.') }}</td></tr>
@@ -147,7 +147,7 @@
             </div>
         </div>
         <div class="card-custom mt-3">
-            <div class="card-header-custom"><span><i class="fa-solid fa-clipboard-list me-2" style="color:var(--accent)"></i>Riwayat</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-clipboard-list me-2" style="color:var(--accent)"></i>History</span></div>
             <div class="card-body-custom" style="font-size:12.5px">
                 <div class="list-group list-group-flush" style="max-height:30vh;overflow:auto">
                     @forelse($logs as $log)
@@ -173,7 +173,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title" id="slipModalTitle">Komponen Payslip</h6>
+                <h6 class="modal-title" id="slipModalTitle">Payslip Components</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -181,9 +181,9 @@
                     <table id="comp-table" class="table table-sm table-custom align-middle mb-0">
                         <thead>
                             <tr>
-                                <th style="width:120px">Tipe</th>
+                                <th style="width:120px">Type</th>
                                 <th>Label</th>
-                                <th class="text-end" style="width:130px">Nominal</th>
+                                <th class="text-end" style="width:130px">Amount</th>
                                 <th class="text-center" style="width:50px">Del</th>
                             </tr>
                         </thead>
@@ -200,17 +200,17 @@
                     <input type="hidden" id="comp-edit-id" value="">
                     <div class="col-md-4">
                         <select id="comp-type" class="form-select form-select-sm">
-                            <option value="allowance">Tunjangan</option>
+                            <option value="allowance">Allowance</option>
                             <option value="bonus">Bonus</option>
-                            <option value="overtime">Lembur (manual)</option>
-                            <option value="deduction">Potongan</option>
+                            <option value="overtime">Overtime (manual)</option>
+                            <option value="deduction">Deduction</option>
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <input type="text" id="comp-label" class="form-control form-control-sm" placeholder="Label komponen" maxlength="100">
+                        <input type="text" id="comp-label" class="form-control form-control-sm" placeholder="Component label" maxlength="100">
                     </div>
                     <div class="col-md-3">
-                        <input type="number" id="comp-amount" class="form-control form-control-sm" placeholder="Nominal" step="1000">
+                        <input type="number" id="comp-amount" class="form-control form-control-sm" placeholder="Amount" step="1000">
                     </div>
                     <div class="col-md-1">
                         <button type="button" class="btn btn-sm btn-primary" id="btn-save-comp"><i class="fa fa-save"></i></button>
@@ -218,7 +218,7 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -237,14 +237,14 @@ function openSlipModal(payslipId) {
 
     $.get(payUrl + '/edit', function(res) {
         var slip = (res.data?.payslips || []).find(p => p.id === payslipId);
-        if (!slip) { toastr.error('Payslip tidak ditemukan.'); return; }
+        if (!slip) { toastr.error('Payslip not found.'); return; }
 
-        $('#slipModalTitle').text('Komponen Payslip — ' + (slip.employee?.name ?? payslipId));
+        $('#slipModalTitle').text('Payslip Components — ' + (slip.employee?.name ?? payslipId));
         renderComponents(slip.components || [], slip.totals ?? slip);
 
         if (!slipModalInstance) slipModalInstance = new bootstrap.Modal(document.getElementById('slipModal'));
         slipModalInstance.show();
-    }).fail(() => toastr.error('Gagal memuat payslip.'));
+    }).fail(() => toastr.error('Failed to load the payslip.'));
 }
 
 function renderComponents(components, slip) {
@@ -261,7 +261,7 @@ function renderComponents(components, slip) {
             '</td>' +
         '</tr>';
     });
-    $('#comp-table tbody').html(rows || '<tr><td colspan="4" class="text-center text-muted">Belum ada komponen.</td></tr>');
+    $('#comp-table tbody').html(rows || '<tr><td colspan="4" class="text-center text-muted">No components yet.</td></tr>');
     $('#slip-totals').html(
         'Gross: <strong>Rp ' + Number(slip.total_gross).toLocaleString('id-ID') + '</strong>' +
         ' · Deduction: <strong style="color:#b45309">Rp ' + Number(slip.total_deduction).toLocaleString('id-ID') + '</strong>' +
@@ -276,7 +276,7 @@ function saveComponent() {
         amount: $('#comp-amount').val()
     };
     if (!payload.label || !payload.amount) {
-        toastr.error('Label & nominal wajib diisi.');
+        toastr.error('Label and amount are required.');
         return;
     }
 
@@ -294,7 +294,7 @@ function saveComponent() {
         toastr.success(res.message);
         location.reload();
     }).fail(err => {
-        toastr.error(err.responseJSON?.message || 'Gagal menyimpan komponen.');
+        toastr.error(err.responseJSON?.message || 'Failed to save the component.');
     });
 }
 
@@ -309,7 +309,7 @@ function deleteComponent(id) {
     }).done(res => {
         toastr.success(res.message);
         location.reload();
-    }).fail(err => toastr.error(err.responseJSON?.message || 'Gagal menghapus.'));
+    }).fail(err => toastr.error(err.responseJSON?.message || 'Failed to delete.'));
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -322,9 +322,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     $('#btn-generate-draft').on('click', function() {
         var ids = $('tbody input[type=checkbox]:checked').map((i, cb) => cb.value).get();
-        if (!ids.length) { toastr.error('Pilih minimal satu karyawan.'); return; }
+        if (!ids.length) { toastr.error('Select at least one employee.'); return; }
 
-        $('#btn-generate-draft').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Menyusun...');
+        $('#btn-generate-draft').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Compiling...');
         $.post('{{ route("payroll.generate-draft", $period->id) }}', {
             employee_ids: ids,
             _token: '{{ csrf_token() }}'
@@ -332,7 +332,7 @@ document.addEventListener('DOMContentLoaded', function() {
             toastr.success(res.message);
             setTimeout(() => location.reload(), 500);
         }).fail(err => {
-            toastr.error(err.responseJSON?.message || 'Gagal generate draft.');
+            toastr.error(err.responseJSON?.message || 'Failed to generate the draft.');
             $('#btn-generate-draft').prop('disabled', false).html('<i class="fa fa-cogs me-1"></i> Generate Draft Payslips');
         });
     });
@@ -340,16 +340,16 @@ document.addEventListener('DOMContentLoaded', function() {
     function finalizePeriodBinding() {
         window.finalizePeriod = function() {
             Swal.fire({
-                title: 'Process & Lock periode?',
-                text: 'Semua payslip terkunci read-only.',
+                title: 'Process & lock this period?',
+                text: 'All payslips will be locked as read-only.',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: 'Ya, Lock'
+                confirmButtonText: 'Yes, Lock'
             }).then(r => {
                 if (!r.isConfirmed) return;
                 $.post('{{ route("payroll.finalize", $period->id) }}', { _token: '{{ csrf_token() }}' })
                 .done(res => { toastr.success(res.message); setTimeout(() => location.reload(), 500); })
-                .fail(err => toastr.error(err.responseJSON?.message || 'Gagal lock.'));
+                .fail(err => toastr.error(err.responseJSON?.message || 'Failed to lock.'));
             });
         };
     }

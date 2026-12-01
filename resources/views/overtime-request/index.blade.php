@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Pengajuan Lembur')
-@section('page-title', 'Pengajuan Lembur')
+@section('title', 'Overtime Request')
+@section('page-title', 'Overtime Request')
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Pengajuan Lembur</h1>
-        <p class="page-header-sub">Jam lembur terhitung otomatis dari absensi (jam pulang shift s/d akhir jam kerja) — ERP</p>
+        <h1 class="page-header-title">Overtime Request</h1>
+        <p class="page-header-sub">Overtime hours are calculated automatically from attendance (shift end to actual clock-out) — ERP</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <button type="button" class="btn-accent" onclick="openCreateModal()">
-            <i class="fa fa-plus"></i><span>Pengajuan Lembur</span>
+            <i class="fa fa-plus"></i><span>New Overtime Request</span>
         </button>
     </div>
     @endif
@@ -24,7 +24,7 @@
             <div class="col-auto"><input type="month" id="filter-month" class="form-control form-control-sm" value="{{ now()->format('Y-m') }}"></div>
             <div class="col-auto">
                 <select id="filter-status" class="form-select form-select-sm">
-                    <option value="">Semua Status</option>
+                    <option value="">All Statuses</option>
                     @foreach(['submitted','approved','rejected','cancelled'] as $s)
                     <option value="{{ $s }}">{{ \Str::title($s) }}</option>
                     @endforeach
@@ -36,7 +36,7 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-user-clock me-2" style="color:var(--accent)"></i>Daftar Pengajuan</span>
+        <span><i class="fa-solid fa-user-clock me-2" style="color:var(--accent)"></i>Request List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
@@ -44,15 +44,15 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th style="width:140px">No. Pengajuan</th>
-                        <th style="width:200px">Karyawan</th>
-                        <th style="width:120px">Tanggal</th>
-                        <th style="width:150px">Shift End → Pulang</th>
-                        <th style="width:100px" class="text-center">Lembur (jam)</th>
+                        <th style="width:140px">Request No.</th>
+                        <th style="width:200px">Employee</th>
+                        <th style="width:120px">Date</th>
+                        <th style="width:150px">Shift End → Clock-out</th>
+                        <th style="width:100px" class="text-center">Overtime (hrs)</th>
                         <th style="width:80px" class="text-center">× Mult</th>
                         <th style="width:130px" class="text-end">Est. Nominal</th>
                         <th style="width:110px">Status</th>
-                        <th class="text-center" style="width:90px">Aksi</th>
+                        <th class="text-center" style="width:90px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -67,7 +67,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Pengajuan Lembur</h6>
+                <h6 class="modal-title">Overtime Request</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -75,31 +75,31 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Karyawan <span style="color:var(--danger)">*</span></label>
+                                <label class="form-label">Employee <span style="color:var(--danger)">*</span></label>
                                 <select id="ot-employee" class="form-select" required></select>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Tanggal Lembur <span style="color:var(--danger)">*</span></label>
+                                <label class="form-label">Overtime Date <span style="color:var(--danger)">*</span></label>
                                 <input type="date" id="ot-date" class="form-control" value="{{ now()->toDateString() }}" required>
                             </div>
                         </div>
                     </div>
                     <div class="attendance-card p-2 mb-3" style="border:1px dashed var(--border);border-radius:8px;min-height:60px" id="ot-attendance">
-                        <div class="text-center" style="color:var(--text-muted)">Pilih karyawan dan tanggal — data absensi akan dimuat otomatis</div>
+                        <div class="text-center" style="color:var(--text-muted)">Select an employee and date — attendance data will load automatically</div>
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-4">
                             <div class="mb-3">
-                                <label class="form-label">Shift pulang</label>
+                                <label class="form-label">Shift end</label>
                                 <input type="text" id="ot-shift-end" class="form-control" disabled placeholder="—">
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
-                                <label class="form-label">Jam pulang (end) <span style="color:var(--danger)">*</span></label>
+                                <label class="form-label">Clock-out time (end) <span style="color:var(--danger)">*</span></label>
                                 <input type="time" id="ot-end-time" class="form-control" required>
                             </div>
                         </div>
@@ -111,28 +111,28 @@
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
-                                <label class="form-label">Durasi</label>
+                                <label class="form-label">Duration</label>
                                 <input type="text" id="ot-duration" class="form-control" value="0.00" readonly>
                             </div>
                         </div>
                         <div class="col-md-8">
                             <div class="mb-3">
-                                <label class="form-label">Estimasi nominal</label>
+                                <label class="form-label">Estimated amount</label>
                                 <input type="text" id="ot-estimate" class="form-control" value="Rp 0" readonly>
                             </div>
                         </div>
                         <div class="col-12">
                             <div class="mb-3">
-                                <label class="form-label">Alasan lembur <span style="color:var(--danger)">*</span></label>
-                                <textarea id="ot-reason" class="form-control" rows="2" maxlength="500" required placeholder="Contoh: selesaikankan pengiriman device tersisa"></textarea>
+                                <label class="form-label">Overtime reason <span style="color:var(--danger)">*</span></label>
+                                <textarea id="ot-reason" class="form-control" rows="2" maxlength="500" required placeholder="e.g. finish shipping the remaining devices"></textarea>
                             </div>
                         </div>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-save-ot"><i class="fa fa-save me-1"></i> Simpan</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-ot"><i class="fa fa-save me-1"></i> Save</button>
             </div>
         </div>
     </div>
@@ -237,11 +237,11 @@ function loadAttendance() {
         if (attendanceInfo) {
             $('#ot-attendance').html(
                 '<div class="d-flex justify-content-between" style="font-size:12.5px">' +
-                    '<span><i class="fa-solid fa-fingerprint me-1"></i>Absensi ' + attendanceInfo.shift_name + ': masuk ' + (attendanceInfo.clock_in || '—') + ', pulang <strong>' + (attendanceInfo.clock_out || '—') + '</strong></span>' +
-                    (attendanceInfo.shift_end ? '<span>shift pulang: ' + attendanceInfo.shift_end + '</span>' : '') +
+                    '<span><i class="fa-solid fa-fingerprint me-1"></i>Attendance ' + attendanceInfo.shift_name + ': in ' + (attendanceInfo.clock_in || '—') + ', out <strong>' + (attendanceInfo.clock_out || '—') + '</strong></span>' +
+                    (attendanceInfo.shift_end ? '<span>shift end: ' + attendanceInfo.shift_end + '</span>' : '') +
                 '</div>');
         } else {
-            $('#ot-attendance').html('<div class="text-center" style="color:#b45309;font-size:12.5px"><i class="fa-solid fa-triangle-exclamation me-1"></i>Absensi belum ada — hanya Admin yang dapat membuat pengajuan manual.</div>');
+            $('#ot-attendance').html('<div class="text-center" style="color:#b45309;font-size:12.5px"><i class="fa-solid fa-triangle-exclamation me-1"></i>No attendance record — only Admin can create a manual request.</div>');
         }
         recalcEstimate();
 
@@ -254,7 +254,7 @@ function loadAttendance() {
 function openCreateModal() {
     document.getElementById('ot-form').reset();
     $('#ot-employee').val(null).trigger('change');
-    $('#ot-attendance').html('<div class="text-center" style="color:var(--text-muted)">Pilih karyawan dan tanggal — data absensi akan dimuat otomatis</div>');
+    $('#ot-attendance').html('<div class="text-center" style="color:var(--text-muted)">Select an employee and date — attendance data will load automatically</div>');
     $('#ot-date').val(new Date().toISOString().substring(0, 10));
 
     if (!createModalInstance) {
@@ -265,7 +265,7 @@ function openCreateModal() {
 
 $('#btn-save-ot').on('click', function() {
     var emp = $('#ot-employee').val();
-    if (!emp) { toastr.error('Karyawan wajib dipilih.'); return; }
+    if (!emp) { toastr.error('Please select an employee.'); return; }
 
     var payload = {
         employee_id: emp,
@@ -275,21 +275,21 @@ $('#btn-save-ot').on('click', function() {
         multiplier: $('#ot-multiplier').val(),
         reason: $('#ot-reason').val().trim()
     };
-    if (!payload.reason) { toastr.error('Alasan lembur wajib diisi.'); return; }
+    if (!payload.reason) { toastr.error('An overtime reason is required.'); return; }
 
     var bid = '#btn-save-ot';
-    $(bid).prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Menyimpan...');
+    $(bid).prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
     $.post('{{ route("overtime-request.store") }}', payload)
     .done(res => {
         toastr.success(res.message);
         createModalInstance.hide();
         overtimeTable.ajax.reload();
     }).fail(err => {
-        var msg = err.responseJSON?.message || 'Gagal menyimpan pengajuan.';
+        var msg = err.responseJSON?.message || 'Failed to save the request.';
         if (err.responseJSON?.errors) msg = Object.values(err.responseJSON.errors)[0][0];
         toastr.error(msg);
     }).always(() => {
-        $(bid).prop('disabled', false).html('<i class="fa fa-save me-1"></i> Simpan');
+        $(bid).prop('disabled', false).html('<i class="fa fa-save me-1"></i> Save');
     });
 });
 
@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', function() {
         dropdownParent: $('#createModal'),
         width: '100%',
         allowClear: true,
-        placeholder: '— Pilih karyawan —',
+        placeholder: '— Select employee —',
         ajax: {
             url: '{{ route("employee-management.search-managers") }}',
             dataType: 'json',

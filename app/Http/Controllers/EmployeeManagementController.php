@@ -95,7 +95,7 @@ class EmployeeManagementController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Karyawan '.$employee->name.' berhasil ditambahkan.',
+            'message' => 'Employee '.$employee->name.' added.',
         ]);
     }
 
@@ -117,7 +117,7 @@ class EmployeeManagementController extends Controller
 
         if (!empty($validated['manager_id']) && (int) $validated['manager_id'] === (int) $employee->id) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'manager_id' => ['Karyawan tidak bisa menjadi atasan dirinya sendiri.'],
+                'manager_id' => ['An employee cannot be their own supervisor.'],
             ]);
         }
 
@@ -132,7 +132,7 @@ class EmployeeManagementController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Karyawan '.$employee->name.' berhasil diperbarui.',
+            'message' => 'Employee '.$employee->name.' updated.',
         ]);
     }
 
@@ -144,7 +144,7 @@ class EmployeeManagementController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Karyawan tidak dapat dihapus permanen. Gunakan tombol Nonaktifkan untuk mengakhiri kepegawaian.',
+            'message' => 'Employees cannot be permanently deleted. Use the Deactivate button to end employment.',
         ], 422);
     }
 
@@ -203,7 +203,7 @@ class EmployeeManagementController extends Controller
         if ($employee->status === Employee::STATUS_TERMINATED) {
             return response()->json([
                 'success' => false,
-                'message' => 'Karyawan sudah berstatus terminated.',
+                'message' => 'The employee is already terminated.',
             ], 422);
         }
 
@@ -221,7 +221,7 @@ class EmployeeManagementController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Status karyawan '.$employee->name.' diakhiri (terminated).',
+            'message' => 'Employment of '.$employee->name.' ended (terminated).',
         ]);
     }
 
@@ -243,7 +243,7 @@ class EmployeeManagementController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Status karyawan '.$employee->name.' kembali active.',
+            'message' => 'Employee '.$employee->name.' is active again.',
         ]);
     }
 
@@ -276,7 +276,7 @@ class EmployeeManagementController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Anggota keluarga berhasil ditambahkan.',
+            'message' => 'Family member added.',
             'data' => $family,
         ]);
     }
@@ -295,7 +295,7 @@ class EmployeeManagementController extends Controller
             $employee
         );
 
-        return response()->json(['success' => true, 'message' => 'Anggota keluarga berhasil diperbarui.']);
+        return response()->json(['success' => true, 'message' => 'Family member updated.']);
     }
 
     public function destroyFamily($id, $familyId): JsonResponse
@@ -313,7 +313,7 @@ class EmployeeManagementController extends Controller
             $employee
         );
 
-        return response()->json(['success' => true, 'message' => 'Anggota keluarga berhasil dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Family member deleted.']);
     }
 
     // ---------------- Komponen Gaji (Tab) ----------------
@@ -379,7 +379,7 @@ class EmployeeManagementController extends Controller
             $employee
         );
 
-        return response()->json(['success' => true, 'message' => 'Komponen gaji berhasil ditambahkan.', 'data' => $esc]);
+        return response()->json(['success' => true, 'message' => 'Salary component added.', 'data' => $esc]);
     }
 
     public function updateSalaryComponent(Request $request, $id, $employeeSalaryComponentId): JsonResponse
@@ -395,7 +395,7 @@ class EmployeeManagementController extends Controller
 
         Log::record('salary_component_update', "Update override komponen gaji utk {$employee->name}", 'MOD_ER_EMPLOYEE', $employee);
 
-        return response()->json(['success' => true, 'message' => 'Override komponen gaji diperbarui.']);
+        return response()->json(['success' => true, 'message' => 'Salary component override updated.']);
     }
 
     public function destroySalaryComponent($id, $employeeSalaryComponentId): JsonResponse
@@ -407,7 +407,7 @@ class EmployeeManagementController extends Controller
 
         Log::record('salary_component_delete', "Hapus override komponen gaji utk {$employee->name}", 'MOD_ER_EMPLOYEE', $employee);
 
-        return response()->json(['success' => true, 'message' => 'Override komponen gaji dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Salary component override deleted.']);
     }
 
     // ---------------- Helper ----------------

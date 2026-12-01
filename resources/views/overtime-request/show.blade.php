@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Lembur — '.$overtime->request_no)
-@section('page-title', 'Detail Pengajuan Lembur')
+@section('title', 'Overtime — '.$overtime->request_no)
+@section('page-title', 'Overtime Request Details')
 
 @section('content')
 <div class="page-header">
@@ -32,51 +32,51 @@
             <i class="fa-solid fa-rotate-left"></i><span>Cancel</span>
         </button>
         @endif
-        <a href="{{ route('overtime-request.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
+        <a href="{{ route('overtime-request.index') }}" class="btn btn-secondary btn-sm">Back</a>
     </div>
 </div>
 
 <div class="row g-3">
     <div class="col-lg-5">
         <div class="card-custom">
-            <div class="card-header-custom"><span><i class="fa-solid fa-clock me-2" style="color:var(--accent)"></i>Rincian Lembur</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-clock me-2" style="color:var(--accent)"></i>Overtime Details</span></div>
             <div class="card-body-custom" style="font-size:13px">
                 <table class="table table-sm mb-0">
-                    <tr><td style="width:45%;color:var(--text-muted)">Karyawan</td><td>{{ $overtime->employee?->employee_no }} — {{ $overtime->employee?->name }}</td></tr>
-                    <tr><td style="color:var(--text-muted)">Tanggal</td><td>{{ $overtime->work_date?->format('d-m-Y') }}</td></tr>
-                    <tr><td style="color:var(--text-muted)">Shift pulang</td><td>{{ $overtime->shift_end_time?->format('H:i') ?? '—' }}</td></tr>
-                    <tr><td style="color:var(--text-muted)">Absensi (pulang)</td><td>{{ $overtime->attendance?->clock_out?->format('H:i') ?? '—' }}</td></tr>
-                    <tr><td style="color:var(--text-muted)">Lembur</td><td>{{ $overtime->start_time?->format('H:i') }} → {{ $overtime->end_time?->format('H:i') }}</td></tr>
-                    <tr><td style="color:var(--text-muted)">Durasi</td><td><strong>{{ number_format((float) $overtime->hours, 2) }} jam</strong></td></tr>
+                    <tr><td style="width:45%;color:var(--text-muted)">Employee</td><td>{{ $overtime->employee?->employee_no }} — {{ $overtime->employee?->name }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Date</td><td>{{ $overtime->work_date?->format('d-m-Y') }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Shift end</td><td>{{ $overtime->shift_end_time?->format('H:i') ?? '—' }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Attendance (clock-out)</td><td>{{ $overtime->attendance?->clock_out?->format('H:i') ?? '—' }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Overtime</td><td>{{ $overtime->start_time?->format('H:i') }} → {{ $overtime->end_time?->format('H:i') }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Duration</td><td><strong>{{ number_format((float) $overtime->hours, 2) }} hrs</strong></td></tr>
                     <tr><td style="color:var(--text-muted)">Multiplier</td><td>× {{ number_format((float) $overtime->multiplier, 2) }}</td></tr>
-                    <tr><td style="color:var(--text-muted)">Estimasi (per ÷ {{ $divisor }})</td><td>
+                    <tr><td style="color:var(--text-muted)">Estimate (per ÷ {{ $divisor }})</td><td>
                         <strong style="color:var(--accent)">Rp {{ number_format((float) $overtime->estimated_amount, 2, ',', '.') }}</strong>
                     </td></tr>
-                    <tr><td style="color:var(--text-muted)">Alasan</td><td>{{ $overtime->reason ?? '—' }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Reason</td><td>{{ $overtime->reason ?? '—' }}</td></tr>
                     @if($overtime->decision_note)
-                    <tr><td style="color:var(--text-muted)">Catatan keputusan</td><td>{{ $overtime->decision_note }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Decision note</td><td>{{ $overtime->decision_note }}</td></tr>
                     @endif
                 </table>
             </div>
         </div>
         <div class="card-custom mt-3">
-            <div class="card-header-custom"><span><i class="fa-solid fa-wallet me-2" style="color:var(--accent)"></i>Dasar Perhitungan</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-wallet me-2" style="color:var(--accent)"></i>Calculation Basis</span></div>
             <div class="card-body-custom" style="font-size:12.5px;color:var(--text-muted)">
-                Upah lembur = (gaji pokok ÷ {{ $divisor }}) × jam × multiplier.
-                Gaji pokok Rp {{ number_format((float) $overtime->employee?->base_salary ?? 0, 2, ',', '.') }};
-                per jam = Rp {{ number_format((float) ($overtime->employee?->base_salary ?? 0) / $divisor, 2, ',', '.') }}.
-                Masuk ke payroll sebagai baris <code>payslip_components</code> "Upah Lembur" saat periode 25–24 diproses.
+                Overtime pay = (basic salary ÷ {{ $divisor }}) × hours × multiplier.
+                Basic salary Rp {{ number_format((float) $overtime->employee?->base_salary ?? 0, 2, ',', '.') }};
+                hourly rate = Rp {{ number_format((float) ($overtime->employee?->base_salary ?? 0) / $divisor, 2, ',', '.') }}.
+                Posted to payroll as a <code>payslip_components</code> "Upah Lembur" (overtime pay) line when the 25–24 period is processed.
             </div>
         </div>
     </div>
     <div class="col-lg-7">
         <div class="card-custom">
-            <div class="card-header-custom"><span><i class="fa-solid fa-clipboard-check me-2" style="color:var(--accent)"></i>Status &amp; Histori</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-clipboard-check me-2" style="color:var(--accent)"></i>Status &amp; History</span></div>
             <div class="card-body-custom" style="font-size:12.5px">
                 <div class="row g-2 mb-3">
                     <div class="col-sm-4">
                         <div class="p-2" style="border:1px solid var(--border);border-radius:8px">
-                            <div style="color:var(--text-muted)">Diajukan oleh</div>
+                            <div style="color:var(--text-muted)">Submitted by</div>
                             <div>{{ $overtime->submittedBy?->name ?? '—' }}</div>
                         </div>
                     </div>
@@ -88,7 +88,7 @@
                     </div>
                     <div class="col-sm-4">
                         <div class="p-2" style="border:1px solid var(--border);border-radius:8px">
-                            <div style="color:var(--text-muted)">Waktu approval</div>
+                            <div style="color:var(--text-muted)">Approval time</div>
                             <div>{{ $overtime->approved_at?->format('d-m-Y H:i') ?? '—' }}</div>
                         </div>
                     </div>
@@ -108,7 +108,7 @@
                         </div>
                     </div>
                     @empty
-                    <div class="p-3 text-center" style="color:var(--text-muted)">Belum ada aktivitas.</div>
+                    <div class="p-3 text-center" style="color:var(--text-muted)">No activity yet.</div>
                     @endforelse
                 </div>
             </div>
@@ -128,20 +128,20 @@
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label class="form-label">Koreksi jam pulang (end time)</label>
+                    <label class="form-label">Corrected clock-out (end time)</label>
                     <input type="time" id="ap-end-time" class="form-control" value="{{ $overtime->end_time?->format('H:i') }}">
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Koreksi multiplier</label>
+                    <label class="form-label">Corrected multiplier</label>
                     <input type="number" id="ap-multiplier" class="form-control" min="1" max="10" step="0.5" value="{{ $overtime->multiplier }}">
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Catatan (opsional)</label>
+                    <label class="form-label">Note (optional)</label>
                     <textarea id="ap-note" class="form-control" rows="2"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-success btn-sm" id="btn-confirm-approve"><i class="fa fa-check"></i> Approve</button>
             </div>
         </div>
@@ -153,15 +153,15 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Alasan Penolakan <span style="color:var(--danger)">*</span></h6>
+                <h6 class="modal-title">Rejection Reason <span style="color:var(--danger)">*</span></h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <textarea id="rej-note" class="form-control" rows="3" placeholder="Alasan penolakan lembur"></textarea>
+                <textarea id="rej-note" class="form-control" rows="3" placeholder="Reason for rejecting the overtime"></textarea>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-danger btn-sm" id="btn-confirm-reject">Tolak</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-confirm-reject">Reject</button>
             </div>
         </div>
     </div>
@@ -193,7 +193,7 @@ document.querySelector('#btn-confirm-approve')?.addEventListener('click', functi
         approveModalInstance.hide();
         toastr.success(res.message);
         setTimeout(() => location.reload(), 500);
-    }).fail(err => toastr.error(err.responseJSON?.message || 'Gagal approve.'));
+    }).fail(err => toastr.error(err.responseJSON?.message || 'Failed to approve.'));
 });
 
 function openRejectModal() {
@@ -204,7 +204,7 @@ function openRejectModal() {
 
 document.querySelector('#btn-confirm-reject')?.addEventListener('click', function() {
     var note = $('#rej-note').val().trim();
-    if (!note) { toastr.error('Alasan penolakan wajib diisi.'); return; }
+    if (!note) { toastr.error('A rejection reason is required.'); return; }
 
     $.post(rejectUrl, { note: note, _token: '{{ csrf_token() }}' })
     .done(res => {
@@ -212,21 +212,21 @@ document.querySelector('#btn-confirm-reject')?.addEventListener('click', functio
         toastr.success(res.message);
         setTimeout(() => location.reload(), 500);
     })
-    .fail(err => toastr.error(err.responseJSON?.message || 'Gagal reject.'));
+    .fail(err => toastr.error(err.responseJSON?.message || 'Failed to reject.'));
 });
 
 function cancelOvertime() {
     Swal.fire({
-        title: 'Batalkan pengajuan?',
-        text: 'Pengajuan lembur ini akan dibatalkan.',
+        title: 'Cancel this request?',
+        text: 'This overtime request will be cancelled.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Batalkan'
+        confirmButtonText: 'Yes, Cancel'
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post(cancelUrl, { _token: '{{ csrf_token() }}' })
         .done(res => { toastr.success(res.message); setTimeout(() => location.reload(), 500); })
-        .fail(err => toastr.error(err.responseJSON?.message || 'Gagal membatalkan.'));
+        .fail(err => toastr.error(err.responseJSON?.message || 'Failed to cancel.'));
     });
 }
 </script>

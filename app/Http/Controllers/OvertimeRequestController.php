@@ -136,7 +136,7 @@ class OvertimeRequestController extends Controller
             'multiplier' => 'nullable|numeric|min:1|max:10',
             'reason' => 'required|string|max:500',
         ], [
-            'employee_id.unique' => 'Karyawan ini sudah punya pengajuan lembur pada tanggal tersebut.',
+            'employee_id.unique' => 'This employee already has an overtime request on that date.',
         ]);
 
         $attendance = Attendance::with('shift')->find($validated['attendance_id'] ?? null);
@@ -154,7 +154,7 @@ class OvertimeRequestController extends Controller
             // pengajuan reguler wajib ada absensi (basis hitung otomatis)
             return response()->json([
                 'success' => false,
-                'message' => 'Absensi pada tanggal tersebut belum ada. Absen dahulu (basis hitung jam lembur berasal dari absensi).',
+                'message' => 'No attendance record on that date. Clock in first (overtime hours are calculated from attendance).',
             ], 422);
         }
 
@@ -170,7 +170,7 @@ class OvertimeRequestController extends Controller
         if ($hours <= 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'Durasi lembur 0 jam — jam pulang tidak melebihi jam pulang shift (maksimal '.config('er.overtime.max_hours').' jam).',
+                'message' => 'Overtime duration is 0 hours — clock-out does not exceed the shift end (maximum '.config('er.overtime.max_hours').' hours).',
             ], 422);
         }
 
@@ -178,7 +178,7 @@ class OvertimeRequestController extends Controller
         if ($hours > $maxHours) {
             return response()->json([
                 'success' => false,
-                "message" => "Jam lembur melebihi batas maksimal {$maxHours} jam.",
+                "message" => "Overtime exceeds the maximum of {$maxHours} hours.",
             ], 422);
         }
 
@@ -211,7 +211,7 @@ class OvertimeRequestController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Pengajuan lembur diterima — '.number_format((float) $overtime->estimated_amount, 2),
+            'message' => 'Overtime request received — '.number_format((float) $overtime->estimated_amount, 2),
         ]);
     }
 
@@ -224,7 +224,7 @@ class OvertimeRequestController extends Controller
         $overtime = OvertimeRequest::findOrFail($id);
 
         if (in_array($overtime->status, [OvertimeRequest::STATUS_APPROVED, OvertimeRequest::STATUS_REJECTED], true)) {
-            return response()->json(['success' => false, 'message' => 'Pengajuan sudah dikunci.'], 422);
+            return response()->json(['success' => false, 'message' => 'The request is already locked.'], 422);
         }
 
         $validated = $request->validate([
@@ -238,12 +238,12 @@ class OvertimeRequestController extends Controller
             : (float) $overtime->hours;
 
         if (isset($validated['end_time']) && $hours <= 0) {
-            return response()->json(['success' => false, 'message' => 'Durasi lembur tidak lebih dari 0 jam.'], 422);
+            return response()->json(['success' => false, 'message' => 'Overtime duration must be more than 0 hours.'], 422);
         }
 
         $maxHours = (float) config('er.overtime.max_hours', 8);
         if ($hours > $maxHours) {
-            return response()->json(['success' => false, 'message' => "Jam lembur melebihi batas maksimal {$maxHours} jam."], 422);
+            return response()->json(['success' => false, 'message' => "Overtime exceeds the maximum of {$maxHours} hours."], 422);
         }
 
         $multiplier = (float) ($validated['multiplier'] ?? $overtime->multiplier);
@@ -263,7 +263,7 @@ class OvertimeRequestController extends Controller
             $overtime
         );
 
-        return response()->json(['success' => true, 'message' => 'Pengajuan lembur diperbarui.']);
+        return response()->json(['success' => true, 'message' => 'Overtime request updated.']);
     }
 
     public function approve(Request $request, $id): JsonResponse
@@ -271,7 +271,7 @@ class OvertimeRequestController extends Controller
         $overtime = OvertimeRequest::findOrFail($id);
 
         if ($overtime->status !== OvertimeRequest::STATUS_SUBMITTED) {
-            return response()->json(['success' => false, 'message' => 'Pengajuan sudah diproses.'], 422);
+            return response()->json(['success' => false, 'message' => 'The request has already been processed.'], 422);
         }
 
         $validated = $request->validate([
@@ -284,7 +284,7 @@ class OvertimeRequestController extends Controller
             : (float) $overtime->hours;
 
         if (isset($validated['end_time']) && $hours <= 0) {
-            return response()->json(['success' => false, 'message' => 'Durasi lembur tidak lebih dari 0 jam.'], 422);
+            return response()->json(['success' => false, 'message' => 'Overtime duration must be more than 0 hours.'], 422);
         }
 
         $multiplier = (float) ($validated['multiplier'] ?? $overtime->multiplier);
@@ -308,7 +308,7 @@ class OvertimeRequestController extends Controller
             $overtime
         );
 
-        return response()->json(['success' => true, 'message' => 'Pengajuan lembur disetujui.']);
+        return response()->json(['success' => true, 'message' => 'Overtime request approved.']);
     }
 
     public function reject(Request $request, $id): JsonResponse
@@ -318,7 +318,7 @@ class OvertimeRequestController extends Controller
         $request->validate(['note' => 'required|string']);
 
         if ($overtime->status !== OvertimeRequest::STATUS_SUBMITTED) {
-            return response()->json(['success' => false, 'message' => 'Pengajuan sudah diproses.'], 422);
+            return response()->json(['success' => false, 'message' => 'The request has already been processed.'], 422);
         }
 
         $overtime->update([
@@ -335,7 +335,7 @@ class OvertimeRequestController extends Controller
             $overtime
         );
 
-        return response()->json(['success' => true, 'message' => 'Pengajuan lembur ditolak.']);
+        return response()->json(['success' => true, 'message' => 'Overtime request rejected.']);
     }
 
     public function cancel($id): JsonResponse
@@ -343,12 +343,12 @@ class OvertimeRequestController extends Controller
         $overtime = OvertimeRequest::findOrFail($id);
 
         if ($overtime->status !== OvertimeRequest::STATUS_SUBMITTED) {
-            return response()->json(['success' => false, 'message' => 'Pengajuan yang sudah diproses tidak bisa dibatalkan.'], 422);
+            return response()->json(['success' => false, 'message' => 'Processed requests cannot be cancelled.'], 422);
         }
 
         // Cancel adalah aksi PEMOHON — hanya pemilik pengajuan (submitted_by) atau admin
         if (auth()->user()->role !== 'Admin' && $overtime->submitted_by !== auth()->id()) {
-            return response()->json(['success' => false, 'message' => 'Hanya pemohon yang dapat membatalkan pengajuannya.'], 403);
+            return response()->json(['success' => false, 'message' => 'Only the requester can cancel their request.'], 403);
         }
 
         $overtime->update(['status' => OvertimeRequest::STATUS_CANCELLED]);
@@ -360,14 +360,14 @@ class OvertimeRequestController extends Controller
             $overtime
         );
 
-        return response()->json(['success' => true, 'message' => 'Pengajuan lembur dibatalkan.']);
+        return response()->json(['success' => true, 'message' => 'Overtime request cancelled.']);
     }
 
     public function destroy($id): JsonResponse
     {
         return response()->json([
             'success' => false,
-            'message' => 'Pengajuan lembur tidak dihapus permanen — gunakan Cancel atau Reject.',
+            'message' => 'Overtime requests are not permanently deleted — use Cancel or Reject.',
         ], 422);
     }
 

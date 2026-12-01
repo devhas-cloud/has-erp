@@ -104,7 +104,7 @@ class PayrollController extends Controller
         })->exists();
 
         if ($overlap) {
-            return response()->json(['success' => false, 'message' => 'Periode overlap dengan periode sebelumnya.'], 422);
+            return response()->json(['success' => false, 'message' => 'The period overlaps with a previous period.'], 422);
         }
 
         $thrMonth = (int) config('er.payroll.thr_month', 3);
@@ -134,7 +134,7 @@ class PayrollController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Periode payroll {$period->name} dibuat.",
+            'message' => "Payroll period {$period->name} created.",
             'data' => ['id' => $period->id],
         ]);
     }
@@ -155,19 +155,19 @@ class PayrollController extends Controller
         $period = PayrollPeriod::findOrFail($id);
 
         if ($period->status === PayrollPeriod::STATUS_CLOSED) {
-            return response()->json(['success' => false, 'message' => 'Periode sudah dikunci.'], 422);
+            return response()->json(['success' => false, 'message' => 'The period is locked.'], 422);
         }
 
         $employeeIds = $request->input('employee_ids');
         if (! $request->boolean('all') && ! $employeeIds) {
-            return response()->json(['success' => false, 'message' => 'Pilih minimal satu karyawan untuk generate draft.'], 422);
+            return response()->json(['success' => false, 'message' => 'Select at least one employee to generate a draft.'], 422);
         }
 
         $created = DB::transaction(fn () => PayrollService::generateDraft($period, $request->boolean('all') ? null : $employeeIds));
 
         PayrollService::logPeriod($period, 'generate_draft', "Generate draft {$created} karyawan");
 
-        return response()->json(['success' => true, 'message' => "Draft payslip digenerate untuk {$created} karyawan."]);
+        return response()->json(['success' => true, 'message' => "Draft payslips generated for {$created} employee(s)."]);
     }
 
     /**
@@ -178,7 +178,7 @@ class PayrollController extends Controller
         $payslip = Payslip::with('payrollPeriod')->findOrFail($id);
 
         if ($payslip->locked_at || $payslip->payrollPeriod->status === PayrollPeriod::STATUS_CLOSED) {
-            return response()->json(['success' => false, 'message' => 'Payslip sudah dikunci.'], 422);
+            return response()->json(['success' => false, 'message' => 'The payslip is locked.'], 422);
         }
 
         $validated = $request->validate([
@@ -208,7 +208,7 @@ class PayrollController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $componentId ? 'Komponen diperbarui.' : 'Komponen ditambahkan.',
+            'message' => $componentId ? 'Component updated.' : 'Component added.',
             'data' => ['totals' => $payslip->only(['total_gross', 'total_deduction', 'total_bpjs_company', 'total_pph21', 'total_thr', 'total_net'])],
         ]);
     }
@@ -218,7 +218,7 @@ class PayrollController extends Controller
         $payslip = Payslip::with('payrollPeriod')->findOrFail($id);
 
         if ($payslip->locked_at || $payslip->payrollPeriod->status === PayrollPeriod::STATUS_CLOSED) {
-            return response()->json(['success' => false, 'message' => 'Payslip sudah dikunci.'], 422);
+            return response()->json(['success' => false, 'message' => 'The payslip is locked.'], 422);
         }
 
         PayslipComponent::where('payslip_id', $id)
@@ -228,7 +228,7 @@ class PayrollController extends Controller
 
         $this->recalcTotals($payslip);
 
-        return response()->json(['success' => true, 'message' => 'Komponen dihapus.']);
+        return response()->json(['success' => true, 'message' => 'Component deleted.']);
     }
 
     private function recalcTotals(Payslip $payslip): void
@@ -272,7 +272,7 @@ class PayrollController extends Controller
         $period = PayrollPeriod::with('payslips')->findOrFail($id);
 
         if ($period->status === PayrollPeriod::STATUS_CLOSED) {
-            return response()->json(['success' => false, 'message' => 'Periode sudah closed.'], 422);
+            return response()->json(['success' => false, 'message' => 'The period is already closed.'], 422);
         }
 
         DB::transaction(function () use ($period) {
@@ -289,7 +289,7 @@ class PayrollController extends Controller
 
         PayrollService::logPeriod($period, 'finalize', 'Periode ditutup & payslip dikunci');
 
-        return response()->json(['success' => true, 'message' => 'Periode diterminasi & payslip dikunci.']);
+        return response()->json(['success' => true, 'message' => 'Period finalized and payslips locked.']);
     }
 
     // ---------------- Pay Slip PDF ----------------
@@ -321,7 +321,7 @@ class PayrollController extends Controller
         $sheet->setTitle('Payroll '.$period->end_date->format('Ym'));
 
         $sheet->fromArray([
-            ['No. Pegawai', 'Nama', 'Periode', 'Working days', 'Attended', 'Sakit', 'Izin', 'Alpa', 'Gaji Pokok (prorata)', 'THR', 'Gross', 'BPJS Company', 'PPh21', 'Deduction', 'Net'],
+            ['Employee No.', 'Name', 'Period', 'Working days', 'Attended', 'Sick', 'Leave', 'Absent', 'Basic Salary (prorated)', 'THR', 'Gross', 'BPJS Company', 'PPh21', 'Deduction', 'Net'],
         ], null, 'A1');
 
         $row = 2;
@@ -364,7 +364,7 @@ class PayrollController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Periode payroll tidak dihapus —simpan histori untuk audit.',
+            'message' => 'Payroll periods are not deleted — history is kept for audit.',
         ], 422);
     }
 }

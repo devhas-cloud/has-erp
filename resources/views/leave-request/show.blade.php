@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Cuti — '.$leaveRequest->request_no)
-@section('page-title', 'Detail Pengajuan Cuti/Izin')
+@section('title', 'Leave — '.$leaveRequest->request_no)
+@section('page-title', 'Leave Request Details')
 
 @section('content')
 <div class="page-header">
@@ -12,7 +12,7 @@
         </h1>
         <p class="page-header-sub">
             {{ $leaveRequest->employee?->employee_no }} — {{ $leaveRequest->employee?->name }}
-            ({{ $leaveRequest->leaveType?->name }}, {{ $leaveRequest->days }} hari)
+            ({{ $leaveRequest->leaveType?->name }}, {{ $leaveRequest->days }} days)
         </p>
     </div>
     <div class="page-header-actions">
@@ -32,32 +32,32 @@
             <i class="fa-solid fa-rotate-left"></i><span>Cancel</span>
         </button>
         @endif
-        <a href="{{ route('leave-request.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
+        <a href="{{ route('leave-request.index') }}" class="btn btn-secondary btn-sm">Back</a>
     </div>
 </div>
 
 <div class="row g-3">
     <div class="col-lg-6">
         <div class="card-custom">
-            <div class="card-header-custom"><span><i class="fa-solid fa-calendar-days me-2" style="color:var(--accent)"></i>Rincian</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-calendar-days me-2" style="color:var(--accent)"></i>Details</span></div>
             <div class="card-body-custom" style="font-size:13px">
                 <table class="table table-sm mb-0">
-                    <tr><td style="width:40%;color:var(--text-muted)">Karyawan</td><td>{{ $leaveRequest->employee?->employee_no }} — {{ $leaveRequest->employee?->name }}</td></tr>
-                    <tr><td style="color:var(--text-muted)">Jenis</td><td>{{ $leaveRequest->leaveType?->name }}</td></tr>
-                    <tr><td style="color:var(--text-muted)">Periode</td><td>{{ $leaveRequest->start_date?->format('d-m-Y') }} s/d {{ $leaveRequest->end_date?->format('d-m-Y') }}</td></tr>
-                    <tr><td style="color:var(--text-muted)">Jumlah hari kerja</td><td><strong>{{ $leaveRequest->days }}</strong></td></tr>
-                    <tr><td style="color:var(--text-muted)">Alasan</td><td>{{ $leaveRequest->reason }}</td></tr>
+                    <tr><td style="width:40%;color:var(--text-muted)">Employee</td><td>{{ $leaveRequest->employee?->employee_no }} — {{ $leaveRequest->employee?->name }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Type</td><td>{{ $leaveRequest->leaveType?->name }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Period</td><td>{{ $leaveRequest->start_date?->format('d-m-Y') }} to {{ $leaveRequest->end_date?->format('d-m-Y') }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Working days</td><td><strong>{{ $leaveRequest->days }}</strong></td></tr>
+                    <tr><td style="color:var(--text-muted)">Reason</td><td>{{ $leaveRequest->reason }}</td></tr>
                     @if($leaveRequest->attachment_path)
-                    <tr><td style="color:var(--text-muted)">Lampiran</td><td><a href="{{ asset('storage/'.$leaveRequest->attachment_path) }}" target="_blank">Lihat lampiran</a></td></tr>
+                    <tr><td style="color:var(--text-muted)">Attachment</td><td><a href="{{ asset('storage/'.$leaveRequest->attachment_path) }}" target="_blank">View attachment</a></td></tr>
                     @endif
                     @if($leaveRequest->decision_note)
-                    <tr><td style="color:var(--text-muted)">Catatan keputusan</td><td>{{ $leaveRequest->decision_note }}</td></tr>
+                    <tr><td style="color:var(--text-muted)">Decision note</td><td>{{ $leaveRequest->decision_note }}</td></tr>
                     @endif
                 </table>
             </div>
         </div>
         <div class="card-custom mt-3">
-            <div class="card-header-custom"><span><i class="fa-solid fa-wallet me-2" style="color:var(--accent)"></i>Saldo Cuti {{ now()->year }}</span></div>
+            <div class="card-header-custom"><span><i class="fa-solid fa-wallet me-2" style="color:var(--accent)"></i>Leave Balance {{ now()->year }}</span></div>
             <div class="card-body-custom">
                 @forelse($balances as $b)
                 <div class="mb-3">
@@ -65,16 +65,16 @@
                         <span>
                             <strong>{{ $b['leave_type'] }}</strong>
                         </span>
-                        <span>terpakai {{ $b['used'] }} / kuota {{ $b['entitlement'] + $b['carried_over'] }} hari</span>
+                        <span>used {{ $b['used'] }} / quota {{ $b['entitlement'] + $b['carried_over'] }} days</span>
                     </div>
                     @php $usedPct = $b['entitlement'] > 0 ? min(100, round($b['used'] * 100 / max(1, $b['entitlement'] + $b['carried_over']))) : 0; @endphp
                     <div class="progress" style="height:8px">
                         <div class="progress-bar" style="width:{{ $usedPct }}%"></div>
                     </div>
-                    <div style="font-size:11px;color:var(--text-muted)">sisa {{ $b['remaining'] }} hari</div>
+                    <div style="font-size:11px;color:var(--text-muted)">{{ $b['remaining'] }} days remaining</div>
                 </div>
                 @empty
-                <div class="p-2 text-center" style="color:var(--text-muted);font-size:12.5px">Belum ada saldo — dibentuk saat cuti pertama disetujui.</div>
+                <div class="p-2 text-center" style="color:var(--text-muted);font-size:12.5px">No balance yet — created when the first leave is approved.</div>
                 @endforelse
             </div>
         </div>
@@ -102,7 +102,7 @@
                         </div>
                     </div>
                     @empty
-                    <div class="p-3 text-center" style="color:var(--text-muted)">Belum ada aktivitas approval.</div>
+                    <div class="p-3 text-center" style="color:var(--text-muted)">No approval activity yet.</div>
                     @endforelse
                 </div>
             </div>
@@ -116,15 +116,15 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title" id="noteModalTitle">Catatan</h6>
+                <h6 class="modal-title" id="noteModalTitle">Note</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <textarea id="note-area" class="form-control" rows="3"></textarea>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-note-confirm">Kirim</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-note-confirm">Submit</button>
             </div>
         </div>
     </div>
@@ -151,13 +151,13 @@ const routeMap = {
 
 function decideLeave(action, needsNote) {
     currentAction = action;
-    var title = {'approve': 'Approve Pengajuan?', 'reject': 'Reject Pengajuan?', 'revise': 'Minta Revisi Pengajuan?'}[action];
+    var title = {'approve': 'Approve this request?', 'reject': 'Reject this request?', 'revise': 'Request a revision?'}[action];
 
     Swal.fire({
         title: title,
         icon: action === 'approve' ? 'question' : 'warning',
         showCancelButton: true,
-        confirmButtonText: action === 'approve' ? 'Ya, Approve' : ('Ya, ' + (action === 'reject' ? 'Tolak' : 'Revisi'))
+        confirmButtonText: action === 'approve' ? 'Yes, Approve' : ('Yes, ' + (action === 'reject' ? 'Reject' : 'Request Revision'))
     }).then(r => {
         if (!r.isConfirmed) return;
         if (needsNote) {
@@ -170,36 +170,36 @@ function decideLeave(action, needsNote) {
 
         $.post(routeMap[action], { _token: '{{ csrf_token() }}' })
         .done(res => { toastr.success(res.message); setTimeout(() => location.reload(), 500); })
-        .fail(err => toastr.error(err.responseJSON?.message || 'Gagal memproses.'));
+        .fail(err => toastr.error(err.responseJSON?.message || 'Failed to process.'));
     });
 }
 
 function cancelLeave() {
     Swal.fire({
-        title: 'Batalkan pengajuan?',
-        text: 'Pengajuan cuti/izin ini akan dibatalkan.',
+        title: 'Cancel this request?',
+        text: 'This leave request will be cancelled.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Batalkan'
+        confirmButtonText: 'Yes, Cancel'
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post(cancelUrl, { _token: '{{ csrf_token() }}' })
         .done(res => { toastr.success(res.message); setTimeout(() => location.reload(), 500); })
-        .fail(err => toastr.error(err.responseJSON?.message || 'Gagal membatalkan.'));
+        .fail(err => toastr.error(err.responseJSON?.message || 'Failed to cancel.'));
     });
 }
 
 document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('btn-note-confirm').addEventListener('click', function() {
         var note = $('#note-area').val().trim();
-        if (!note) { toastr.error('Catatan wajib diisi.'); return; }
+        if (!note) { toastr.error('A note is required.'); return; }
 
         $.post(routeMap[currentAction], { note: note, _token: '{{ csrf_token() }}' })
         .done(res => {
             noteModalInstance.hide();
             toastr.success(res.message);
             setTimeout(() => location.reload(), 500);
-        }).fail(err => toastr.error(err.responseJSON?.message || 'Gagal memproses.'));
+        }).fail(err => toastr.error(err.responseJSON?.message || 'Failed to process.'));
     });
 });
 </script>

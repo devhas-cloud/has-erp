@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Penggajian/Payrol')
-@section('page-title', 'Penggajian/Payrol')
+@section('title', 'Payroll')
+@section('page-title', 'Payroll')
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Penggajian / Payrol</h1>
-        <p class="page-header-sub">Periode cutoff 25 → 24 — wizard draft, export Excel, PDF slip</p>
+        <h1 class="page-header-title">Payroll</h1>
+        <p class="page-header-sub">Cutoff period 25 → 24 — draft wizard, Excel export, PDF payslips</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <button type="button" class="btn-accent" onclick="openCreateModal()">
-            <i class="fa fa-plus"></i><span>Buat Periode</span>
+            <i class="fa fa-plus"></i><span>New Period</span>
         </button>
     </div>
     @endif
@@ -23,7 +23,7 @@
         <div class="row g-2">
             <div class="col-auto">
                 <select id="filter-status" class="form-select form-select-sm">
-                    <option value="">Semua Status</option>
+                    <option value="">All Statuses</option>
                     @foreach(['open','processing','closed'] as $s)
                     <option value="{{ $s }}">{{ \Str::title($s) }}</option>
                     @endforeach
@@ -35,7 +35,7 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-file-invoice-dollar me-2" style="color:var(--accent)"></i>Daftar Periode</span>
+        <span><i class="fa-solid fa-file-invoice-dollar me-2" style="color:var(--accent)"></i>Period List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
@@ -43,15 +43,15 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th style="width:200px">Periode</th>
+                        <th style="width:200px">Period</th>
                         <th style="width:230px">Range</th>
-                        <th style="width:100px" class="text-center">Karyawan</th>
+                        <th style="width:100px" class="text-center">Employee</th>
                         <th class="text-end" style="width:160px">Gross</th>
                         <th class="text-end" style="width:160px">Deduction</th>
                         <th class="text-end" style="width:160px">Net</th>
                         <th style="width:100px" class="text-center">THR</th>
                         <th style="width:110px">Status</th>
-                        <th class="text-center" style="width:130px">Aksi</th>
+                        <th class="text-center" style="width:130px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -65,16 +65,16 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Buat Periode Payroll</h6>
+                <h6 class="modal-title">New Payroll Period</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body" style="font-size:13px">
-                <p>Range periode cutoff <strong>25 s/d 24</strong> akan di-auto-generate dari periode terakhir (anti-overlap).</p>
-                <p style="color:var(--text-muted)">Bulan THR (Maret) otomatis ditandai <code>is_thr</code> bila periode ini mencakupnya.</p>
+                <p>The cutoff range <strong>25 to 24</strong> is generated automatically from the last period (no overlap).</p>
+                <p style="color:var(--text-muted)">The THR (Religious Holiday Allowance) month (March) is automatically flagged <code>is_thr</code> when this period covers it.</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-save-period"><i class="fa fa-save me-1"></i> Buat</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-period"><i class="fa fa-save me-1"></i> Create</button>
             </div>
         </div>
     </div>
@@ -141,7 +141,7 @@ $('#btn-save-period').on('click', function() {
             setTimeout(() => window.location.href = '{{ url("payroll") }}/' + res.data.id, 400);
         }
     })
-    .fail(err => toastr.error(err.responseJSON?.message || 'Gagal membuat periode.'));
+    .fail(err => toastr.error(err.responseJSON?.message || 'Failed to create the period.'));
 });
 
 document.addEventListener('DOMContentLoaded', function() {

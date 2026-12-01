@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Data Karyawan')
-@section('page-title', 'Data Karyawan')
+@section('title', 'Employees')
+@section('page-title', 'Employees')
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Data Karyawan</h1>
-        <p class="page-header-sub">Master data karyawan — profil, struktur, BPJS/pajak, dan data gaji</p>
+        <h1 class="page-header-title">Employees</h1>
+        <p class="page-header-sub">Employee master data — profile, structure, BPJS/tax and salary data</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <button type="button" class="btn-accent" onclick="openCreateModal()">
             <i class="fa fa-plus"></i>
-            <span>Tambah Karyawan</span>
+            <span>Add Employee</span>
         </button>
     </div>
     @endif
@@ -21,10 +21,10 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-users me-2" style="color:var(--accent)"></i>Daftar Karyawan</span>
+        <span><i class="fa-solid fa-users me-2" style="color:var(--accent)"></i>Employee List</span>
         <div class="d-flex align-items-center gap-2">
             <select id="filter-status" class="form-select form-select-sm" style="width:170px">
-                <option value="">Semua Status</option>
+                <option value="">All Statuses</option>
                 <option value="active">Active</option>
                 <option value="on_leave">On Leave</option>
                 <option value="terminated">Terminated</option>
@@ -37,14 +37,14 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th style="width:110px">No. Pegawai</th>
-                        <th style="width:200px">Nama</th>
+                        <th style="width:110px">Employee No.</th>
+                        <th style="width:200px">Name</th>
                         <th style="width:140px">Division</th>
-                        <th style="width:160px">Jabatan</th>
+                        <th style="width:160px">Position</th>
                         <th style="width:120px">Join Date</th>
-                        <th style="width:140px">Gaji Pokok</th>
+                        <th style="width:140px">Basic Salary</th>
                         <th style="width:110px">Status</th>
-                        <th class="text-center" style="width:130px">Aksi</th>
+                        <th class="text-center" style="width:130px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -59,7 +59,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title" id="employeeModalTitle">Tambah Karyawan</h6>
+                <h6 class="modal-title" id="employeeModalTitle">Add Employee</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -69,35 +69,35 @@
                     {{-- Stepper --}}
                     <ul class="nav nav-pills mb-3" id="employee-wizard-nav" style="font-size:12px">
                         <li class="nav-item w-25 text-center"><button type="button" class="nav-link w-100 active" data-step="1">1. Personal</button></li>
-                        <li class="nav-item w-25 text-center"><button type="button" class="nav-link w-100" data-step="2" disabled>2. Kepegawaian</button></li>
-                        <li class="nav-item w-25 text-center"><button type="button" class="nav-link w-100" data-step="3" disabled>3. BPJS/Pajak</button></li>
-                        <li class="nav-item w-25 text-center"><button type="button" class="nav-link w-100" data-step="4" disabled>4. Gaji/Bank</button></li>
+                        <li class="nav-item w-25 text-center"><button type="button" class="nav-link w-100" data-step="2" disabled>2. Employment</button></li>
+                        <li class="nav-item w-25 text-center"><button type="button" class="nav-link w-100" data-step="3" disabled>3. BPJS/Tax</button></li>
+                        <li class="nav-item w-25 text-center"><button type="button" class="nav-link w-100" data-step="4" disabled>4. Salary/Bank</button></li>
                     </ul>
 
                     {{-- Step 1: Personal --}}
                     <div class="wizard-step" data-step="1">
                         <div class="mb-3">
-                            <label class="form-label">No. Pegawai <span style="color:var(--danger)">*</span></label>
-                            <input type="text" id="employee-no" class="form-control" maxlength="20" placeholder="Contoh: EMP-0001" required>
+                            <label class="form-label">Employee No. <span style="color:var(--danger)">*</span></label>
+                            <input type="text" id="employee-no" class="form-control" maxlength="20" placeholder="e.g. EMP-0001" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Nama Lengkap <span style="color:var(--danger)">*</span></label>
-                            <input type="text" id="employee-name" class="form-control" maxlength="150" placeholder="Nama lengkap karyawan" required>
+                            <label class="form-label">Full Name <span style="color:var(--danger)">*</span></label>
+                            <input type="text" id="employee-name" class="form-control" maxlength="150" placeholder="Employee's full name" required>
                         </div>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label">Gender</label>
                                     <select id="employee-gender" class="form-select">
-                                        <option value="">— Pilih —</option>
-                                        <option value="male">Laki-laki</option>
-                                        <option value="female">Perempuan</option>
+                                        <option value="">— Select —</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Telepon</label>
+                                    <label class="form-label">Phone</label>
                                     <input type="text" id="employee-phone" class="form-control" maxlength="25">
                                 </div>
                             </div>
@@ -105,13 +105,13 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Tempat Lahir</label>
+                                    <label class="form-label">Place of Birth</label>
                                     <input type="text" id="employee-birth-place" class="form-control" maxlength="100">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Tanggal Lahir</label>
+                                    <label class="form-label">Date of Birth</label>
                                     <input type="date" id="employee-birth-date" class="form-control">
                                 </div>
                             </div>
@@ -125,7 +125,7 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Alamat</label>
+                                    <label class="form-label">Address</label>
                                     <textarea id="employee-address" class="form-control" rows="2"></textarea>
                                 </div>
                             </div>
@@ -139,7 +139,7 @@
                                 <div class="mb-3">
                                     <label class="form-label">Division</label>
                                     <select id="employee-division-id" class="form-select">
-                                        <option value="">— Pilih —</option>
+                                        <option value="">— Select —</option>
                                         @foreach($divisions as $d)
                                         <option value="{{ $d->id }}">{{ $d->division_name }}</option>
                                         @endforeach
@@ -148,9 +148,9 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Jabatan</label>
+                                    <label class="form-label">Position</label>
                                     <select id="employee-job-title-id" class="form-select">
-                                        <option value="">— Pilih —</option>
+                                        <option value="">— Select —</option>
                                         @foreach($jobTitles as $jt)
                                         <option value="{{ $jt->id }}">{{ $jt->title_name }}</option>
                                         @endforeach
@@ -159,7 +159,7 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Atasan Langsung (Manager)</label>
+                                    <label class="form-label">Direct Supervisor (Manager)</label>
                                     <select id="employee-manager-id" class="form-select"></select>
                                 </div>
                             </div>
@@ -177,7 +177,7 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">NIK (No KTP)</label>
+                                    <label class="form-label">NIK (KTP No.)</label>
                                     <input type="text" id="employee-nik" class="form-control" maxlength="30">
                                 </div>
                             </div>
@@ -199,13 +199,13 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">No. BPJS Kesehatan</label>
+                                    <label class="form-label">BPJS Kesehatan No.</label>
                                     <input type="text" id="employee-bpjs-kes" class="form-control" maxlength="30">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">No. BPJS Tenaga Kerja (JHT)</label>
+                                    <label class="form-label">BPJS Ketenagakerjaan No. (JHT)</label>
                                     <input type="text" id="employee-bpjs-tk" class="form-control" maxlength="30">
                                 </div>
                             </div>
@@ -217,25 +217,25 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Gaji Pokok <span style="color:var(--danger)">*</span></label>
+                                    <label class="form-label">Basic Salary <span style="color:var(--danger)">*</span></label>
                                     <input type="number" id="employee-base-salary" class="form-control" min="0" step="1000" placeholder="0" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label">Bank</label>
-                                    <input type="text" id="employee-bank-name" class="form-control" maxlength="50" placeholder="Contoh: BCA">
+                                    <input type="text" id="employee-bank-name" class="form-control" maxlength="50" placeholder="e.g. BCA">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">No. Rekening</label>
+                                    <label class="form-label">Account No.</label>
                                     <input type="text" id="employee-bank-account-no" class="form-control" maxlength="30">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Nama Pemilik Rekening</label>
+                                    <label class="form-label">Account Holder Name</label>
                                     <input type="text" id="employee-bank-account-name" class="form-control" maxlength="100">
                                 </div>
                             </div>
@@ -244,10 +244,10 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-wizard-prev"><i class="fa fa-arrow-left me-1"></i> Sebelumnya</button>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-wizard-next">Selanjutnya <i class="fa fa-arrow-right"></i></button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-wizard-prev"><i class="fa fa-arrow-left me-1"></i> Previous</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-wizard-next">Next <i class="fa fa-arrow-right"></i></button>
                 <button type="button" class="btn btn-success btn-sm d-none" id="btn-save-employee">
-                    <i class="fa fa-save me-1"></i> Simpan
+                    <i class="fa fa-save me-1"></i> Save
                 </button>
             </div>
         </div>
@@ -346,13 +346,13 @@ function resetEmployeeForm() {
 
 function openCreateModal() {
     resetEmployeeForm();
-    document.getElementById('employeeModalTitle').textContent = 'Tambah Karyawan';
+    document.getElementById('employeeModalTitle').textContent = 'Add Employee';
     showEmployeeModal();
 }
 
 function openEditModal(id) {
     resetEmployeeForm();
-    document.getElementById('employeeModalTitle').textContent = 'Edit Karyawan';
+    document.getElementById('employeeModalTitle').textContent = 'Edit Employee';
 
     $.get(employeeEditUrl.replace('__ID__', id), function(res) {
         var s = res.data;
@@ -385,10 +385,10 @@ function openEditModal(id) {
         $('#employee-bank-account-no').val(s.bank_account_no || '');
         $('#employee-bank-account-name').val(s.bank_account_name || '');
 
-        document.getElementById('employeeModalTitle').textContent = 'Edit Karyawan — ' + s.name;
+        document.getElementById('employeeModalTitle').textContent = 'Edit Employee — ' + s.name;
         showEmployeeModal();
     }).fail(function(xhr) {
-        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal memuat data karyawan.');
+        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to load employee data.');
     });
 }
 
@@ -429,23 +429,23 @@ function saveEmployee() {
     var selfId = $('#employee-edit-id').val();
     var mgr = $('#employee-manager-id').val();
     if (selfId && mgr && String(mgr) === String(selfId)) {
-        toastr.error('Karyawan tidak bisa menjadi atasan dirinya sendiri.');
+        toastr.error('An employee cannot be their own supervisor.');
         return;
     }
     if (!$('#employee-no').val().trim()) {
-        toastr.error('No. pegawai wajib diisi.');
+        toastr.error('Employee No. is required.');
         setWizardStep(1);
         $('#employee-no').addClass('is-invalid');
         return;
     }
     if (!$('#employee-name').val().trim()) {
-        toastr.error('Nama karyawan wajib diisi.');
+        toastr.error('Employee name is required.');
         setWizardStep(1);
         $('#employee-name').addClass('is-invalid');
         return;
     }
     if (!$('#employee-base-salary').val()) {
-        toastr.error('Gaji pokok wajib diisi. Isi 0 bila belum ditentukan.');
+        toastr.error('Basic salary is required. Enter 0 if not yet determined.');
         setWizardStep(4);
         $('#employee-base-salary').addClass('is-invalid');
         return;
@@ -454,7 +454,7 @@ function saveEmployee() {
     var id = $('#employee-edit-id').val();
     var isEdit = !!id;
 
-    $('#btn-save-employee').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Menyimpan...');
+    $('#btn-save-employee').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
 
     $.ajax({
         url: isEdit ? employeeUpdateUrl.replace('__ID__', id) : '{{ route("employee-management.store") }}',
@@ -463,11 +463,11 @@ function saveEmployee() {
         dataType: 'json',
         headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
     }).done(function(res) {
-        toastr.success(res.message || 'Karyawan berhasil disimpan.');
+        toastr.success(res.message || 'Employee saved.');
         employeeModalInstance.hide();
         employeeTable.ajax.reload();
     }).fail(function(xhr) {
-        var msg = 'Terjadi kesalahan saat menyimpan.';
+        var msg = 'An error occurred while saving.';
         if (xhr.responseJSON) {
             if (xhr.responseJSON.errors) {
                 var firstKey = Object.keys(xhr.responseJSON.errors)[0];
@@ -478,7 +478,7 @@ function saveEmployee() {
         }
         toastr.error(msg);
     }).always(function() {
-        $('#btn-save-employee').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Simpan');
+        $('#btn-save-employee').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Save');
     });
 }
 
@@ -488,7 +488,7 @@ document.addEventListener('DOMContentLoaded', function() {
     managerSelect2 = $('#employee-manager-id').select2({
         dropdownParent: $('#employeeModal'),
         allowClear: true,
-        placeholder: '— Pilih —',
+        placeholder: '— Select —',
         width: '100%',
         minimumInputLength: 0,
         ajax: {
@@ -505,12 +505,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     $('#btn-wizard-next').on('click', function() {
         if (currentStep === 1 && !$('#employee-no').val().trim()) {
-            toastr.error('No. pegawai wajib diisi sebelum lanjut.');
+            toastr.error('Employee No. is required before continuing.');
             $('#employee-no').addClass('is-invalid');
             return;
         }
         if (currentStep === 1 && !$('#employee-name').val().trim()) {
-            toastr.error('Nama karyawan wajib diisi sebelum lanjut.');
+            toastr.error('Employee name is required before continuing.');
             $('#employee-name').addClass('is-invalid');
             return;
         }

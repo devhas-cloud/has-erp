@@ -114,7 +114,7 @@ class LoanController extends Controller
         if ($hasActiveInstallment) {
             return response()->json([
                 'success' => false,
-                'message' => 'Karyawan ini masih punya angsuran berjalan. Selesaikan pinjaman sebelumnya dulu.',
+                'message' => 'This employee still has running installments. Settle the previous loan first.',
             ], 422);
         }
 
@@ -144,7 +144,7 @@ class LoanController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Pengajuan pinjaman '.$loan->loan_no.' diterima.',
+            'message' => 'Loan request '.$loan->loan_no.' received.',
         ]);
     }
 
@@ -153,7 +153,7 @@ class LoanController extends Controller
         $loan = Loan::findOrFail($id);
 
         if ($loan->status !== Loan::STATUS_PENDING) {
-            return response()->json(['success' => false, 'message' => 'Pinjaman sudah dikunci (approval berakhir).'], 422);
+            return response()->json(['success' => false, 'message' => 'The loan is locked (approval completed).'], 422);
         }
 
         $validated = $request->validate([
@@ -182,7 +182,7 @@ class LoanController extends Controller
 
         Log::record('loan_update', "Pengajuan pinjaman {$loan->loan_no} dikoreksi", 'MOD_ER_LOAN', $loan);
 
-        return response()->json(['success' => true, 'message' => "Pinjaman {$loan->loan_no} diperbarui."]);
+        return response()->json(['success' => true, 'message' => "Loan {$loan->loan_no} updated."]);
     }
 
     public function approve(Request $request, $id): JsonResponse
@@ -190,7 +190,7 @@ class LoanController extends Controller
         $loan = Loan::with('employee')->findOrFail($id);
 
         if ($loan->status !== Loan::STATUS_PENDING) {
-            return response()->json(['success' => false, 'message' => 'Pinjaman sudah diproses.'], 422);
+            return response()->json(['success' => false, 'message' => 'The loan has already been processed.'], 422);
         }
 
         DB::transaction(function () use ($loan, $request) {
@@ -231,7 +231,7 @@ class LoanController extends Controller
             $loan
         );
 
-        return response()->json(['success' => true, 'message' => "Pinjaman {$loan->loan_no} disetujui & angsuran digenerate."]);
+        return response()->json(['success' => true, 'message' => "Loan {$loan->loan_no} approved and installments generated."]);
     }
 
     public function reject(Request $request, $id): JsonResponse
@@ -241,7 +241,7 @@ class LoanController extends Controller
         $loan = Loan::findOrFail($id);
 
         if ($loan->status !== Loan::STATUS_PENDING) {
-            return response()->json(['success' => false, 'message' => 'Pinjaman sudah diproses.'], 422);
+            return response()->json(['success' => false, 'message' => 'The loan has already been processed.'], 422);
         }
 
         $loan->update([
@@ -253,7 +253,7 @@ class LoanController extends Controller
 
         Log::record('loan_reject', "Pinjaman {$loan->loan_no} ditolak: {$request->input('note')}", 'MOD_ER_LOAN', $loan);
 
-        return response()->json(['success' => true, 'message' => 'Pengajuan pinjaman ditolak.']);
+        return response()->json(['success' => true, 'message' => 'Loan request rejected.']);
     }
 
     /**
@@ -264,7 +264,7 @@ class LoanController extends Controller
         $loan = Loan::with('installments')->findOrFail($id);
 
         if (!in_array($loan->status, [Loan::STATUS_ACTIVE], true)) {
-            return response()->json(['success' => false, 'message' => 'Status pinjaman tidak dapat dilunaskan lebih awal.'], 422);
+            return response()->json(['success' => false, 'message' => 'This loan status cannot be settled early.'], 422);
         }
 
         DB::transaction(function () use ($loan) {
@@ -280,7 +280,7 @@ class LoanController extends Controller
 
         Log::record('loan_settle', "Pinjaman {$loan->loan_no} dilunaskan lebih awal (early settle)", 'MOD_ER_LOAN', $loan);
 
-        return response()->json(['success' => true, 'message' => "Pinjaman {$loan->loan_no} dilunaskan lebih awal."]);
+        return response()->json(['success' => true, 'message' => "Loan {$loan->loan_no} settled early."]);
     }
 
     /**
@@ -292,11 +292,11 @@ class LoanController extends Controller
         $installment = LoanInstallment::with('loan')->findOrFail($id);
 
         if ($installment->status === LoanInstallment::STATUS_PAID) {
-            return response()->json(['success' => false, 'message' => 'Angsuran ini sudah dibayar.'], 422);
+            return response()->json(['success' => false, 'message' => 'This installment has already been paid.'], 422);
         }
 
         if (!in_array($installment->loan->status, [Loan::STATUS_ACTIVE], true)) {
-            return response()->json(['success' => false, 'message' => 'Pinjaman tidak sedang berstatus active.'], 422);
+            return response()->json(['success' => false, 'message' => 'The loan is not active.'], 422);
         }
 
         DB::transaction(function () use ($installment) {
@@ -314,14 +314,14 @@ class LoanController extends Controller
             $installment->loan
         );
 
-        return response()->json(['success' => true, 'message' => 'Angsuran dibayar.']);
+        return response()->json(['success' => true, 'message' => 'Installment paid.']);
     }
 
     public function destroy($id): JsonResponse
     {
         return response()->json([
             'success' => false,
-            'message' => 'Pinjaman tidak dihapus permanen — gunakan Reject atau Settle Early.',
+            'message' => 'Loans are not permanently deleted — use Reject or Settle Early.',
         ], 422);
     }
 

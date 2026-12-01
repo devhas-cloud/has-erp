@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Absensi Karyawan')
-@section('page-title', 'Absensi Karyawan')
+@section('title', 'Attendance')
+@section('page-title', 'Attendance')
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Absensi Karyawan</h1>
-        <p class="page-header-sub">Absensi multi-metode: manual, device fingerprint (import), GPS, dan face — untuk Android</p>
+        <h1 class="page-header-title">Attendance</h1>
+        <p class="page-header-sub">Multi-method attendance: manual, fingerprint device (import), GPS and face — for Android</p>
     </div>
     <div class="page-header-actions">
         @if($canCreate)
         <button type="button" class="btn-accent" onclick="openManualModal()">
-            <i class="fa fa-fingerprint"></i><span>Absen Manual</span>
+            <i class="fa fa-fingerprint"></i><span>Manual Attendance</span>
         </button>
         <button type="button" class="btn-accent" onclick="openImportModal()">
             <i class="fa fa-file-import"></i><span>Import Device</span>
@@ -28,7 +28,7 @@
             <div class="col-auto"><input type="month" id="filter-month" class="form-control form-control-sm" value="{{ now()->format('Y-m') }}"></div>
             <div class="col-auto">
                 <select id="filter-status" class="form-select form-select-sm">
-                    <option value="">Semua Status</option>
+                    <option value="">All Statuses</option>
                     @foreach(['pending','present','late','leave','sick','absent'] as $s)
                     <option value="{{ $s }}">{{ \Str::title($s) }}</option>
                     @endforeach
@@ -36,7 +36,7 @@
             </div>
             <div class="col-auto">
                 <select id="filter-method" class="form-control form-control-sm">
-                    <option value="">Semua Metode</option>
+                    <option value="">All Methods</option>
                     @foreach(['fingerprint','gps','face','manual','leave_integration'] as $m)
                     <option value="{{ $m }}">{{ \Str::title($m) }}</option>
                     @endforeach
@@ -48,9 +48,9 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-fingerprint me-2" style="color:var(--accent)"></i>Data Absensi</span>
+        <span><i class="fa-solid fa-fingerprint me-2" style="color:var(--accent)"></i>Attendance Records</span>
         @if($canCreate)
-        <button type="button" class="btn btn-outline-warning btn-sm" onclick="openCorrectionModal()"><i class="fa-solid fa-pen-clip me-1"></i> Ajukan Koreksi</button>
+        <button type="button" class="btn btn-outline-warning btn-sm" onclick="openCorrectionModal()"><i class="fa-solid fa-pen-clip me-1"></i> Request Correction</button>
         @endif
     </div>
     <div class="card-body-custom p-2">
@@ -59,15 +59,15 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th style="width:120px">Tanggal</th>
-                        <th style="width:200px">Karyawan</th>
+                        <th style="width:120px">Date</th>
+                        <th style="width:200px">Employee</th>
                         <th style="width:110px">Shift</th>
-                        <th style="width:90px">Masuk</th>
-                        <th style="width:90px">Keluar</th>
-                        <th style="width:100px" class="text-center">Telat(mnt)</th>
-                        <th style="width:120px">Metode</th>
+                        <th style="width:90px">Clock In</th>
+                        <th style="width:90px">Clock Out</th>
+                        <th style="width:100px" class="text-center">Late (min)</th>
+                        <th style="width:120px">Method</th>
                         <th style="width:110px">Status</th>
-                        <th class="text-center" style="width:90px">Aksi</th>
+                        <th class="text-center" style="width:90px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -78,9 +78,9 @@
 {{-- Panel Koreksi --}}
 <div class="card-custom fade-in mt-3">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-pen-clip me-2" style="color:var(--accent)"></i>Pengajuan Koreksi Absensi</span>
+        <span><i class="fa-solid fa-pen-clip me-2" style="color:var(--accent)"></i>Attendance Correction Requests</span>
         <select id="correction-status" class="form-select form-select-sm" style="width:170px">
-            <option value="">Semua Status</option>
+            <option value="">All Statuses</option>
             @foreach(['pending','approved','rejected'] as $s)
             <option value="{{ $s }}">{{ \Str::title($s) }}</option>
             @endforeach
@@ -92,13 +92,13 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th style="width:200px">Karyawan</th>
-                        <th style="width:130px">Tanggal</th>
-                        <th style="width:110px">Masuk</th>
-                        <th style="width:110px">Keluar</th>
-                        <th style="width:220px">Alasan</th>
+                        <th style="width:200px">Employee</th>
+                        <th style="width:130px">Date</th>
+                        <th style="width:110px">Clock In</th>
+                        <th style="width:110px">Clock Out</th>
+                        <th style="width:220px">Reason</th>
                         <th style="width:110px">Status</th>
-                        @if($canApprove)<th class="text-center" style="width:130px">Aksi</th>@endif
+                        @if($canApprove)<th class="text-center" style="width:130px">Actions</th>@endif
                     </tr>
                 </thead>
             </table>
@@ -113,37 +113,37 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Ajukan Koreksi Absensi</h6>
+                <h6 class="modal-title">Request Attendance Correction</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="corr-form" autocomplete="off">
                     <div class="mb-3">
-                        <label class="form-label">Karyawan <span style="color:var(--danger)">*</span></label>
+                        <label class="form-label">Employee <span style="color:var(--danger)">*</span></label>
                         <select id="corr-employee" class="form-select" required></select>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Tanggal <span style="color:var(--danger)">*</span></label>
+                                <label class="form-label">Date <span style="color:var(--danger)">*</span></label>
                                 <input type="date" id="corr-date" class="form-control" value="{{ now()->toDateString() }}" required>
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
-                                <label class="form-label">Jam Masuk</label>
+                                <label class="form-label">Clock In</label>
                                 <input type="time" id="corr-in" class="form-control">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
-                                <label class="form-label">Jam Keluar</label>
+                                <label class="form-label">Clock Out</label>
                                 <input type="time" id="corr-out" class="form-control">
                             </div>
                         </div>
                         <div class="col-12">
                             <div class="mb-3">
-                                <label class="form-label">Alasan koreksi <span style="color:var(--danger)">*</span></label>
+                                <label class="form-label">Correction reason <span style="color:var(--danger)">*</span></label>
                                 <textarea id="corr-reason" class="form-control" rows="2" maxlength="500" required></textarea>
                             </div>
                         </div>
@@ -151,8 +151,8 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-warning btn-sm" id="btn-save-corr"><i class="fa fa-paper-plane me-1"></i> Kirim</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning btn-sm" id="btn-save-corr"><i class="fa fa-paper-plane me-1"></i> Submit</button>
             </div>
         </div>
     </div>
@@ -163,15 +163,15 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Alasan Penolakan Koreksi <span style="color:var(--danger)">*</span></h6>
+                <h6 class="modal-title">Correction Rejection Reason <span style="color:var(--danger)">*</span></h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <textarea id="corr-reject-note" class="form-control" rows="3" placeholder="Alasan penolakan koreksi"></textarea>
+                <textarea id="corr-reject-note" class="form-control" rows="3" placeholder="Reason for rejecting the correction"></textarea>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-danger btn-sm" id="btn-confirm-corr-reject">Tolak</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-confirm-corr-reject">Reject</button>
             </div>
         </div>
     </div>
@@ -182,19 +182,19 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Absen Manual</h6>
+                <h6 class="modal-title">Manual Attendance</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="manual-form" autocomplete="off">
                     <div class="mb-3">
-                        <label class="form-label">Karyawan <span style="color:var(--danger)">*</span></label>
+                        <label class="form-label">Employee <span style="color:var(--danger)">*</span></label>
                         <select id="manual-employee" class="form-select" required></select>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Tanggal <span style="color:var(--danger)">*</span></label>
+                                <label class="form-label">Date <span style="color:var(--danger)">*</span></label>
                                 <input type="date" id="manual-date" class="form-control" value="{{ now()->toDateString() }}" required>
                             </div>
                         </div>
@@ -202,7 +202,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Shift</label>
                                 <select id="manual-shift" class="form-select">
-                                    <option value="">— Tanpa shift —</option>
+                                    <option value="">— No shift —</option>
                                     @foreach($shifts as $s)
                                     <option value="{{ $s->id }}">{{ $s->name }}</option>
                                     @endforeach
@@ -211,13 +211,13 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Jam Masuk</label>
+                                <label class="form-label">Clock In</label>
                                 <input type="time" id="manual-clock-in" class="form-control">
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Jam Keluar</label>
+                                <label class="form-label">Clock Out</label>
                                 <input type="time" id="manual-clock-out" class="form-control">
                             </div>
                         </div>
@@ -225,17 +225,17 @@
                             <div class="mb-3">
                                 <label class="form-label">Status <span style="color:var(--danger)">*</span></label>
                                 <select id="manual-status" class="form-select" required>
-                                    <option value="present">Hadir</option>
-                                    <option value="late">Terlambat</option>
-                                    <option value="leave">Izin/Cuti</option>
-                                    <option value="sick">Sakit</option>
-                                    <option value="absent">Alpa</option>
+                                    <option value="present">Present</option>
+                                    <option value="late">Late</option>
+                                    <option value="leave">Leave</option>
+                                    <option value="sick">Sick</option>
+                                    <option value="absent">Absent</option>
                                 </select>
                             </div>
                         </div>
                         <div class="col-12">
                             <div class="mb-3">
-                                <label class="form-label">Catatan</label>
+                                <label class="form-label">Note</label>
                                 <textarea id="manual-note" class="form-control" rows="2"></textarea>
                             </div>
                         </div>
@@ -243,8 +243,8 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-save-manual"><i class="fa fa-save me-1"></i> Simpan</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-manual"><i class="fa fa-save me-1"></i> Save</button>
             </div>
         </div>
     </div>
@@ -255,18 +255,18 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Import Log Perangkat (CSV/Excel)</h6>
+                <h6 class="modal-title">Import Device Log (CSV/Excel)</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p class="mb-2" style="font-size:13px;color:var(--text-muted)">
-                    Baris: <code>NIP / EMP-xxxx</code>, <code>YYYY-MM-DD HH:MM[:SS]</code>. Baris pertama diabaikan bila berupa header.
-                    Baris absen akan ber-status <strong>pending</strong> untuk di-approve.
+                    Rows: <code>NIP / EMP-xxxx</code>, <code>YYYY-MM-DD HH:MM[:SS]</code>. The first row is ignored if it is a header.
+                    Attendance rows will have <strong>pending</strong> status awaiting approval.
                 </p>
                 <input type="file" id="import-file" class="form-control" accept=".csv,.xlsx,.xls">
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary btn-sm" id="btn-import"><i class="fa fa-upload me-1"></i> Import</button>
             </div>
         </div>
@@ -290,11 +290,11 @@ const approvalMap = {
 };
 
 const methodIcon = {
-    fingerprint: '<i class="fa-solid fa-fingerprint" title="Sidik jari"></i>',
+    fingerprint: '<i class="fa-solid fa-fingerprint" title="Fingerprint"></i>',
     gps: '<i class="fa-solid fa-map-marker-alt" title="GPS"></i>',
     face: '<i class="fa-solid fa-smile" title="Face"></i>',
     manual: '<i class="fa-solid fa-pen" title="Manual"></i>',
-    leave_integration: '<i class="fa-solid fa-calendar-check" title="Auto (cuti)"></i>'
+    leave_integration: '<i class="fa-solid fa-calendar-check" title="Auto (leave)"></i>'
 };
 
 function initAttendanceTable() {
@@ -385,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function() {
         dropdownParent: $('#correctionModal'),
         width: '100%',
         allowClear: true,
-        placeholder: '— Pilih karyawan —',
+        placeholder: '— Select employee —',
         ajax: {
             url: '{{ route("employee-management.search-managers") }}',
             dataType: 'json',
@@ -410,7 +410,7 @@ function openCorrectionModal() {
 
 $('#btn-save-corr').on('click', function() {
     var emp = $('#corr-employee').val();
-    if (!emp) { toastr.error('Karyawan wajib dipilih.'); return; }
+    if (!emp) { toastr.error('Please select an employee.'); return; }
 
     var payload = {
         employee_id: emp,
@@ -419,9 +419,9 @@ $('#btn-save-corr').on('click', function() {
         proposed_clock_out: $('#corr-out').val() || null,
         reason: $('#corr-reason').val().trim()
     };
-    if (!payload.reason) { toastr.error('Alasan koreksi wajib diisi.'); return; }
+    if (!payload.reason) { toastr.error('A correction reason is required.'); return; }
 
-    $('#btn-save-corr').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Mengirim...');
+    $('#btn-save-corr').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Submitting...');
     $.post('{{ route("attendance.corrections.store") }}', payload)
     .done(res => {
         toastr.success(res.message);
@@ -429,22 +429,22 @@ $('#btn-save-corr').on('click', function() {
         $('#correction-table').DataTable().ajax.reload();
     })
     .fail(err => {
-        var msg = err.responseJSON?.message || 'Gagal mengirim koreksi.';
+        var msg = err.responseJSON?.message || 'Failed to submit the correction.';
         if (err.responseJSON?.errors) msg = Object.values(err.responseJSON.errors)[0][0];
         toastr.error(msg);
     })
     .always(() => {
-        $('#btn-save-corr').prop('disabled', false).html('<i class="fa fa-paper-plane me-1"></i> Kirim');
+        $('#btn-save-corr').prop('disabled', false).html('<i class="fa fa-paper-plane me-1"></i> Submit');
     });
 });
 
 function approveCorrection(id) {
     Swal.fire({
-        title: 'Approve koreksi?',
-        text: 'Record absensi karyawan akan diperbarui mengikuti jam koreksi.',
+        title: 'Approve correction?',
+        text: 'The employee attendance record will be updated to the corrected times.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Approve'
+        confirmButtonText: 'Yes, Approve'
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post('{{ url("attendance/corrections") }}/' + id + '/approve', { _token: '{{ csrf_token() }}' })
@@ -453,7 +453,7 @@ function approveCorrection(id) {
             $('#correction-table').DataTable().ajax.reload();
             $('#attendance-table').DataTable().ajax.reload();
         })
-        .fail(err => toastr.error(err.responseJSON?.message || 'Gagal approve.'));
+        .fail(err => toastr.error(err.responseJSON?.message || 'Failed to approve.'));
     });
 }
 
@@ -468,7 +468,7 @@ function openCorrRejectModal(id) {
 
 $('#btn-confirm-corr-reject').on('click', function() {
     var note = $('#corr-reject-note').val().trim();
-    if (!note) { toastr.error('Alasan penolakan wajib diisi.'); return; }
+    if (!note) { toastr.error('A rejection reason is required.'); return; }
 
     $.post('{{ url("attendance/corrections") }}/' + currentCorrectionId + '/reject', {
         note: note,
@@ -477,7 +477,7 @@ $('#btn-confirm-corr-reject').on('click', function() {
         corrRejectModalInstance.hide();
         toastr.success(res.message);
         $('#correction-table').DataTable().ajax.reload();
-    }).fail(err => toastr.error(err.responseJSON?.message || 'Gagal menolak.'));
+    }).fail(err => toastr.error(err.responseJSON?.message || 'Failed to reject.'));
 });
 
 
@@ -490,7 +490,7 @@ $('#btn-confirm-corr-reject').on('click', function() {
         dropdownParent: $('#manualModal'),
         allowClear: true,
         width: '100%',
-        placeholder: '— Pilih karyawan —',
+        placeholder: '— Select employee —',
         ajax: {
             url: '{{ route("employee-management.search-managers") }}',
             dataType: 'json',
@@ -513,7 +513,7 @@ function openManualModal() {
 
 $('#btn-save-manual').on('click', function() {
     var emp = $('#manual-employee').val();
-    if (!emp) { toastr.error('Karyawan wajib dipilih.'); return; }
+    if (!emp) { toastr.error('Please select an employee.'); return; }
 
     var payload = {
         employee_id: emp,
@@ -525,7 +525,7 @@ $('#btn-save-manual').on('click', function() {
         note: $('#manual-note').val().trim() || null
     };
 
-    $('#btn-save-manual').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Menyimpan...');
+    $('#btn-save-manual').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
     $.ajax({
         url: '{{ route("attendance.manual") }}',
         method: 'POST',
@@ -537,11 +537,11 @@ $('#btn-save-manual').on('click', function() {
         manualModalInstance.hide();
         attendanceTable.ajax.reload();
     }).fail(err => {
-        var msg = err.responseJSON?.message || 'Gagal menyimpan absen manual.';
+        var msg = err.responseJSON?.message || 'Failed to save manual attendance.';
         if (err.responseJSON?.errors) msg = Object.values(err.responseJSON.errors)[0][0];
         toastr.error(msg);
     }).always(() => {
-        $('#btn-save-manual').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Simpan');
+        $('#btn-save-manual').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Save');
     });
 });
 
@@ -555,13 +555,13 @@ function openImportModal() {
 
 $('#btn-import').on('click', function() {
     var file = document.getElementById('import-file').files[0];
-    if (!file) { toastr.error('Pilih berkas terlebih dahulu.'); return; }
+    if (!file) { toastr.error('Please select a file first.'); return; }
 
     var fd = new FormData();
     fd.append('file', file);
     fd.append('_token', '{{ csrf_token() }}');
 
-    $('#btn-import').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Mengunggah...');
+    $('#btn-import').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Uploading...');
     $.ajax({
         url: '{{ route("attendance.import-device") }}',
         method: 'POST',
@@ -574,7 +574,7 @@ $('#btn-import').on('click', function() {
         importModalInstance.hide();
         attendanceTable.ajax.reload();
     }).fail(err => {
-        toastr.error(err.responseJSON?.message || 'Gagal mengimpor.');
+        toastr.error(err.responseJSON?.message || 'Failed to import.');
     }).always(() => {
         $('#btn-import').prop('disabled', false).html('<i class="fa fa-upload me-1"></i> Import');
     });

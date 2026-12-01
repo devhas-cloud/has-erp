@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Peminjaman')
-@section('page-title', 'Peminjaman (Kas Bon)')
+@section('title', 'Employee Loans')
+@section('page-title', 'Employee Loans (Kasbon)')
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Peminjaman (Kas Bon)</h1>
-        <p class="page-header-sub">Pinjaman karyawan + jadwal angsuran bulanan — dipotong otomatis di payroll</p>
+        <h1 class="page-header-title">Employee Loans (Kasbon)</h1>
+        <p class="page-header-sub">Employee loans with a monthly installment schedule — deducted automatically in payroll</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <button type="button" class="btn-accent" onclick="openCreateModal()">
-            <i class="fa fa-plus"></i><span>Pengajuan Pinjaman</span>
+            <i class="fa fa-plus"></i><span>New Loan Request</span>
         </button>
     </div>
     @endif
@@ -23,7 +23,7 @@
         <div class="row g-2">
             <div class="col-auto">
                 <select id="filter-status" class="form-select form-select-sm">
-                    <option value="">Semua Status</option>
+                    <option value="">All Statuses</option>
                     @foreach(['pending','active','paid_off','rejected','settled'] as $s)
                     <option value="{{ $s }}">{{ \Str::title($s) }}</option>
                     @endforeach
@@ -35,7 +35,7 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-hand-holding-usd me-2" style="color:var(--accent)"></i>Daftar Pinjaman</span>
+        <span><i class="fa-solid fa-hand-holding-usd me-2" style="color:var(--accent)"></i>Loan List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
@@ -43,14 +43,14 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th style="width:130px">No. Pinjaman</th>
-                        <th style="width:200px">Karyawan</th>
+                        <th style="width:130px">Loan No.</th>
+                        <th style="width:200px">Employee</th>
                         <th style="width:140px">Total</th>
                         <th style="width:90px" class="text-center">Tenor</th>
                         <th style="width:140px">Angsuran/bln</th>
                         <th style="width:110px" class="text-center">Progress</th>
                         <th style="width:110px">Status</th>
-                        <th class="text-center" style="width:90px">Aksi</th>
+                        <th class="text-center" style="width:90px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -64,50 +64,50 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title" id="loanModalTitle">Pengajuan Pinjaman</h6>
+                <h6 class="modal-title" id="loanModalTitle">Loan Request</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="loan-form" autocomplete="off">
                     <input type="hidden" id="loan-edit-id" value="">
                     <div class="mb-3">
-                        <label class="form-label">Karyawan <span style="color:var(--danger)">*</span></label>
+                        <label class="form-label">Employee <span style="color:var(--danger)">*</span></label>
                         <select id="lo-employee" class="form-select" required></select>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Nominal Pinjaman <span style="color:var(--danger)">*</span></label>
+                                <label class="form-label">Loan Amount <span style="color:var(--danger)">*</span></label>
                                 <input type="number" id="lo-amount" class="form-control" min="1" step="10000" required>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Tenor (bulan) <span style="color:var(--danger)">*</span></label>
+                                <label class="form-label">Tenor (months) <span style="color:var(--danger)">*</span></label>
                                 <input type="number" id="lo-tenor" class="form-control" min="1" max="36" value="6" required>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Angsuran/bulan (auto)</label>
+                                <label class="form-label">Monthly installment (auto)</label>
                                 <input type="number" id="lo-installment" class="form-control" min="1" step="10000" placeholder="amount ÷ tenor">
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Fee (opsional)</label>
+                                <label class="form-label">Fee (optional)</label>
                                 <input type="number" id="lo-fee" class="form-control" min="0" step="10000" value="0">
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Tanggal cair (opsional)</label>
+                                <label class="form-label">Disbursement date (optional)</label>
                                 <input type="date" id="lo-disburse" class="form-control">
                             </div>
                         </div>
                         <div class="col-12">
                             <div class="mb-3">
-                                <label class="form-label">Keperluan</label>
+                                <label class="form-label">Purpose</label>
                                 <textarea id="lo-purpose" class="form-control" rows="2" maxlength="500"></textarea>
                             </div>
                         </div>
@@ -115,8 +115,8 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-save-loan"><i class="fa fa-save me-1"></i> Simpan</button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-loan"><i class="fa fa-save me-1"></i> Save</button>
             </div>
         </div>
     </div>
@@ -191,7 +191,7 @@ function openCreateModal() {
     $('#loan-edit-id').val('');
     $('#lo-employee').val(null).trigger('change').prop('disabled', false);
     $('#lo-fee').val(0);
-    $('#loanModalTitle').text('Pengajuan Pinjaman');
+    $('#loanModalTitle').text('Loan Request');
 
     if (!createModalInstance) {
         createModalInstance = new bootstrap.Modal(document.getElementById('createModal'));
@@ -201,11 +201,11 @@ function openCreateModal() {
 
 function openEditModal(id) {
     var row = loanTable.rows().data().toArray().find(r => r.id === id);
-    if (!row) { toastr.error('Data pinjaman tidak ditemukan.'); return; }
+    if (!row) { toastr.error('Loan data not found.'); return; }
 
     document.getElementById('loan-form').reset();
     $('#loan-edit-id').val(row.id);
-    $('#loanModalTitle').text('Edit Pinjaman — ' + row.loan_no);
+    $('#loanModalTitle').text('Edit Loan — ' + row.loan_no);
 
     // isi karyawan (inject option agar select2 menampilkan)
     $('#lo-employee').val(null).trigger('change');
@@ -228,9 +228,9 @@ function openEditModal(id) {
 $('#btn-save-loan').on('click', function() {
     var editId = $('#loan-edit-id').val();
     var emp = $('#lo-employee').val();
-    if (!emp) { toastr.error('Karyawan wajib dipilih.'); return; }
-    if (!$('#lo-amount').val() || $('#lo-amount').val() <= 0) { toastr.error('Nominal pinjaman tidak valid.'); return; }
-    if (!$('#lo-tenor').val()) { toastr.error('Tenor wajib diisi.'); return; }
+    if (!emp) { toastr.error('Please select an employee.'); return; }
+    if (!$('#lo-amount').val() || $('#lo-amount').val() <= 0) { toastr.error('Invalid loan amount.'); return; }
+    if (!$('#lo-tenor').val()) { toastr.error('Tenor is required.'); return; }
 
     var payload = {
         amount: $('#lo-amount').val(),
@@ -244,7 +244,7 @@ $('#btn-save-loan').on('click', function() {
         payload.employee_id = emp;
     }
 
-    $('#btn-save-loan').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Menyimpan...');
+    $('#btn-save-loan').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
     $.ajax({
         url: editId ? loanUpdateUrl.replace(':id', editId) : '{{ route("loan.store") }}',
         method: editId ? 'PUT' : 'POST',
@@ -256,11 +256,11 @@ $('#btn-save-loan').on('click', function() {
         createModalInstance.hide();
         loanTable.ajax.reload();
     }).fail(err => {
-        var msg = err.responseJSON?.message || 'Gagal menyimpan pengajuan.';
+        var msg = err.responseJSON?.message || 'Failed to save the request.';
         if (err.responseJSON?.errors) msg = Object.values(err.responseJSON.errors)[0][0];
         toastr.error(msg);
     }).always(() => {
-        $('#btn-save-loan').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Simpan');
+        $('#btn-save-loan').prop('disabled', false).html('<i class="fa fa-save me-1"></i> Save');
     });
 });
 
@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded', function() {
         dropdownParent: $('#createModal'),
         width: '100%',
         allowClear: true,
-        placeholder: '— Pilih karyawan —',
+        placeholder: '— Select employee —',
         ajax: {
             url: '{{ route("employee-management.search-managers") }}',
             dataType: 'json',

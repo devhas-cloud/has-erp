@@ -135,7 +135,7 @@ class LeaveRequestController extends Controller
 
         $days = $this->workingDays($validated['start_date'], $validated['end_date']);
         if ($days <= 0) {
-            return response()->json(['success' => false, 'message' => 'Periode tidak berisi hari kerja sama sekali.'], 422);
+            return response()->json(['success' => false, 'message' => 'The period contains no working days.'], 422);
         }
 
         $attachmentPath = null;
@@ -145,13 +145,13 @@ class LeaveRequestController extends Controller
             $file = $request->file('attachment');
             $attachmentPath = $file->store("leave/{$validated['employee_id']}", 'public');
         } elseif ($leaveType->is_proof_required && $days > 1) {
-            return response()->json(['success' => false, 'message' => 'Jenis cuti Sakit (>1 hari) memerlukan lampiran surat dokter.'], 422);
+            return response()->json(['success' => false, 'message' => 'Sick leave (>1 day) requires a doctor\'s note attachment.'], 422);
         }
 
         if ($leaveType->quota_days) {
             $remaining = $this->remainingQuota($validated['employee_id'], $leaveType->id, (int) \Carbon\Carbon::parse($validated['start_date'])->year);
             if ($days > $remaining) {
-                return response()->json(['success' => false, 'message' => "Saldo cuti tidak cukup: butuh {$days} hari, tersisa {$remaining} hari."], 422);
+                return response()->json(['success' => false, 'message' => "Insufficient leave balance: {$days} days needed, {$remaining} days remaining."], 422);
             }
         }
 
@@ -187,7 +187,7 @@ class LeaveRequestController extends Controller
             $leave
         );
 
-        return response()->json(['success' => true, 'message' => "Pengajuan cuti/izin diterima ({$days} hari)."]);
+        return response()->json(['success' => true, 'message' => "Leave request received ({$days} days)."]);
     }
 
     public function update(Request $request, $id): JsonResponse
@@ -195,7 +195,7 @@ class LeaveRequestController extends Controller
         $leave = LeaveRequest::findOrFail($id);
 
         if (!in_array($leave->status, [LeaveRequest::STATUS_DRAFT, LeaveRequest::STATUS_SUBMITTED, LeaveRequest::STATUS_REVISE], true)) {
-            return response()->json(['success' => false, 'message' => 'Pengajuan sudah dikunci.'], 422);
+            return response()->json(['success' => false, 'message' => 'The request is already locked.'], 422);
         }
 
         $validated = $request->validate([
@@ -217,7 +217,7 @@ class LeaveRequestController extends Controller
                     (int) \Carbon\Carbon::parse($validated['start_date'])->year
                 );
                 if ($validated['days'] > $remaining) {
-                    return response()->json(['success' => false, 'message' => "Saldo cuti tidak cukup: butuh {$validated['days']} hari, tersisa {$remaining} hari."], 422);
+                    return response()->json(['success' => false, 'message' => "Insufficient leave balance: {$validated['days']} days needed, {$remaining} days remaining."], 422);
                 }
             }
         }
@@ -226,7 +226,7 @@ class LeaveRequestController extends Controller
 
         Log::record('leave_update', "Pengajuan cuti {$leave->request_no} dikoreksi", 'MOD_ER_LEAVE', $leave);
 
-        return response()->json(['success' => true, 'message' => 'Pengajuan cuti diperbarui.']);
+        return response()->json(['success' => true, 'message' => 'Leave request updated.']);
     }
 
     public function approve(Request $request, $id): JsonResponse
@@ -236,7 +236,7 @@ class LeaveRequestController extends Controller
         $leave = LeaveRequest::with('leaveType')->findOrFail($id);
 
         if (!in_array($leave->status, [LeaveRequest::STATUS_SUBMITTED, LeaveRequest::STATUS_REVISE], true)) {
-            return response()->json(['success' => false, 'message' => 'Pengajuan sudah diproses.'], 422);
+            return response()->json(['success' => false, 'message' => 'The request has already been processed.'], 422);
         }
 
         DB::transaction(function () use ($leave, $request) {
@@ -268,7 +268,7 @@ class LeaveRequestController extends Controller
 
         Log::record('leave_approve', "Cuti {$leave->request_no} disetujui ({$leave->days} hari)", 'MOD_ER_LEAVE', $leave);
 
-        return response()->json(['success' => true, 'message' => "Pengajuan cuti {$leave->request_no} disetujui."]);
+        return response()->json(['success' => true, 'message' => "Leave request {$leave->request_no} approved."]);
     }
 
     public function reject(Request $request, $id): JsonResponse
@@ -278,7 +278,7 @@ class LeaveRequestController extends Controller
         $leave = LeaveRequest::findOrFail($id);
 
         if (!in_array($leave->status, [LeaveRequest::STATUS_SUBMITTED, LeaveRequest::STATUS_REVISE], true)) {
-            return response()->json(['success' => false, 'message' => 'Pengajuan sudah diproses.'], 422);
+            return response()->json(['success' => false, 'message' => 'The request has already been processed.'], 422);
         }
 
         $leave->update([
@@ -297,7 +297,7 @@ class LeaveRequestController extends Controller
 
         Log::record('leave_reject', "Cuti {$leave->request_no} ditolak: {$request->input('note')}", 'MOD_ER_LEAVE', $leave);
 
-        return response()->json(['success' => true, 'message' => 'Pengajuan cuti ditolak.']);
+        return response()->json(['success' => true, 'message' => 'Leave request rejected.']);
     }
 
     public function revise(Request $request, $id): JsonResponse
@@ -307,7 +307,7 @@ class LeaveRequestController extends Controller
         $leave = LeaveRequest::findOrFail($id);
 
         if (!in_array($leave->status, [LeaveRequest::STATUS_SUBMITTED], true)) {
-            return response()->json(['success' => false, 'message' => 'Hanya pengajuan submitted yang bisa direvise.'], 422);
+            return response()->json(['success' => false, 'message' => 'Only submitted requests can be sent back for revision.'], 422);
         }
 
         $leave->update(['status' => LeaveRequest::STATUS_REVISE, 'decision_note' => $request->input('note')]);
@@ -321,7 +321,7 @@ class LeaveRequestController extends Controller
 
         Log::record('leave_revise', "Cuti {$leave->request_no} diminta revisi", 'MOD_ER_LEAVE', $leave);
 
-        return response()->json(['success' => true, 'message' => 'Pengajuan dikembalikan untuk revisi.']);
+        return response()->json(['success' => true, 'message' => 'Request returned for revision.']);
     }
 
     public function cancel($id): JsonResponse
@@ -329,12 +329,12 @@ class LeaveRequestController extends Controller
         $leave = LeaveRequest::findOrFail($id);
 
         if (!in_array($leave->status, [LeaveRequest::STATUS_DRAFT, LeaveRequest::STATUS_SUBMITTED, LeaveRequest::STATUS_REVISE], true)) {
-            return response()->json(['success' => false, 'message' => 'Pengajuan approved tidak bisa dibatalkan.'], 422);
+            return response()->json(['success' => false, 'message' => 'Approved requests cannot be cancelled.'], 422);
         }
 
         // Cancel adalah aksi PEMOHON — hanya pemilik pengajuan (submitted_by) atau admin
         if (auth()->user()->role !== 'Admin' && $leave->submitted_by !== auth()->id()) {
-            return response()->json(['success' => false, 'message' => 'Hanya pemohon yang dapat membatalkan pengajuannya.'], 403);
+            return response()->json(['success' => false, 'message' => 'Only the requester can cancel their request.'], 403);
         }
 
         $leave->update(['status' => LeaveRequest::STATUS_CANCELLED]);
@@ -347,14 +347,14 @@ class LeaveRequestController extends Controller
 
         Log::record('leave_cancel', "Cuti {$leave->request_no} dibatalkan pemohon", 'MOD_ER_LEAVE', $leave);
 
-        return response()->json(['success' => true, 'message' => 'Pengajuan cuti dibatalkan.']);
+        return response()->json(['success' => true, 'message' => 'Leave request cancelled.']);
     }
 
     public function destroy($id): JsonResponse
     {
         return response()->json([
             'success' => false,
-            'message' => 'Pengajuan cuti tidak dihapus permanen — gunakan Cancel atau Reject.',
+            'message' => 'Leave requests are not permanently deleted — use Cancel or Reject.',
         ], 422);
     }
 
