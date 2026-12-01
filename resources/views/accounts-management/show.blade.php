@@ -517,7 +517,7 @@
     <div class="page-header">
         <div>
             <h1 class="page-header-title">Detail Account</h1>
-            <p class="page-header-sub">Informasi lengkap data perusahaan</p>
+            <p class="page-header-sub">Complete company information</p>
         </div>
         <div class="page-header-actions">
             <a href="{{ route('accounts-management.index') }}" class="btn-ghost">

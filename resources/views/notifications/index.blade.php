@@ -1,26 +1,26 @@
 @extends('layouts.app')
 
-@section('title', 'Notifikasi')
-@section('page-title', 'Notifikasi')
+@section('title', 'Notifications')
+@section('page-title', 'Notifications')
 
 @section('content')
 
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Notifikasi</h1>
-        <p class="page-header-sub">Semua notifikasi dan aktivitas anda</p>
+        <h1 class="page-header-title">Notifications</h1>
+        <p class="page-header-sub">All your notifications and activity</p>
     </div>
     <div class="page-header-actions">
         <button type="button" class="btn-ghost" onclick="markAllReadFromPage()">
             <i class="fa fa-check-double"></i>
-            <span>Tandai Semua Dibaca</span>
+            <span>Mark All as Read</span>
         </button>
     </div>
 </div>
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-regular fa-bell me-2" style="color:var(--accent)"></i>Daftar Notifikasi</span>
+        <span><i class="fa-regular fa-bell me-2" style="color:var(--accent)"></i>Notification List</span>
         <span class="notif-total">{{ $notifications->total() }} total</span>
     </div>
     <div class="card-body-custom p-0">
@@ -51,7 +51,7 @@
                     </div>
                     <div class="notif-page-group-info">
                         <div class="notif-page-group-title">{{ $groupTitle }}</div>
-                        <div class="notif-page-group-meta">{{ $items->count() }} notifikasi</div>
+                        <div class="notif-page-group-meta">{{ $items->count() }} notification(s)</div>
                     </div>
                 </div>
                 @if ($unreadCount > 0)
@@ -105,14 +105,14 @@
         @empty
         <div class="empty-state">
             <i class="fa-regular fa-bell-slash"></i>
-            <p>Tidak ada notifikasi</p>
+            <p>No notifications</p>
         </div>
         @endforelse
     </div>
     @if ($notifications->hasPages())
     <div class="notif-pagination">
         <span class="notif-pagination-info d-sm-none">
-            Menampilkan {{ $notifications->firstItem() }}–{{ $notifications->lastItem() }} dari {{ $notifications->total() }}
+            Showing {{ $notifications->firstItem() }}–{{ $notifications->lastItem() }} of {{ $notifications->total() }}
         </span>
         <div class="notif-pagination-links">{{ $notifications->links('vendor.pagination.bootstrap-5') }}</div>
     </div>
@@ -455,7 +455,7 @@
             }
         }).fail(function(err) {
             console.error('Error marking notification as read:', err);
-            toastr.error('Gagal membaca notifikasi');
+            toastr.error('Failed to mark the notification as read');
         });
     }
 
@@ -466,9 +466,9 @@
             $('.notif-card').removeClass('unread').addClass('read');
             $('.notif-card-dot').addClass('read');
             $('.notif-page-group-badge').hide();
-            toastr.success('Semua notifikasi telah ditandai dibaca');
+            toastr.success('All notifications have been marked as read');
         }).fail(function() {
-            toastr.error('Gagal menandai notifikasi');
+            toastr.error('Failed to mark the notifications');
         });
     }
 </script>

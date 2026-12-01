@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah User')
-@section('page-title', 'Tambah User')
+@section('title', 'Add User')
+@section('page-title', 'Add User')
 
 @section('styles')
 <style>
@@ -150,13 +150,13 @@
 
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Tambah User</h1>
-        <p class="page-header-sub">Isi data berikut untuk menambahkan pengguna baru ke sistem</p>
+        <h1 class="page-header-title">Add User</h1>
+        <p class="page-header-sub">Fill in the details below to add a new user to the system</p>
     </div>
     <div class="page-header-actions">
         <a href="{{ route('user-management.index') }}" class="btn-ghost">
             <i class="fa-solid fa-arrow-left"></i>
-            <span>Kembali</span>
+            <span>Back</span>
         </a>
     </div>
 </div>
@@ -171,40 +171,40 @@
 
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">Nama Lengkap<span class="field-required">*</span></label>
-                    <input type="text" name="full_name" class="form-control @error('full_name') is-invalid @enderror" value="{{ old('full_name') }}" placeholder="Nama lengkap pengguna" required autofocus>
+                    <label class="form-label">Full Name<span class="field-required">*</span></label>
+                    <input type="text" name="full_name" class="form-control @error('full_name') is-invalid @enderror" value="{{ old('full_name') }}" placeholder="User's full name" required autofocus>
                     @error('full_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Username<span class="field-required">*</span></label>
-                    <input type="text" name="username" class="form-control @error('username') is-invalid @enderror" value="{{ old('username') }}" placeholder="Masukkan username" required>
+                    <input type="text" name="username" class="form-control @error('username') is-invalid @enderror" value="{{ old('username') }}" placeholder="Enter username" required>
                     @error('username') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Email<span class="field-required">*</span></label>
-                    <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="contoh@perusahaan.com" required>
+                    <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="name@company.com" required>
                     @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Nomor Telepon</label>
+                    <label class="form-label">Phone Number</label>
                     <input type="text" name="phone_number" class="form-control @error('phone_number') is-invalid @enderror" value="{{ old('phone_number') }}" placeholder="08xxxxxxxxxx">
                     @error('phone_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Password<span class="field-required">*</span></label>
                     <div class="pw-wrapper">
-                        <input type="password" name="password" id="inputPassword" class="form-control @error('password') is-invalid @enderror" placeholder="Minimal 8 karakter" required>
+                        <input type="password" name="password" id="inputPassword" class="form-control @error('password') is-invalid @enderror" placeholder="At least 8 characters" required>
                         <button type="button" class="pw-toggle" id="togglePassword" aria-label="Toggle password">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                     </div>
-                    <div class="field-hint">Minimal 8 karakter, gunakan huruf dan angka</div>
+                    <div class="field-hint">At least 8 characters, use letters and numbers</div>
                     @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Divisi</label>
+                    <label class="form-label">Division</label>
                     <select name="division_id" class="form-select @error('division_id') is-invalid @enderror">
-                        <option value="">— Pilih Divisi —</option>
+                        <option value="">— Select Division —</option>
                         @foreach ($divisions as $division)
                             <option value="{{ $division->id }}" {{ old('division_id') == $division->id ? 'selected' : '' }}>
                                 {{ $division->division_name }}
@@ -216,20 +216,20 @@
                 <div class="col-md-6">
                     <label class="form-label">Branch</label>
                     <select name="branch_id" class="form-select @error('branch_id') is-invalid @enderror">
-                        <option value="">— Semua branch —</option>
+                        <option value="">— All branches —</option>
                         @foreach ($branches as $branch)
                             <option value="{{ $branch->id }}" {{ old('branch_id') == $branch->id ? 'selected' : '' }}>
                                 {{ $branch->code }} — {{ $branch->name }}
                             </option>
                         @endforeach
                     </select>
-                    <div class="field-hint">Opsional. Kosong = bisa melihat semua branch (hak tetap mengikuti akses modul).</div>
+                    <div class="field-hint">Optional. Empty = can see all branches (permissions still follow module access).</div>
                     @error('branch_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Task Role</label>
                     <select name="task_role_id" class="form-select @error('task_role_id') is-invalid @enderror">
-                        <option value="">— Pilih Task Role —</option>
+                        <option value="">— Select Task Role —</option>
                         @foreach ($taskRoles as $tr)
                             <option value="{{ $tr->id }}" {{ old('task_role_id') == $tr->id ? 'selected' : '' }}>
                                 {{ $tr->role_name }} (Lv.{{ $tr->hierarchy_level }})
@@ -241,7 +241,7 @@
                 <div class="col-md-6">
                     <label class="form-label">Role<span class="field-required">*</span></label>
                     <select name="role" class="form-select @error('role') is-invalid @enderror" required>
-                        <option value="">— Pilih Role —</option>
+                        <option value="">— Select Role —</option>
                         <option value="Admin" {{ old('role') == 'Admin' ? 'selected' : '' }}>Admin</option>
                         <option value="User" {{ old('role') == 'User' ? 'selected' : '' }}>User</option>
                     </select>
@@ -252,18 +252,18 @@
                     <div class="form-check form-switch" style="padding-top:6px">
                         <input type="hidden" name="salesperson" value="0">
                         <input class="form-check-input" type="checkbox" role="switch" id="salesperson" name="salesperson" value="1" {{ old('salesperson', false) ? 'checked' : '' }}>
-                        <label class="form-check-label" for="salesperson" style="font-size:13px">Ya, user ini salesperson</label>
+                        <label class="form-check-label" for="salesperson" style="font-size:13px">Yes, this user is a salesperson</label>
                     </div>
-                    <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Jadwal &amp; perhitungan visit user ini tampil di Dashboard Task Planner.</div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:2px">This user's visit schedule &amp; calculations appear on the Task Planner Dashboard.</div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Magang</label>
+                    <label class="form-label">Intern</label>
                     <div class="form-check form-switch" style="padding-top:6px">
                         <input type="hidden" name="intern" value="0">
                         <input class="form-check-input" type="checkbox" role="switch" id="intern" name="intern" value="1" {{ old('intern', false) ? 'checked' : '' }}>
-                        <label class="form-check-label" for="intern" style="font-size:13px">Ya, akun magang</label>
+                        <label class="form-check-label" for="intern" style="font-size:13px">Yes, intern account</label>
                     </div>
-                    <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Tandai akun pengguna magang.</div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Mark this as an intern user account.</div>
                 </div>
             </div>
 
@@ -275,7 +275,7 @@
                     </div>
                     <div>
                         <h2 style="font-size:16px;font-weight:700;color:var(--text-primary);margin:0;letter-spacing:-0.2px;">Access Control</h2>
-                        <p style="font-size:12px;color:var(--text-muted);margin:2px 0 0;font-weight:500;">Tentukan hak akses untuk setiap modul</p>
+                        <p style="font-size:12px;color:var(--text-muted);margin:2px 0 0;font-weight:500;">Set access rights for each module</p>
                     </div>
                 </div>
 
@@ -289,7 +289,7 @@
                         <table class="table ac-table mb-0">
                             <thead>
                                 <tr>
-                                    <th>Modul</th>
+                                    <th>Module</th>
                                     <th>
                                         <span class="col-label">Create</span>
                                         <input type="checkbox" class="form-check-input check-all-col" data-col="can_create">
@@ -337,10 +337,10 @@
             <div class="form-actions">
                 <button type="submit" class="btn-accent" id="btn-submit">
                     <i class="fa-solid fa-floppy-disk"></i>
-                    <span>Simpan</span>
+                    <span>Save</span>
                 </button>
                 <a href="{{ route('user-management.index') }}" class="btn-ghost">
-                    <span>Batal</span>
+                    <span>Cancel</span>
                 </a>
             </div>
         </form>
@@ -381,12 +381,12 @@ $(function() {
         e.preventDefault();
         var $form = $('#form-user');
         Swal.fire({
-            title: 'Simpan Data?',
-            text: 'Pastikan data user dan hak akses sudah benar.',
+            title: 'Save data?',
+            text: 'Make sure the user data and access rights are correct.',
             icon: 'question',
             showCancelButton: true,
-            confirmButtonText: 'Ya, simpan',
-            cancelButtonText: 'Batal',
+            confirmButtonText: 'Yes, save',
+            cancelButtonText: 'Cancel',
             confirmButtonColor: '#10b981',
             cancelButtonColor: '#64748b',
         }).then(function(result) {

@@ -19,7 +19,7 @@ class ModulesTableSeeder extends Seeder
         'Purchasing',
         'Inventory',
         'Delivery',
-        'Produksi',
+        'Production',
         'Finance',
         'Employee Relations',
         'Water',
@@ -68,7 +68,7 @@ class ModulesTableSeeder extends Seeder
             'MOD_PACKING_LIST',
             'MOD_DELIVERY_ORDER',
         ],
-        'Produksi' => [
+        'Production' => [
             'MOD_MATERIAL_REQUEST',
             'MOD_MATERIAL_HANDOVER',
             'MOD_PRODUCTION',
@@ -98,7 +98,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_USER_MANAGEMENT',
                 'module_name' => 'User Management',
-                'description' => 'Menu untuk mengelola data user',
+                'description' => 'Manage user data',
                 'route_name' => 'user-management',
                 'icon' => 'fa fa-users',
                 'group' => 'Master Data',
@@ -114,7 +114,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_CONTACT_MANAGEMENT',
                 'module_name' => 'Contact Management',
-                'description' => 'Menu untuk mengelola data kontak',
+                'description' => 'Manage contact data',
                 'route_name' => 'contact-management',
                 'icon' => 'fa fa-address-book',
                 'group' => 'CRM',
@@ -122,7 +122,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_ACCOUNT_MANAGEMENT',
                 'module_name' => 'Account Management',
-                'description' => 'Menu untuk mengelola akun perusahaan',
+                'description' => 'Manage company accounts',
                 'route_name' => 'accounts-management',
                 'icon' => 'fa fa-building',
                 'group' => 'CRM',
@@ -131,7 +131,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_LEADS_MANAGEMENT',
                 'module_name' => 'Leads Management',
-                'description' => 'Menu untuk mengelola data leads',
+                'description' => 'Manage leads',
                 'route_name' => 'leads-management',
                 'icon' => 'fa fa-bullhorn',
                 'group' => 'CRM',
@@ -139,7 +139,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_TASK_PLANNER',
                 'module_name' => 'Task Planner',
-                'description' => 'Menu untuk mengelola tugas dan pendelegasian lintas divisi',
+                'description' => 'Manage tasks and cross-division delegation',
                 'route_name' => 'task-planner',
                 'icon' => 'fa fa-tasks',
                 'group' => 'CRM',
@@ -147,7 +147,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_OPPORTUNITY_MANAGEMENT',
                 'module_name' => 'Opportunity Management',
-                'description' => 'Menu untuk mengelola opportunity',
+                'description' => 'Manage opportunities',
                 'route_name' => 'opportunity-management',
                 'icon' => 'fa fa-chart-line',
                 'group' => 'CRM',
@@ -155,7 +155,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_SALES_TARGET',
                 'module_name' => 'Sales Target',
-                'description' => 'Target tahunan per kuartal: visit per salesperson, achievement per divisi pilihan, achievement per salesperson divisi Sales',
+                'description' => 'Annual targets per quarter: visits per salesperson, achievement per selected division, achievement per Sales-division salesperson',
                 'route_name' => 'sales-target',
                 'icon' => 'fa fa-bullseye',
                 'group' => 'CRM',
@@ -171,7 +171,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_DASHBOARD_VISIT_TARGET',
                 'module_name' => 'Visit Target',
-                'description' => 'Pencapaian target visit salesperson per divisi & personal: target, aktual, sisa per kuartal',
+                'description' => 'Salesperson visit target achievement per division & person: target, actual, remaining per quarter',
                 'route_name' => 'dashboard-visit-target',
                 'icon' => 'fa fa-person-walking',
                 'group' => 'Dashboard',
@@ -179,7 +179,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_DASHBOARD_ACHIEVEMENT',
                 'module_name' => 'Achievement',
-                'description' => 'Dashboard total achievement & brand terjual per divisi (quotation Closed Won / Finish)',
+                'description' => 'Dashboard of total achievement & brands sold per division (Closed Won / Finish quotations)',
                 'route_name' => 'dashboard-achievement',
                 'icon' => 'fa fa-trophy',
                 'group' => 'Dashboard',
@@ -285,7 +285,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_PROJECT',
                 'module_name' => 'Project',
-                'description' => 'Menu pengelolaan project dari quotation yang sudah deal — PO customer, rincian achievement per device, dan pembagian achievement sales',
+                'description' => 'Manage projects from won quotations — customer PO, achievement breakdown per device, and sales achievement split',
                 'route_name' => 'project',
                 'icon' => 'fa fa-diagram-project',
                 'group' => 'Admin',
@@ -309,7 +309,7 @@ class ModulesTableSeeder extends Seeder
             [
                 'module_code' => 'MOD_POS',
                 'module_name' => 'POS',
-                'description' => 'Point of Sale (Sales Order): dokumen penjualan datar dari quotation — item berpenamaan customer, 3 mode pembayaran (DP / tanpa DP / lunas), lalu Project dibuat setelah DP/termin terpenuhi',
+                'description' => 'Point of Sale (Sales Order): flat sales document from a quotation — customer-named items, 3 payment modes (DP / no DP / paid in full); the Project is created once the DP/billing term is met',
                 'route_name' => 'pos',
                 'icon' => 'fa fa-cash-register',
                 'group' => 'Admin',
@@ -408,7 +408,7 @@ class ModulesTableSeeder extends Seeder
                 'description' => 'Project material requests for production at one branch — one approver required',
                 'route_name' => 'material-request',
                 'icon' => 'fa fa-clipboard-list',
-                'group' => 'Produksi',
+                'group' => 'Production',
             ],
             [
                 'module_code' => 'MOD_MATERIAL_HANDOVER',
@@ -416,7 +416,7 @@ class ModulesTableSeeder extends Seeder
                 'description' => 'The warehouse hands over Material Request materials to production — stock is issued immediately as Materials at Production',
                 'route_name' => 'material-handover',
                 'icon' => 'fa fa-people-carry-box',
-                'group' => 'Produksi',
+                'group' => 'Production',
             ],
             [
                 'module_code' => 'MOD_PRODUCTION',
@@ -424,7 +424,7 @@ class ModulesTableSeeder extends Seeder
                 'description' => 'Assemble project Materials at Production into finished goods received into a warehouse of the same branch',
                 'route_name' => 'production',
                 'icon' => 'fa fa-industry',
-                'group' => 'Produksi',
+                'group' => 'Production',
             ],
             [
                 'module_code' => 'MOD_MATERIAL_RETURN',
@@ -432,12 +432,12 @@ class ModulesTableSeeder extends Seeder
                 'description' => 'Production returns unused leftover materials to the source warehouse as general stock',
                 'route_name' => 'material-return',
                 'icon' => 'fa fa-rotate-left',
-                'group' => 'Produksi',
+                'group' => 'Production',
             ],
             [
                 'module_code' => 'MOD_PROJECT_TRACKING',
                 'module_name' => 'Project Tracking',
-                'description' => 'Monitoring proses setiap project dalam 7 tahap — dari opportunity sampai penagihan — beserta peringatan',
+                'description' => 'Monitor each project through its stages — from opportunity to billing — with alerts',
                 'route_name' => 'project-tracking',
                 'icon' => 'fa fa-route',
                 'group' => 'Admin',

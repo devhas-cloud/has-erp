@@ -141,7 +141,7 @@ class UserManagementController extends Controller
         }
 
         return redirect()->route('user-management.index')
-            ->with('success', 'User berhasil ditambahkan.');
+            ->with('success', 'User added.');
     }
 
     public function show($id)
@@ -212,7 +212,7 @@ class UserManagementController extends Controller
         }
 
         return redirect()->route('user-management.index')
-            ->with('success', 'User berhasil diupdate.');
+            ->with('success', 'User updated.');
     }
 
     public function destroy($id)
@@ -221,6 +221,6 @@ class UserManagementController extends Controller
         $user->delete();
 
         return redirect()->route('user-management.index')
-            ->with('success', 'User berhasil dihapus.');
+            ->with('success', 'User deleted.');
     }
 }

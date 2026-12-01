@@ -234,7 +234,7 @@ class StockOpnameController extends Controller
                     if (! $item->isFound()) {
                         $stock = $stocks->get($item->stock_id);
                         if (! $stock) {
-                            throw new StockException('Baris stok item '.$item->sort_order.' tidak ditemukan.');
+                            throw new StockException('Stock line for item '.$item->sort_order.' not found.');
                         }
                         $diff = $item->difference();
                         if (abs($diff) >= Stock::EPSILON) {

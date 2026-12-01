@@ -7,13 +7,13 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">User Management</h1>
-        <p class="page-header-sub">Kelola data pengguna yang memiliki akses ke sistem</p>
+        <p class="page-header-sub">Manage users who have access to the system</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <a href="{{ route('user-management.create') }}" class="btn-accent">
             <i class="fa-solid fa-plus"></i>
-            <span>Tambah User</span>
+            <span>Add User</span>
         </a>
     </div>
     @endif
@@ -21,7 +21,7 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-users me-2" style="color:var(--accent)"></i>Daftar User</span>
+        <span><i class="fa-solid fa-users me-2" style="color:var(--accent)"></i>User List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="table-responsive">
@@ -29,13 +29,13 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>Nama Lengkap</th>
+                        <th>Full Name</th>
                         <th>Email</th>
-                        <th>Divisi</th>
+                        <th>Division</th>
                         <th>Role</th>
                         <th>Task Role</th>
-                        <th>Dibuat</th>
-                        <th class="text-center" style="width:140px">Aksi</th>
+                        <th>Created</th>
+                        <th class="text-center" style="width:140px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -94,12 +94,12 @@ function initUsersTable() {
                 render: function(data, type, row) {
                     var html = data ? data : '<span style="color:var(--text-muted)">—</span>';
                     if (row.salesperson) {
-                        html += ' <span class="status-badge" style="background:var(--success-soft);color:#065f46;font-size:10.5px" title="Dipantau di Dashboard Task Planner">'
+                        html += ' <span class="status-badge" style="background:var(--success-soft);color:#065f46;font-size:10.5px" title="Tracked on the Task Planner Dashboard">'
                             + '<i class="fa-solid fa-briefcase" style="font-size:9px"></i> Salesperson</span>';
                     }
                     if (row.intern) {
-                        html += ' <span class="status-badge" style="background:#fef3c7;color:#92400e;font-size:10.5px" title="Akun magang">'
-                            + '<i class="fa-solid fa-graduation-cap" style="font-size:9px"></i> Magang</span>';
+                        html += ' <span class="status-badge" style="background:#fef3c7;color:#92400e;font-size:10.5px" title="Intern account">'
+                            + '<i class="fa-solid fa-graduation-cap" style="font-size:9px"></i> Intern</span>';
                     }
                     if (row.branch_name) {
                         html += '<div style="font-size:11.5px;color:var(--text-muted)"><i class="fa-solid fa-code-branch" style="font-size:10px"></i> ' + $('<div>').text(row.branch_name).html() + '</div>';
@@ -143,7 +143,7 @@ function initUsersTable() {
                         html += '<a href="' + editUrl.replace('__ID__', row.id) + '" class="btn-icon" title="Edit"><i class="fa-solid fa-pen"></i></a>';
                     }
                     if (canDelete) {
-                        html += '<button type="button" class="btn-icon danger btn-delete-user" title="Hapus" data-id="' + row.id + '"><i class="fa-solid fa-trash-can"></i></button>';
+                        html += '<button type="button" class="btn-icon danger btn-delete-user" title="Delete" data-id="' + row.id + '"><i class="fa-solid fa-trash-can"></i></button>';
                     }
                     html += '</div>';
                     return html;
@@ -159,12 +159,12 @@ function initUsersTable() {
 $(document).on('click', '.btn-delete-user', function() {
     const id = $(this).data('id');
     Swal.fire({
-        title: 'Yakin?',
-        text: 'Data yang dihapus tidak dapat dikembalikan!',
+        title: 'Are you sure?',
+        text: 'Deleted data cannot be recovered!',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, hapus!',
-        cancelButtonText: 'Batal',
+        confirmButtonText: 'Yes, delete!',
+        cancelButtonText: 'Cancel',
         confirmButtonColor: '#ef4444',
         cancelButtonColor: '#64748b',
         reverseButtons: true,
@@ -178,11 +178,11 @@ $(document).on('click', '.btn-delete-user', function() {
                     _method: 'DELETE'
                 },
                 success: function(res) {
-                    toastr.success('User berhasil dihapus.');
+                    toastr.success('User deleted.');
                     if (usersTable) usersTable.ajax.reload(null, false);
                 },
                 error: function() {
-                    toastr.error('Gagal menghapus user.');
+                    toastr.error('Failed to delete the user.');
                 }
             });
         }

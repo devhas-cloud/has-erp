@@ -390,7 +390,7 @@
                                    id="username"
                                    name="username"
                                    value="{{ old('username') }}"
-                                   placeholder="Masukkan username"
+                                   placeholder="Enter username"
                                    required
                                    autofocus>
                         </div>
@@ -404,7 +404,7 @@
                                    class="form-control"
                                    id="password"
                                    name="password"
-                                   placeholder="Masukkan password"
+                                   placeholder="Enter password"
                                    required>
                             <button type="button" class="toggle-password" onclick="togglePassword()" aria-label="Toggle password visibility">
                                 <i class="fa-solid fa-eye" id="toggle-icon"></i>
@@ -414,7 +414,7 @@
 
                     <div class="mb-4 form-check">
                         <input type="checkbox" class="form-check-input" id="remember" name="remember">
-                        <label class="form-check-label" for="remember">Ingat saya</label>
+                        <label class="form-check-label" for="remember">Remember me</label>
                     </div>
 
                     <button type="submit" class="btn-accent" id="btn-login">
@@ -464,7 +464,7 @@
         document.getElementById('login-form').addEventListener('submit', function() {
             const btn = document.getElementById('btn-login');
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span><span>Memproses...</span>';
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span><span>Processing...</span>';
         });
     </script>
 </body>

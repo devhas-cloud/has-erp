@@ -84,22 +84,22 @@ class CheckAccessControl
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Anda tidak memiliki izin untuk melakukan aksi ini.',
+                    'message' => 'You do not have permission to perform this action.',
                 ], 403);
             }
 
-            return redirect()->back()->with('error', 'Anda tidak memiliki akses ke modul ini.');
+            return redirect()->back()->with('error', 'You do not have access to this module.');
         }
 
         if (! $hasAccess) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Anda tidak memiliki izin untuk melakukan aksi ini.',
+                    'message' => 'You do not have permission to perform this action.',
                 ], 403);
             }
 
-            return redirect()->back()->with('error', 'Anda tidak memiliki izin untuk melakukan aksi ini.');
+            return redirect()->back()->with('error', 'You do not have permission to perform this action.');
         }
 
         return $next($request);

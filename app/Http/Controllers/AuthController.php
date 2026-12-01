@@ -29,7 +29,7 @@ class AuthController extends Controller
         }
 
         throw ValidationException::withMessages([
-            'username' => ['Username atau password salah.'],
+            'username' => ['Incorrect username or password.'],
         ]);
     }
 

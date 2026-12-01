@@ -2444,16 +2444,16 @@
             <div class="sidebar-tools">
                 <div class="sidebar-search">
                     <i class="fa-solid fa-magnifying-glass sidebar-search-icon"></i>
-                    <input type="text" id="sidebarSearchInput" class="sidebar-search-input" placeholder="Cari modul..." autocomplete="off">
-                    <button type="button" class="sidebar-search-clear" id="sidebarSearchClear" aria-label="Bersihkan pencarian">
+                    <input type="text" id="sidebarSearchInput" class="sidebar-search-input" placeholder="Search modules..." autocomplete="off">
+                    <button type="button" class="sidebar-search-clear" id="sidebarSearchClear" aria-label="Clear search">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
                 <div class="sidebar-tools-row">
-                    <button type="button" class="sidebar-tool-btn" id="sidebarExpandAll" title="Buka semua group">
+                    <button type="button" class="sidebar-tool-btn" id="sidebarExpandAll" title="Expand all groups">
                         <i class="fa-solid fa-chevron-down"></i> Buka
                     </button>
-                    <button type="button" class="sidebar-tool-btn" id="sidebarCollapseAll" title="Tutup semua group (group aktif tetap terbuka)">
+                    <button type="button" class="sidebar-tool-btn" id="sidebarCollapseAll" title="Collapse all groups (the active group stays open)">
                         <i class="fa-solid fa-chevron-up"></i> Tutup
                     </button>
                 </div>
@@ -2496,7 +2496,7 @@
         </div>
 
         <div class="sidebar-footer">
-            <a href="{{ route('profile.edit') }}" class="sidebar-footer-info {{ request()->routeIs('profile.*') ? 'active' : '' }}" title="Profil Saya">
+            <a href="{{ route('profile.edit') }}" class="sidebar-footer-info {{ request()->routeIs('profile.*') ? 'active' : '' }}" title="My Profile">
                 <div class="sidebar-avatar">
                     @if (Auth::user()->avatar_url)
                         <img src="{{ Auth::user()->avatar_url }}" alt="">
@@ -2526,36 +2526,36 @@
         </div>
         <div class="topbar-right">
             <div class="notif-bell-wrapper">
-                <button class="topbar-btn" id="notif-bell" title="Notifikasi" aria-label="Notifications">
+                <button class="topbar-btn" id="notif-bell" title="Notifications" aria-label="Notifications">
                     <i class="fa-regular fa-bell"></i>
                 </button>
                 <span class="topbar-badge" id="notif-badge"></span>
                 <div class="notif-dropdown" id="notif-dropdown">
                     <div class="notif-header">
-                        <span>Notifikasi</span>
+                        <span>Notifications</span>
                         <div style="display:flex;align-items:center;gap:8px;">
-                            <button class="mark-all" onclick="event.stopPropagation();markAllRead()">Tandai semua dibaca</button>
-                            <button class="notif-close-btn" id="notifCloseBtn" aria-label="Tutup">
+                            <button class="mark-all" onclick="event.stopPropagation();markAllRead()">Mark all as read</button>
+                            <button class="notif-close-btn" id="notifCloseBtn" aria-label="Close">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
                     </div>
                     <div class="notif-list" id="notif-list">
-                        <div class="notif-empty">Memuat...</div>
+                        <div class="notif-empty">Loading...</div>
                     </div>
                     <div class="notif-footer">
                         <a href="{{ route('notifications.all') }}">
                             <i class="fa-regular fa-eye"></i>
-                            Lihat Semua Notifikasi
+                            View All Notifications
                         </a>
                     </div>
                 </div>
             </div>
-            <a href="{{ route('profile.edit') }}" class="topbar-btn" title="Pengaturan Profil" aria-label="Settings">
+            <a href="{{ route('profile.edit') }}" class="topbar-btn" title="Profile Settings" aria-label="Settings">
                 <i class="fa-solid fa-gear"></i>
             </a>
             <div class="topbar-divider"></div>
-            <a href="{{ route('profile.edit') }}" class="topbar-user" title="Profil Saya">
+            <a href="{{ route('profile.edit') }}" class="topbar-user" title="My Profile">
                 <div class="topbar-user-avatar">
                     @if (Auth::user()->avatar_url)
                         <img src="{{ Auth::user()->avatar_url }}" alt="">
@@ -2571,7 +2571,7 @@
             <div class="topbar-divider"></div>
             <form method="POST" action="{{ route('logout') }}" class="d-inline" id="logout-form">
                 @csrf
-                <button type="button" class="topbar-logout" id="btn-logout" title="Keluar">
+                <button type="button" class="topbar-logout" id="btn-logout" title="Log out">
                     <i class="fa-solid fa-arrow-right-from-bracket"></i>
                     <span>Logout</span>
                 </button>
@@ -2827,7 +2827,7 @@
                 var $list = $('#notif-list');
                 if (!res.data || res.data.length === 0) {
                     $list.html(
-                        '<div class="notif-empty"><i class="fa fa-bell-slash" style="font-size:24px;display:block;margin-bottom:8px;opacity:0.3"></i>Tidak ada notifikasi</div>'
+                        '<div class="notif-empty"><i class="fa fa-bell-slash" style="font-size:24px;display:block;margin-bottom:8px;opacity:0.3"></i>No notifications</div>'
                     );
                     return;
                 }
@@ -2842,7 +2842,7 @@
                     html += '<div class="notif-group-icon"><i class="fa ' + group.group_icon + '"></i></div>';
                     html += '<div class="notif-group-info">';
                     html += '<div class="notif-group-title">' + escapeHtml(group.group_title) + '</div>';
-                    html += '<div class="notif-group-meta">' + group.notifications.length + ' notifikasi · ' + group.latest_time + '</div>';
+                    html += '<div class="notif-group-meta">' + group.notifications.length + ' notification(s) · ' + group.latest_time + '</div>';
                     html += '</div></div>';
                     if (hasUnread) {
                         html += '<span class="notif-group-badge">' + group.unread_count + '</span>';
@@ -2865,7 +2865,7 @@
                         html += '<div class="notif-content">';
                         html += '<div class="notif-title">' + escapeHtml(n.title) + '</div>';
                         if (n.body) html += '<div class="notif-body">' + escapeHtml(n.body) + '</div>';
-                        html += '<div class="notif-time">' + (n.time || 'Baru saja') + '</div>';
+                        html += '<div class="notif-time">' + (n.time || 'Just now') + '</div>';
                         html += '</div></div>';
                     });
 
@@ -2875,7 +2875,7 @@
             }).fail(function(err) {
                 console.error('Error loading notifications:', err);
                 var $list = $('#notif-list');
-                $list.html('<div class="notif-empty">Error memuat notifikasi</div>');
+                $list.html('<div class="notif-empty">Failed to load notifications</div>');
             });
         }
 
@@ -2944,7 +2944,7 @@
                 }
             }).fail(function(err) {
                 console.error('Error marking notification as read:', err);
-                toastr.error('Error membaca notifikasi');
+                toastr.error('Failed to mark the notification as read');
             });
         }
 
@@ -3005,11 +3005,11 @@
         $('#btn-logout').on('click', function() {
             Swal.fire({
                 title: 'Logout?',
-                text: 'Anda akan keluar dari sistem.',
+                text: 'You will be logged out of the system.',
                 icon: 'question',
                 showCancelButton: true,
-                confirmButtonText: 'Ya, logout',
-                cancelButtonText: 'Batal',
+                confirmButtonText: 'Yes, log out',
+                cancelButtonText: 'Cancel',
                 confirmButtonColor: '#ef4444',
                 cancelButtonColor: '#64748b',
             }).then((result) => {
@@ -3021,12 +3021,12 @@
         $(document).on('click', '.btn-delete', function() {
             const form = $(this).closest('form');
             Swal.fire({
-                title: 'Yakin?',
-                text: 'Data yang dihapus tidak dapat dikembalikan!',
+                title: 'Are you sure?',
+                text: 'Deleted data cannot be recovered!',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: 'Ya, hapus!',
-                cancelButtonText: 'Batal',
+                confirmButtonText: 'Yes, delete!',
+                cancelButtonText: 'Cancel',
                 confirmButtonColor: '#ef4444',
                 cancelButtonColor: '#64748b',
                 reverseButtons: true,

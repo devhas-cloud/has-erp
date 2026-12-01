@@ -95,7 +95,7 @@ class NotificationController extends Controller
                 'group_title' => $groupTitle,
                 'group_icon' => $groupIcon,
                 'unread_count' => $unreadCount,
-                'latest_time' => $notifications->first()['time'] ?? 'Baru saja',
+                'latest_time' => $notifications->first()['time'] ?? 'Just now',
                 'notifications' => $notifications,
             ];
         });

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ERP - Tidak Ada Akses</title>
+    <title>ERP - No Access</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -94,16 +94,16 @@
 <body>
     <div class="card">
         <div class="icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-        <h1>Belum Ada Akses Modul</h1>
+        <h1>No Module Access Yet</h1>
         <p>
-            Akun <strong>{{ auth()->user()->display_name ?? '' }}</strong> belum memiliki akses baca (can_read)
-            ke modul manapun. Hubungi administrator untuk mengaktifkan akses modul pada akun ini.
+            The account <strong>{{ auth()->user()->display_name ?? '' }}</strong> does not have read access (can_read)
+            to any module yet. Contact an administrator to enable module access for this account.
         </p>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="btn-accent">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                <span>Keluar</span>
+                <span>Log out</span>
             </button>
         </form>
     </div>

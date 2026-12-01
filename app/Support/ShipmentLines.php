@@ -38,22 +38,22 @@ class ShipmentLines
         $totals = [];
 
         foreach (array_values($lines) as $i => $line) {
-            $label = 'Baris '.($i + 1);
+            $label = 'Line '.($i + 1);
             if (empty($line['stocks'])) {
-                throw new StockException($label.': pilih minimal satu barang dari stok.');
+                throw new StockException($label.': select at least one item from stock.');
             }
             foreach ($line['stocks'] as $pick) {
                 $stock = $stocks->get((int) $pick['stock_id']);
                 if (! $stock || ! $stock->is_open) {
-                    throw new StockException($label.': stok sudah tidak tersedia.');
+                    throw new StockException($label.': the stock is no longer available.');
                 }
                 $service->assertPosition($stock, $warehouseId, $projectId);
                 if (! $stock->canLeave()) {
-                    throw new StockException('Unit '.$service->label($stock).' belum punya SN. Lengkapi SN dulu sebelum dikirim.');
+                    throw new StockException('Unit '.$service->label($stock).' has no serial number yet. Complete the serial number before shipping.');
                 }
                 $qty = StockService::round((float) $pick['qty']);
                 if ($stock->isSerialized() && abs($qty - $stock->qty) >= Stock::EPSILON) {
-                    throw new StockException($service->label($stock).' adalah barang ber-SN dan harus dikirim utuh.');
+                    throw new StockException($service->label($stock).' is a serialized item and must be shipped whole.');
                 }
                 $totals[$stock->id] = ($totals[$stock->id] ?? 0) + $qty;
             }
@@ -63,7 +63,7 @@ class ShipmentLines
             $stock = $stocks->get($stockId);
             $available = StockService::available($stock, $exceptPackingListId);
             if ($total > $available + Stock::EPSILON) {
-                throw new StockException('Qty '.$service->label($stock).' ('.StockCost::qty($total).') melebihi sisa yang bisa dikirim ('.StockCost::qty($available).').');
+                throw new StockException('Qty '.$service->label($stock).' ('.StockCost::qty($total).') exceeds the quantity that can still be shipped ('.StockCost::qty($available).').');
             }
         }
 

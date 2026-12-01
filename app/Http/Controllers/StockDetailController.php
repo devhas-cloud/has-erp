@@ -114,7 +114,7 @@ class StockDetailController extends Controller
                 foreach ($rows as $id => $row) {
                     $stock = $stocks->get((int) $id);
                     if (! $stock) {
-                        throw new StockException('Baris stok #'.$id.' tidak ditemukan.');
+                        throw new StockException('Stock line #'.$id.' not found.');
                     }
                     if (array_key_exists('note', $row) && (string) $stock->note !== (string) ($row['note'] ?? '')) {
                         $stock->update(['note' => ($row['note'] ?? '') !== '' ? $row['note'] : null]);

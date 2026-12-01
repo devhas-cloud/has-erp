@@ -40,7 +40,7 @@ class ProfileTest extends TestCase
         $this->actingAs($user)
             ->get(route('profile.edit'))
             ->assertOk()
-            ->assertSee('Profil Saya')
+            ->assertSee('My Profile')
             ->assertSee($user->username);
     }
 

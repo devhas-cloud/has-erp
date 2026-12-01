@@ -174,7 +174,7 @@ class StockOutController extends Controller
                 foreach ($validated['picks'] as $pick) {
                     $stock = $stocks->get((int) $pick['stock_id']);
                     if (! $stock || (int) $stock->master_product_id !== (int) $item->master_product_id) {
-                        throw new StockException('Baris stok yang dipilih bukan produk '.($item->masterProduct?->code ?? 'item ini').'.');
+                        throw new StockException('The selected stock line is not product '.($item->masterProduct?->code ?? 'this item').'.');
                     }
                     $service->assertPosition($stock, (int) $validated['warehouse_id'], null);
 

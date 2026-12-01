@@ -29,7 +29,7 @@ class SidebarMenu
             ->pluck('sort_order', 'group_name');
 
         return $modules
-            ->groupBy(fn (Module $module) => $module->group ?: 'Lainnya')
+            ->groupBy(fn (Module $module) => $module->group ?: 'Other')
             ->sortBy(fn (Collection $group, string $name) => $groupOrder[$name] ?? PHP_INT_MAX)
             ->map(fn (Collection $group) => $group->values());
     }

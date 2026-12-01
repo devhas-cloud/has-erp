@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Profil Saya')
-@section('page-title', 'Profil Saya')
+@section('title', 'My Profile')
+@section('page-title', 'My Profile')
 
 @section('styles')
 <style>
@@ -94,8 +94,8 @@
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Profil Saya</h1>
-        <p class="page-header-sub">Kelola nama, foto, kontak, dan password akun Anda</p>
+        <h1 class="page-header-title">My Profile</h1>
+        <p class="page-header-sub">Manage your account name, photo, contact and password</p>
     </div>
 </div>
 
@@ -103,7 +103,7 @@
     <div class="col-lg-8">
         <div class="card-custom fade-in">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-user-pen me-2" style="color:var(--accent)"></i>Informasi Profil</span>
+                <span><i class="fa-solid fa-user-pen me-2" style="color:var(--accent)"></i>Profile Information</span>
             </div>
             <div class="card-body-custom">
                 <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" id="form-profile">
@@ -123,34 +123,34 @@
                             <div class="profile-photo-actions">
                                 <label for="inputPhoto" class="btn-ghost mb-0">
                                     <i class="fa-solid fa-camera"></i>
-                                    <span>{{ $user->avatar_url ? 'Ganti Foto' : 'Pilih Foto' }}</span>
+                                    <span>{{ $user->avatar_url ? 'Change Photo' : 'Choose Photo' }}</span>
                                 </label>
                                 @if ($user->avatar_url)
                                     <button type="button" class="btn-ghost danger" id="btnRemovePhoto">
                                         <i class="fa-solid fa-trash"></i>
-                                        <span>Hapus Foto</span>
+                                        <span>Remove Photo</span>
                                     </button>
                                 @endif
                             </div>
                             <input type="file" name="photo" id="inputPhoto" class="d-none @error('photo') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
-                            <div class="field-hint">JPG, PNG, atau WEBP. Maksimal 2 MB. Foto tersimpan setelah klik Simpan Perubahan.</div>
+                            <div class="field-hint">JPG, PNG or WEBP. Max 2 MB. The photo is saved after you click Save Changes.</div>
                             @error('photo') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                         </div>
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Nama Lengkap<span class="field-required">*</span></label>
-                            <input type="text" name="full_name" class="form-control @error('full_name') is-invalid @enderror" value="{{ old('full_name', $user->full_name) }}" placeholder="Nama lengkap Anda" required>
+                            <label class="form-label">Full Name<span class="field-required">*</span></label>
+                            <input type="text" name="full_name" class="form-control @error('full_name') is-invalid @enderror" value="{{ old('full_name', $user->full_name) }}" placeholder="Your full name" required>
                             @error('full_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Email<span class="field-required">*</span></label>
-                            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" placeholder="contoh@perusahaan.com" required>
+                            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" placeholder="name@company.com" required>
                             @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Nomor Telepon</label>
+                            <label class="form-label">Phone Number</label>
                             <input type="text" name="phone_number" class="form-control @error('phone_number') is-invalid @enderror" value="{{ old('phone_number', $user->phone_number) }}" placeholder="08xxxxxxxxxx">
                             @error('phone_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
@@ -159,7 +159,7 @@
                     <div class="form-actions">
                         <button type="submit" class="btn-accent">
                             <i class="fa-solid fa-floppy-disk"></i>
-                            <span>Simpan Perubahan</span>
+                            <span>Save Changes</span>
                         </button>
                     </div>
                 </form>
@@ -172,7 +172,7 @@
 
         <div class="card-custom fade-in stagger-1 mt-4" id="card-password">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-key me-2" style="color:var(--accent)"></i>Ubah Password</span>
+                <span><i class="fa-solid fa-key me-2" style="color:var(--accent)"></i>Change Password</span>
             </div>
             <div class="card-body-custom">
                 <form method="POST" action="{{ route('profile.password') }}">
@@ -180,9 +180,9 @@
 
                     <div class="row g-3">
                         <div class="col-md-12">
-                            <label class="form-label">Password Saat Ini<span class="field-required">*</span></label>
+                            <label class="form-label">Current Password<span class="field-required">*</span></label>
                             <div class="pw-wrapper">
-                                <input type="password" name="current_password" class="form-control @error('current_password', 'password') is-invalid @enderror" placeholder="Masukkan password saat ini" autocomplete="current-password" required>
+                                <input type="password" name="current_password" class="form-control @error('current_password', 'password') is-invalid @enderror" placeholder="Enter your current password" autocomplete="current-password" required>
                                 <button type="button" class="pw-toggle" aria-label="Toggle password">
                                     <i class="fa-solid fa-eye"></i>
                                 </button>
@@ -190,9 +190,9 @@
                             @error('current_password', 'password') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Password Baru<span class="field-required">*</span></label>
+                            <label class="form-label">New Password<span class="field-required">*</span></label>
                             <div class="pw-wrapper">
-                                <input type="password" name="password" class="form-control @error('password', 'password') is-invalid @enderror" placeholder="Minimal 6 karakter" autocomplete="new-password" minlength="6" required>
+                                <input type="password" name="password" class="form-control @error('password', 'password') is-invalid @enderror" placeholder="At least 6 characters" autocomplete="new-password" minlength="6" required>
                                 <button type="button" class="pw-toggle" aria-label="Toggle password">
                                     <i class="fa-solid fa-eye"></i>
                                 </button>
@@ -200,9 +200,9 @@
                             @error('password', 'password') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Konfirmasi Password Baru<span class="field-required">*</span></label>
+                            <label class="form-label">Confirm New Password<span class="field-required">*</span></label>
                             <div class="pw-wrapper">
-                                <input type="password" name="password_confirmation" class="form-control" placeholder="Ulangi password baru" autocomplete="new-password" minlength="6" required>
+                                <input type="password" name="password_confirmation" class="form-control" placeholder="Repeat the new password" autocomplete="new-password" minlength="6" required>
                                 <button type="button" class="pw-toggle" aria-label="Toggle password">
                                     <i class="fa-solid fa-eye"></i>
                                 </button>
@@ -213,7 +213,7 @@
                     <div class="form-actions">
                         <button type="submit" class="btn-accent">
                             <i class="fa-solid fa-lock"></i>
-                            <span>Ubah Password</span>
+                            <span>Change Password</span>
                         </button>
                     </div>
                 </form>
@@ -224,7 +224,7 @@
     <div class="col-lg-4">
         <div class="card-custom fade-in stagger-2">
             <div class="card-header-custom">
-                <span><i class="fa-solid fa-id-badge me-2" style="color:var(--accent)"></i>Informasi Akun</span>
+                <span><i class="fa-solid fa-id-badge me-2" style="color:var(--accent)"></i>Account Information</span>
             </div>
             <div class="card-body-custom">
                 <ul class="account-info">
@@ -237,7 +237,7 @@
                         <span class="account-info-value">{{ $user->role }}</span>
                     </li>
                     <li>
-                        <span class="account-info-label">Divisi</span>
+                        <span class="account-info-label">Division</span>
                         <span class="account-info-value">{{ $user->division?->division_name ?? '—' }}</span>
                     </li>
                     <li>
@@ -245,12 +245,12 @@
                         <span class="account-info-value">{{ $user->hierarchyRole?->role_name ?? '—' }}</span>
                     </li>
                     <li>
-                        <span class="account-info-label">Bergabung</span>
+                        <span class="account-info-label">Joined</span>
                         <span class="account-info-value">{{ $user->created_at?->format('d M Y') ?? '—' }}</span>
                     </li>
                 </ul>
                 <div class="field-hint" style="margin-top:14px">
-                    <i class="fa-solid fa-circle-info me-1"></i>Username, role, divisi, dan hak akses hanya dapat diubah oleh Admin.
+                    <i class="fa-solid fa-circle-info me-1"></i>Username, role, division and access rights can only be changed by an Admin.
                 </div>
             </div>
         </div>
@@ -266,18 +266,18 @@
         if (!file) return;
 
         if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) {
-            toastr.error('Foto harus berformat JPG, PNG, atau WEBP.');
+            toastr.error('The photo must be JPG, PNG or WEBP.');
             this.value = '';
             return;
         }
         if (file.size > 2 * 1024 * 1024) {
-            toastr.error('Ukuran foto maksimal 2 MB.');
+            toastr.error('Maximum photo size is 2 MB.');
             this.value = '';
             return;
         }
 
         var img = document.createElement('img');
-        img.alt = 'Foto profil';
+        img.alt = 'Profile photo';
         img.src = URL.createObjectURL(file);
         $('#photoPreview').empty().append(img);
     });
@@ -285,12 +285,12 @@
     // --- Remove photo ---
     $('#btnRemovePhoto').on('click', function() {
         Swal.fire({
-            title: 'Hapus foto profil?',
-            text: 'Avatar akan kembali menampilkan inisial nama Anda.',
+            title: 'Remove profile photo?',
+            text: 'The avatar will show your name initials again.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Ya, hapus',
-            cancelButtonText: 'Batal',
+            confirmButtonText: 'Yes, remove',
+            cancelButtonText: 'Cancel',
             confirmButtonColor: '#ef4444',
             cancelButtonColor: '#64748b',
             reverseButtons: true,

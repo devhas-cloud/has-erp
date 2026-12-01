@@ -267,7 +267,7 @@ class BranchTransferTest extends TestCase
         $this->actingAs($admin)->getJson(route('warehouse.data'))->assertOk()->assertJsonFragment(['branch_name' => 'Cabang Bandung']);
 
         // User: branch opsional.
-        $this->actingAs($admin)->get(route('user-management.create'))->assertOk()->assertSee('Semua branch');
+        $this->actingAs($admin)->get(route('user-management.create'))->assertOk()->assertSee('All branches');
         $this->actingAs($admin)->put(route('user-management.update', $this->sender->id), [
             'username' => 'jkt', 'full_name' => 'User Jakarta', 'email' => 'jkt@has.com', 'role' => 'User', 'branch_id' => $this->bandung->id,
         ])->assertRedirect();
@@ -276,6 +276,6 @@ class BranchTransferTest extends TestCase
             'username' => 'jkt', 'full_name' => 'User Jakarta', 'email' => 'jkt@has.com', 'role' => 'User', 'branch_id' => '',
         ])->assertRedirect();
         $this->assertNull($this->sender->fresh()->branch_id);
-        $this->actingAs($admin)->get(route('user-management.show', $this->sender->id))->assertOk()->assertSee('Semua branch');
+        $this->actingAs($admin)->get(route('user-management.show', $this->sender->id))->assertOk()->assertSee('All branches');
     }
 }

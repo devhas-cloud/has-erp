@@ -130,7 +130,7 @@ class AuthLandingTest extends TestCase
         // Halaman itu sendiri harus bisa dibuka langsung (tidak ikut memantul).
         $this->actingAs($user)->get(route('no-access'))
             ->assertOk()
-            ->assertSee('Belum Ada Akses Modul');
+            ->assertSee('No Module Access Yet');
 
         $this->actingAs($user)->get('/')->assertRedirect(route('no-access'));
     }

@@ -174,7 +174,7 @@ trait ConfigurationTemplateHandling
 
         return response()->json([
             'success' => true,
-            'message' => 'Template diduplikat menjadi "'.$copy->name.'".',
+            'message' => 'Template duplicated as "'.$copy->name.'".',
             'id' => $copy->id,
         ]);
     }
@@ -288,13 +288,13 @@ trait ConfigurationTemplateHandling
 
             return response()->json([
                 'success' => true,
-                'message' => 'Template berhasil dibuat.',
+                'message' => 'Template created.',
                 'id' => $template->id,
             ]);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menyimpan template: '.$e->getMessage(),
+                'message' => 'Failed to save the template: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -329,12 +329,12 @@ trait ConfigurationTemplateHandling
 
             return response()->json([
                 'success' => true,
-                'message' => 'Template berhasil diupdate.',
+                'message' => 'Template updated.',
             ]);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengupdate template: '.$e->getMessage(),
+                'message' => 'Failed to update the template: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -356,7 +356,7 @@ trait ConfigurationTemplateHandling
 
         return response()->json([
             'success' => true,
-            'message' => 'Template berhasil dihapus.',
+            'message' => 'Template deleted.',
         ]);
     }
 

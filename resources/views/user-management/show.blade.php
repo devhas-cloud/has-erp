@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Detail User')
-@section('page-title', 'Detail User')
+@section('title', 'User Details')
+@section('page-title', 'User Details')
 
 @section('styles')
 <style>
@@ -178,8 +178,8 @@
 
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Detail User</h1>
-        <p class="page-header-sub">Informasi pengguna dan hak akses yang dimiliki</p>
+        <h1 class="page-header-title">User Details</h1>
+        <p class="page-header-sub">User information and access rights</p>
     </div>
     <div class="page-header-actions">
         @if($canUpdate)
@@ -190,7 +190,7 @@
         @endif
         <a href="{{ route('user-management.index') }}" class="btn-ghost">
             <i class="fa-solid fa-arrow-left"></i>
-            <span>Kembali</span>
+            <span>Back</span>
         </a>
     </div>
 </div>
@@ -234,7 +234,7 @@
             <div class="detail-rows">
                 <div class="detail-row">
                     <div class="detail-icon"><i class="fa-solid fa-id-badge"></i></div>
-                    <div class="detail-label">Nama Lengkap</div>
+                    <div class="detail-label">Full Name</div>
                     <div class="detail-value">{{ $user->full_name ?: '—' }}</div>
                 </div>
                 <div class="detail-row">
@@ -249,13 +249,13 @@
                 </div>
                 <div class="detail-row">
                     <div class="detail-icon"><i class="fa-solid fa-building"></i></div>
-                    <div class="detail-label">Divisi</div>
+                    <div class="detail-label">Division</div>
                     <div class="detail-value">{{ $user->division?->division_name ?? '—' }}</div>
                 </div>
                 <div class="detail-row">
                     <div class="detail-icon"><i class="fa-solid fa-code-branch"></i></div>
                     <div class="detail-label">Branch</div>
-                    <div class="detail-value">{{ $user->branch?->name ?? 'Semua branch' }}</div>
+                    <div class="detail-value">{{ $user->branch?->name ?? 'All branches' }}</div>
                 </div>
                 <div class="detail-row">
                     <div class="detail-icon"><i class="fa-solid fa-shield-halved"></i></div>
@@ -275,20 +275,20 @@
                     <div class="detail-label">Salesperson</div>
                     <div class="detail-value">
                         @if ($user->salesperson)
-                            <span style="color:#059669;font-weight:700;">Ya</span>
+                            <span style="color:#059669;font-weight:700;">Yes</span>
                         @else
-                            <span style="color:var(--text-muted)">Tidak</span>
+                            <span style="color:var(--text-muted)">No</span>
                         @endif
                     </div>
                 </div>
                 <div class="detail-row">
                     <div class="detail-icon"><i class="fa-solid fa-graduation-cap"></i></div>
-                    <div class="detail-label">Magang</div>
+                    <div class="detail-label">Intern</div>
                     <div class="detail-value">
                         @if ($user->intern)
-                            <span style="color:#b45309;font-weight:700;">Ya</span>
+                            <span style="color:#b45309;font-weight:700;">Yes</span>
                         @else
-                            <span style="color:var(--text-muted)">Tidak</span>
+                            <span style="color:var(--text-muted)">No</span>
                         @endif
                     </div>
                 </div>
@@ -311,17 +311,17 @@
                 </div>
                 <div class="detail-row">
                     <div class="detail-icon"><i class="fa-solid fa-cube"></i></div>
-                    <div class="detail-label">Modul</div>
+                    <div class="detail-label">Modules</div>
                     <div class="detail-value"><span class="count" style="color:var(--accent);font-weight:800;">{{ $totalModules }}</span> modul</div>
                 </div>
                 <div class="detail-row">
                     <div class="detail-icon"><i class="fa-solid fa-calendar-plus"></i></div>
-                    <div class="detail-label">Dibuat</div>
+                    <div class="detail-label">Created</div>
                     <div class="detail-value" style="font-size:13px;">{{ $user->created_at->format('d M Y, H:i') }}</div>
                 </div>
                 <div class="detail-row">
                     <div class="detail-icon"><i class="fa-solid fa-calendar-pen"></i></div>
-                    <div class="detail-label">Diupdate</div>
+                    <div class="detail-label">Updated</div>
                     <div class="detail-value" style="font-size:13px;">{{ $user->updated_at->format('d M Y, H:i') }}</div>
                 </div>
             </div>
@@ -345,7 +345,7 @@
                         <table class="table ac-ro-table mb-0">
                             <thead>
                                 <tr>
-                                    <th>Modul</th>
+                                    <th>Module</th>
                                     <th style="width:60px">Create</th>
                                     <th style="width:60px">Read</th>
                                     <th style="width:60px">Update</th>
@@ -373,7 +373,7 @@
                 @empty
                 <div class="empty-state">
                     <i class="fa-solid fa-shield-halved"></i>
-                    <p>Tidak ada access control.</p>
+                    <p>No access control.</p>
                 </div>
                 @endforelse
             </div>
