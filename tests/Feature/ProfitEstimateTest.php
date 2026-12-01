@@ -586,7 +586,7 @@ class ProfitEstimateTest extends TestCase
 
         $this->actingAs($this->admin)->get(route('quotation.show', $quotation->id))
             ->assertOk()
-            ->assertSee('Buat Estimasi PL');
+            ->assertSee('New Profit Estimate');
 
         ProfitEstimate::create([
             'quotation_id' => $quotation->id,
@@ -596,7 +596,7 @@ class ProfitEstimateTest extends TestCase
 
         $this->actingAs($this->admin)->get(route('quotation.show', $quotation->id))
             ->assertOk()
-            ->assertSee('Estimasi PL')
-            ->assertDontSee('Buat Estimasi PL');
+            ->assertSee('Profit Estimate')
+            ->assertDontSee('New Profit Estimate');
     }
 }

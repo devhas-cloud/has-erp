@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Quotation '.($quotation->opportunity->opportunity_name ?? ''))
-@section('page-title', 'Detail Quotation')
+@section('title', 'Quotation Details '.($quotation->opportunity->opportunity_name ?? ''))
+@section('page-title', 'Quotation Details')
 
 @section('styles')
 <style>
@@ -279,7 +279,7 @@
     </div>
     <div class="page-header-actions">
         <a href="{{ route('quotation.index') }}" class="btn btn-secondary btn-sm">
-            <i class="fa fa-arrow-left me-1"></i> Kembali
+            <i class="fa fa-arrow-left me-1"></i> Back
         </a>
         <a href="{{ route('quotation.pdf', $quotation->id) }}" target="_blank" class="btn-accent">
             <i class="fa fa-file-pdf me-1"></i> <span>View PDF</span>
@@ -287,14 +287,14 @@
         @if(!empty($canViewProfitEstimate))
             @if($quotation->profitEstimate)
                 <a href="{{ route('profit-estimate.show', $quotation->profitEstimate->id) }}" class="btn btn-secondary btn-sm">
-                    <i class="fa fa-chart-line me-1"></i> Estimasi PL
+                    <i class="fa fa-chart-line me-1"></i> Profit Estimate
                     @if($quotation->profitEstimate->is_outdated)
                         <span class="badge" style="background:#fef3c7;color:#92400e;font-size:10px">Outdated</span>
                     @endif
                 </a>
             @elseif(!in_array($quotation->status, ['rejected', 'archived']))
                 <a href="{{ route('profit-estimate.create', ['quotation_id' => $quotation->id]) }}" class="btn btn-secondary btn-sm">
-                    <i class="fa fa-chart-line me-1"></i> Buat Estimasi PL
+                    <i class="fa fa-chart-line me-1"></i> New Profit Estimate
                 </a>
             @endif
         @endif
@@ -327,13 +327,13 @@
         @endif
     </div>
     <div class="spacer"></div>
-    <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:11px">Versi {{ $quotation->version }}</span>
+    <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:11px">Version {{ $quotation->version }}</span>
     <button type="button" class="btn btn-sm btn-soft" style="font-size:12px" onclick="openQtTrack()">
-        <i class="fa fa-clock-rotate-left me-1"></i> Riwayat
+        <i class="fa fa-clock-rotate-left me-1"></i> History
     </button>
     <span>{!! $quotation->statusBadgeHtml() !!}</span>
     @if($quotation->status === 'approved' && $quotation->isLocked())
-        <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:11px"><i class="fa fa-lock me-1"></i>Terkunci</span>
+        <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:11px"><i class="fa fa-lock me-1"></i>Locked</span>
     @elseif($quotation->status === 'approved')
         <span class="badge" style="background:#fef3c7;color:#92400e;font-size:11px"><i class="fa fa-lock-open me-1"></i>Unlocked</span>
     @endif
@@ -349,7 +349,7 @@
         <i class="fa fa-paper-plane me-1"></i> Submit Approval
     </button>
     <button type="button" class="btn btn-danger btn-sm" onclick="deleteQuotation()">
-        <i class="fa fa-trash me-1"></i> Hapus
+        <i class="fa fa-trash me-1"></i> Delete
     </button>
 </div>
 @endif
@@ -369,13 +369,13 @@
     @if($quotation->isLocked() && $canApprove)
     <div class="qt-action-bar justify-content-end">
         <button type="button" class="btn btn-warning btn-sm" onclick="unlockQuotation()">
-            <i class="fa fa-lock-open me-1"></i> Buka Kunci
+            <i class="fa fa-lock-open me-1"></i> Unlock
         </button>
     </div>
     @elseif(! $quotation->isLocked() && ($canCreate || $canUpdate || auth()->user()->role === 'Admin'))
     <div class="qt-action-bar justify-content-end">
         <button type="button" class="btn btn-primary btn-sm" onclick="reviseQuotation()">
-            <i class="fa fa-copy me-1"></i> Buat Revisi
+            <i class="fa fa-copy me-1"></i> Create Revision
         </button>
     </div>
     @endif
@@ -384,7 +384,7 @@
 @if(in_array($quotation->status, [\App\Models\Quotation::STATUS_APPROVED, \App\Models\Quotation::STATUS_FINISH], true) && \App\Support\ModuleAccess::for()->module('MOD_PROJECT')->canCreate())
 <div class="qt-action-bar justify-content-end">
     <a href="{{ route('project.create', ['quotation_id' => $quotation->id]) }}" class="btn btn-primary btn-sm">
-        <i class="fa fa-diagram-project me-1"></i> Buat Project
+        <i class="fa fa-diagram-project me-1"></i> Create Project
     </a>
 </div>
 @endif
@@ -393,15 +393,15 @@
 <div class="qt-action-bar" style="border-color:#bbf7d0;background:#f0fdf4;">
     <i class="fa fa-file-pdf" style="color:#b91c1c"></i>
     <div>
-        <div style="font-weight:600;font-size:13px;color:#166534">Dokumen PO</div>
+        <div style="font-weight:600;font-size:13px;color:#166534">PO Document</div>
         <div style="font-size:12px;color:var(--text-muted)">
-            {{ $quotation->po_document_name }} — diupload oleh {{ $quotation->poUploader?->display_name ?? '—' }}
-            pada {{ $quotation->po_uploaded_at?->format('d/m/Y H:i') }}
+            {{ $quotation->po_document_name }} — uploaded by {{ $quotation->poUploader?->display_name ?? '—' }}
+            on {{ $quotation->po_uploaded_at?->format('d/m/Y H:i') }}
         </div>
     </div>
     <div class="spacer"></div>
     <a href="{{ route('quotation.view-po', $quotation->id) }}" target="_blank" class="btn btn-sm btn-soft">
-        <i class="fa fa-eye me-1"></i> Lihat PO
+        <i class="fa fa-eye me-1"></i> View PO
     </a>
 </div>
 @endif
@@ -409,7 +409,7 @@
 @if($quotation->status === 'rejected' && ($canCreate || $canUpdate || auth()->user()->role === 'Admin'))
 <div class="qt-action-bar justify-content-end">
     <button type="button" class="btn btn-primary btn-sm" onclick="reviseQuotation()">
-        <i class="fa fa-copy me-1"></i> Buat Revisi
+        <i class="fa fa-copy me-1"></i> Create Revision
     </button>
 </div>
 @endif
@@ -418,11 +418,11 @@
 <div class="qt-action-bar" style="border-color:#fecaca;background:#fef2f2;">
     <i class="fa fa-circle-exclamation" style="color:#b91c1c"></i>
     <div>
-        <div style="font-weight:600;font-size:13px;color:#7f1d1d">Alasan Penolakan</div>
+        <div style="font-weight:600;font-size:13px;color:#7f1d1d">Rejection Reason</div>
         <div style="font-size:13px;color:#7f1d1d">{{ $quotation->approval_note }}</div>
         @if(auth()->id() === $quotation->created_by)
         <div style="font-size:12px;color:#92400e;margin-top:2px">
-            <i class="fa fa-info-circle me-1"></i>Silakan revisi untuk di-submit ulang.
+            <i class="fa fa-info-circle me-1"></i>Please revise it and resubmit.
         </div>
         @endif
     </div>
@@ -433,7 +433,7 @@
     <div class="card-header-custom quotation-info-header">
         <span>
             <i class="fa-solid fa-file-invoice me-2" style="color:var(--accent)"></i>
-            Informasi Quotation
+            Quotation Information
             {!! $quotation->statusBadgeHtml() !!}
         </span>
     </div>
@@ -443,7 +443,7 @@
 
             {{-- Nomor Quotation --}}
             <div class="info-item">
-                <div class="info-label">Nomor Quotation</div>
+                <div class="info-label">Quotation No.</div>
                 <div class="info-value">
                     <strong>{{ $quotation->quotation_number ?? '—' }}</strong>
                 </div>
@@ -451,7 +451,7 @@
 
             {{-- Tanggal --}}
             <div class="info-item">
-                <div class="info-label">Tanggal</div>
+                <div class="info-label">Date</div>
                 <div class="info-value">
                     {{ $quotation->date?->format('d/m/Y') ?? '—' }}
                 </div>
@@ -459,7 +459,7 @@
 
             {{-- Sumber Configuration --}}
             <div class="info-item">
-                <div class="info-label">Sumber Configuration</div>
+                <div class="info-label">Source Configuration</div>
                 <div class="info-value">
                     @if($quotation->configurations->isNotEmpty())
                         <span>
@@ -508,7 +508,7 @@
 
             {{-- Portabilitas --}}
             <div class="info-item">
-                <div class="info-label">Portabilitas</div>
+                <div class="info-label">Portability</div>
                 <div class="info-value">
                     {{ ($quotation->is_portable ?? false) ? 'Portable' : 'Non-Portable' }}
                 </div>
@@ -532,7 +532,7 @@
 
             {{-- Telp --}}
             <div class="info-item">
-                <div class="info-label">Telp</div>
+                <div class="info-label">Phone</div>
                 <div class="info-value">
                     {{ $quotation->attn_phone ?? '—' }}
                 </div>
@@ -556,7 +556,7 @@
 
             {{-- Dibuat Oleh --}}
             <div class="info-item">
-                <div class="info-label">Dibuat Oleh</div>
+                <div class="info-label">Created By</div>
                 <div class="info-value">
                     {{ $quotation->creator?->display_name ?? '—' }}
                 </div>
@@ -564,7 +564,7 @@
 
             {{-- Judul --}}
             <div class="info-item info-item-full">
-                <div class="info-label">Judul</div>
+                <div class="info-label">Title</div>
                 <div class="info-value info-note">
                     @php $judul = $quotation->parameter_note; @endphp
                     {!! $judul ? \App\Models\Quotation::renderDescription($judul) : '—' !!}
@@ -597,13 +597,13 @@
 
             {{-- Revisi --}}
             <div class="info-item">
-                <div class="info-label">Revisi</div>
+                <div class="info-label">Revision</div>
                 <div class="info-value revision-value">
-                    <span>Versi {{ $quotation->version }}</span>
+                    <span>Version {{ $quotation->version }}</span>
 
                     @if($quotation->is_current)
                         <span class="active-version-badge">
-                            AKTIF
+                            CURRENT
                         </span>
                     @endif
                 </div>
@@ -636,12 +636,12 @@
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#qt-show-costs" type="button" role="tab">
-                        Biaya
+                        Costs
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#qt-show-notes" type="button" role="tab">
-                        Catatan
+                        Notes
                     </button>
                 </li>
             @endif
@@ -654,7 +654,7 @@
                             <tr>
                                 <th style="width:45px">No</th>
                                 <th style="width:120px">Part No</th>
-                                <th>Deskripsi</th>
+                                <th>Description</th>
                                 <th style="width:80px" class="text-center">Qty</th>
                                 <th style="width:140px" class="text-end">Unit Price</th>
                                 <th style="width:150px" class="text-end">Amount</th>
@@ -681,7 +681,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center" style="color:var(--text-muted);padding:16px">Tidak ada item.</td>
+                                    <td colspan="6" class="text-center" style="color:var(--text-muted);padding:16px">No items.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -692,7 +692,7 @@
                 @php $configItems = $quotation->configItems; @endphp
                 @if($configItems->isNotEmpty())
                     @php
-                        $groups = $configItems->groupBy(fn ($it) => $it->category ?: 'Lainnya');
+                        $groups = $configItems->groupBy(fn ($it) => $it->category ?: 'Other');
                         $symbols = $currencySymbols ?? [];
                         $configGrandTotal = 0;
                     @endphp
@@ -705,10 +705,10 @@
                                     <tr>
                                         <th style="width:45px">No</th>
                                         <th style="width:150px">Part Number</th>
-                                        <th>Deskripsi</th>
+                                        <th>Description</th>
                                         <th style="width:80px" class="text-center">Qty</th>
-                                        <th style="width:170px" class="text-end">Harga</th>
-                                        <th style="width:140px" class="text-end">Rp Satuan</th>
+                                        <th style="width:170px" class="text-end">Price</th>
+                                        <th style="width:140px" class="text-end">Unit Price (Rp)</th>
                                         <th style="width:150px" class="text-end">Amount</th>
                                     </tr>
                                 </thead>
@@ -754,13 +754,13 @@
                         </table>
                     </div>
                 @else
-                    <div class="text-center" style="color:var(--text-muted);padding:16px">Belum ada list configuration.</div>
+                    <div class="text-center" style="color:var(--text-muted);padding:16px">No configuration list yet.</div>
                 @endif
             </div>
             <div class="tab-pane fade" id="qt-show-costs" role="tabpanel">
                 <div class="d-flex justify-content-end mb-2">
                     <a href="{{ route('quotation.pdf-cost', $quotation->id) }}" target="_blank" class="btn btn-sm btn-soft">
-                        <i class="fa fa-file-pdf me-1"></i> View PDF Biaya
+                        <i class="fa fa-file-pdf me-1"></i> View Cost PDF
                     </a>
                 </div>
                 <div class="table-responsive">
@@ -773,9 +773,9 @@
                         <thead>
                             <tr>
                                 <th style="width:45px">No</th>
-                                <th>Deskripsi</th>
+                                <th>Description</th>
                                 <th style="width:100px" class="text-center">Qty</th>
-                                <th style="width:140px" class="text-end">Harga</th>
+                                <th style="width:140px" class="text-end">Price</th>
                                 <th style="width:150px" class="text-end">Amount</th>
                             </tr>
                         </thead>
@@ -799,7 +799,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center" style="color:var(--text-muted);padding:16px">Belum ada biaya.</td>
+                                    <td colspan="5" class="text-center" style="color:var(--text-muted);padding:16px">No costs yet.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -811,14 +811,14 @@
                 <div class="d-flex justify-content-end mt-2">
                     <table class="table table-custom align-middle mb-0" style="max-width:340px">
                         <tr>
-                            <td class="text-end fw-bold">Total Price Biaya</td>
+                            <td class="text-end fw-bold">Total Cost</td>
                             <td class="text-end fw-bold">{{ \App\Models\Quotation::formatMoney($costTotal) }}</td>
                         </tr>
                     </table>
                 </div>
                 @if($quotation->cost_notes)
                     <div class="mt-3 p-3" style="background:var(--bg);border:1px solid var(--card-border);border-radius:8px">
-                        <strong style="font-size:13px">Catatan Biaya</strong>
+                        <strong style="font-size:13px">Cost Notes</strong>
                         <div style="font-size:13px;white-space:pre-line;margin-top:4px">{!! e($quotation->cost_notes) !!}</div>
                     </div>
                 @endif
@@ -827,7 +827,7 @@
                 <div class="d-flex justify-content-end" style="padding:10px 14px 0">
                     @if($canUpdate)
                     <button type="button" class="btn btn-sm btn-soft" onclick="openQtNotesModal()">
-                        <i class="fa fa-pen me-1"></i> Edit Catatan
+                        <i class="fa fa-pen me-1"></i> Edit Notes
                     </button>
                     @endif
                 </div>
@@ -835,7 +835,7 @@
                     @if($quotation->notes)
                         {!! nl2br(e($quotation->notes)) !!}
                     @else
-                        <span style="color:var(--text-muted)">Belum ada catatan.</span>
+                        <span style="color:var(--text-muted)">No notes yet.</span>
                     @endif
                 </div>
             </div>
@@ -845,7 +845,7 @@
 
 <div class="card-custom fade-in mb-3" id="qt-show-price-summary">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-calculator me-2" style="color:var(--accent)"></i>Ringkasan Harga</span>
+        <span><i class="fa-solid fa-calculator me-2" style="color:var(--accent)"></i>Price Summary</span>
     </div>
     <div class="card-body-custom">
         <div class="row">
@@ -865,20 +865,20 @@
                             </tr>
                             @if($quotation->discount_amount > 0)
                             <tr>
-                                <td>Diskon</td>
+                                <td>Discount</td>
                                 <td class="text-end">({{ \App\Models\Quotation::formatMoney($quotation->discount_amount) }})</td>
                             </tr>
                             @endif
                             <tr>
-                                <td>Netto</td>
+                                <td>Net</td>
                                 <td class="text-end">{{ \App\Models\Quotation::formatMoney($quotation->netto) }}</td>
                             </tr>
                             <tr>
-                                <td>DPP Pajak</td>
+                                <td>Tax Base (DPP)</td>
                                 <td class="text-end">{{ \App\Models\Quotation::formatMoney($quotation->dpp) }}</td>
                             </tr>
                             <tr>
-                                <td>PPN @if($quotation->ppn_percent)({{ $quotation->ppn_percent }}%)@endif</td>
+                                <td>VAT (PPN) @if($quotation->ppn_percent)({{ $quotation->ppn_percent }}%)@endif</td>
                                 <td class="text-end">{{ \App\Models\Quotation::formatMoney($quotation->ppn) }}</td>
                             </tr>
                             <tr style="background:var(--accent-soft)">
@@ -911,20 +911,20 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Edit Catatan</h6>
+                <h6 class="modal-title">Edit Notes</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-2">
-                    <label class="form-label">Catatan Quotation</label>
+                    <label class="form-label">Quotation Notes</label>
                     <textarea id="qt-notes-input" class="form-control" rows="8"
-                        placeholder="Tulis catatan quotation..."></textarea>
+                        placeholder="Write quotation notes..."></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary btn-sm" id="btn-save-qt-notes">
-                    <i class="fa fa-save me-1"></i> Simpan
+                    <i class="fa fa-save me-1"></i> Save
                 </button>
             </div>
         </div>
@@ -935,17 +935,17 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Tolak Quotation</h6>
+                <h6 class="modal-title">Reject Quotation</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-2">
-                    <label class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
-                    <textarea id="qt-reject-note" class="form-control" rows="3" placeholder="Wajib diisi alasan penolakan"></textarea>
+                    <label class="form-label">Rejection Reason <span class="text-danger">*</span></label>
+                    <textarea id="qt-reject-note" class="form-control" rows="3" placeholder="A rejection reason is required"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-danger btn-sm" id="btn-reject-qt">
                     <i class="fa fa-xmark me-1"></i> Tolak
                 </button>
@@ -958,7 +958,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2" style="color:var(--accent)"></i>Riwayat Versi</h6>
+                <h6 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2" style="color:var(--accent)"></i>Version History</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -966,17 +966,17 @@
                     <table class="table table-custom align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Versi</th>
+                                <th>Version</th>
                                 <th>Status</th>
-                                <th>Tanggal</th>
+                                <th>Date</th>
                                 <th>Item</th>
-                                <th>Dibuat Oleh</th>
-                                <th class="text-center">Aksi</th>
+                                <th>Created By</th>
+                                <th class="text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="qt-track-body">
                             <tr>
-                                <td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Memuat...</td>
+                                <td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -1033,7 +1033,7 @@ function openQtNotesModal() {
 $(document).on('click', '#btn-save-qt-notes', function() {
     var notes = $('#qt-notes-input').val() || '';
     var $btn = $(this);
-    $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Menyimpan...');
+    $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
 
     $.ajax({
         url: quotationNotesUrl.replace('__ID__', qtId),
@@ -1044,32 +1044,32 @@ $(document).on('click', '#btn-save-qt-notes', function() {
         var clean = res.notes || '';
         initialQtNotes = clean;
         var view = $('#qt-notes-view');
-        view.html(clean ? escapeHtmlNotes(clean).replace(/\n/g, '<br>') : '<span style="color:var(--text-muted)">Belum ada catatan.</span>');
-        toastr.success(res.message || 'Catatan berhasil diperbarui.');
+        view.html(clean ? escapeHtmlNotes(clean).replace(/\n/g, '<br>') : '<span style="color:var(--text-muted)">No notes yet.</span>');
+        toastr.success(res.message || 'Notes updated.');
         qtNotesModalInstance.hide();
     }).fail(function(xhr) {
-        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menyimpan catatan.');
+        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to save the notes.');
     }).always(function() {
-        $btn.prop('disabled', false).html('<i class="fa fa-save me-1"></i> Simpan');
+        $btn.prop('disabled', false).html('<i class="fa fa-save me-1"></i> Save');
     });
 });
 
 function submitQuotation() {
     Swal.fire({
         title: 'Submit Approval?',
-        text: 'Quotation akan dikirim untuk approval. Setelah di-submit tidak bisa diedit.',
+        text: 'The quotation will be submitted for approval. It cannot be edited after submission.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Submit',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Submit',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post(quotationSubmitUrl.replace('__ID__', qtId), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Quotation dikirim untuk approval.');
+                toastr.success(res.message || 'Quotation submitted for approval.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal submit.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to submit.');
             });
     });
 }
@@ -1077,19 +1077,19 @@ function submitQuotation() {
 function approveQuotation() {
     Swal.fire({
         title: 'Approve Quotation?',
-        text: 'Anda yakin menyetujui quotation ini?',
+        text: 'Are you sure you want to approve this quotation?',
         icon: 'success',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Approve',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Approve',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post(quotationApproveUrl.replace('__ID__', qtId), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Quotation disetujui.');
+                toastr.success(res.message || 'Quotation approved.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal approve.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to approve.');
             });
     });
 }
@@ -1105,7 +1105,7 @@ function openQtReject() {
 $(document).on('click', '#btn-reject-qt', function() {
     var note = $('#qt-reject-note').val().trim();
     if (!note) {
-        toastr.error('Alasan penolakan wajib diisi.');
+        toastr.error('A rejection reason is required.');
         return;
     }
     $('#btn-reject-qt').prop('disabled', true);
@@ -1114,11 +1114,11 @@ $(document).on('click', '#btn-reject-qt', function() {
         method: 'POST',
         data: { _token: '{{ csrf_token() }}', approval_note: note }
     }).done(function(res) {
-        toastr.success(res.message || 'Quotation ditolak.');
+        toastr.success(res.message || 'Quotation rejected.');
         qtRejectModalInstance.hide();
         setTimeout(function() { window.location.reload(); }, 800);
     }).fail(function(xhr) {
-        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menolak.');
+        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to reject.');
     }).always(function() {
         $('#btn-reject-qt').prop('disabled', false);
     });
@@ -1126,58 +1126,58 @@ $(document).on('click', '#btn-reject-qt', function() {
 
 function unlockQuotation() {
     Swal.fire({
-        title: 'Buka Kunci?',
-        text: 'Quotation dapat direvisi setelah kunci dibuka.',
+        title: 'Unlock?',
+        text: 'The quotation can be revised once it is unlocked.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Buka Kunci',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Unlock',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post(quotationUnlockUrl.replace('__ID__', qtId), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Kunci dibuka.');
+                toastr.success(res.message || 'Unlocked.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal membuka kunci.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to unlock.');
             });
     });
 }
 
 function reviseQuotation() {
     Swal.fire({
-        title: 'Buat Revisi?',
-        text: 'Header & detail akan disalin menjadi versi baru (Draft). Versi lama tetap sebagai riwayat.',
+        title: 'Create revision?',
+        text: 'The header & details will be copied into a new version (Draft). The old version is kept as history.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Buat Revisi',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Create Revision',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post(quotationReviseUrl.replace('__ID__', qtId), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Revisi dibuat.');
+                toastr.success(res.message || 'Revision created.');
                 setTimeout(function() {
                     window.location.href = quotationEditUrl.replace('__ID__', res.id);
                 }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal membuat revisi.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to create the revision.');
             });
     });
 }
 
 function openQtTrack() {
-    $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Memuat...</td></tr>');
+    $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Loading...</td></tr>');
     $.get(quotationVersionsUrl.replace('__ID__', qtId), function(res) {
         var versions = res.versions || [];
         if (versions.length === 0) {
-            $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-inbox"></i>Belum ada riwayat versi.</td></tr>');
+            $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-inbox"></i>No version history yet.</td></tr>');
         } else {
             var html = '';
             versions.forEach(function(v) {
-                var current = v.is_current ? ' <span class="badge" style="background:var(--accent);color:#fff;font-size:10px">AKTIF</span>' : '';
+                var current = v.is_current ? ' <span class="badge" style="background:var(--accent);color:#fff;font-size:10px">CURRENT</span>' : '';
                 html += '<tr>';
-                html += '<td><strong>Versi ' + v.version + '</strong>' + current + '</td>';
+                html += '<td><strong>Version ' + v.version + '</strong>' + current + '</td>';
                 html += '<td>' + v.status_badge + '</td>';
                 html += '<td>' + v.date + '</td>';
                 html += '<td class="text-center">' + v.item_count + '</td>';
@@ -1188,7 +1188,7 @@ function openQtTrack() {
             $('#qt-track-body').html(html);
         }
     }).fail(function() {
-        $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-triangle-exclamation"></i>Gagal memuat riwayat.</td></tr>');
+        $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-triangle-exclamation"></i>Failed to load history.</td></tr>');
     });
 
     if (!qtTrackModalInstance) {
@@ -1199,12 +1199,12 @@ function openQtTrack() {
 
 function deleteQuotation() {
     Swal.fire({
-        title: 'Hapus Quotation?',
-        text: 'Quotation #' + qtId + ' akan dihapus permanen.',
+        title: 'Delete quotation?',
+        text: 'Quotation #' + qtId + ' will be permanently deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.ajax({
@@ -1212,10 +1212,10 @@ function deleteQuotation() {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
         }).done(function(res) {
-            toastr.success(res.message || 'Quotation dihapus.');
+            toastr.success(res.message || 'Quotation deleted.');
             setTimeout(function() { window.location.replace('{{ route("quotation.index") }}'); }, 800);
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete.');
         });
     });
 }

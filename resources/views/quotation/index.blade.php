@@ -109,13 +109,13 @@
 <div class="page-header">
     <div>
         <h1 class="page-header-title">Quotation</h1>
-        <p class="page-header-sub">Dokumen quotation resmi yang dibuat dari quote configuration yang sudah disetujui</p>
+        <p class="page-header-sub">Official quotation documents created from approved quote configurations</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
         <a href="{{ route('quotation.create') }}" class="btn-accent">
             <i class="fa fa-plus"></i>
-            <span>Buat Quotation</span>
+            <span>New Quotation</span>
         </a>
     </div>
     @endif
@@ -123,27 +123,27 @@
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-file-invoice me-2" style="color:var(--accent)"></i>Daftar Quotation</span>
+        <span><i class="fa-solid fa-file-invoice me-2" style="color:var(--accent)"></i>Quotation List</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="qt-toolbar">
             <div class="qt-toolbar-main">
                 <div class="qt-toolbar-filters">
                     <div class="qt-toolbar-group">
-                        <span class="qt-toolbar-label"><i class="fa fa-calendar-days"></i>Tanggal</span>
+                        <span class="qt-toolbar-label"><i class="fa fa-calendar-days"></i>Date</span>
                         <div class="qt-toolbar-controls">
-                            <div class="qt-chips" role="group" aria-label="Rentang tanggal quotation">
-                                <button type="button" class="qt-chip" data-preset="q1" title="Januari – Maret">Q1</button>
-                                <button type="button" class="qt-chip" data-preset="q2" title="April – Juni">Q2</button>
-                                <button type="button" class="qt-chip" data-preset="q3" title="Juli – September">Q3</button>
-                                <button type="button" class="qt-chip" data-preset="q4" title="Oktober – Desember">Q4</button>
-                                <button type="button" class="qt-chip" data-preset="year" title="Januari – Desember">Setahun</button>
-                                <button type="button" class="qt-chip" data-preset="all" title="Tanpa filter tanggal">Semua</button>
+                            <div class="qt-chips" role="group" aria-label="Quotation date range">
+                                <button type="button" class="qt-chip" data-preset="q1" title="January – March">Q1</button>
+                                <button type="button" class="qt-chip" data-preset="q2" title="April – June">Q2</button>
+                                <button type="button" class="qt-chip" data-preset="q3" title="July – September">Q3</button>
+                                <button type="button" class="qt-chip" data-preset="q4" title="October – December">Q4</button>
+                                <button type="button" class="qt-chip" data-preset="year" title="January – December">Full Year</button>
+                                <button type="button" class="qt-chip" data-preset="all" title="No date filter">All</button>
                             </div>
                             <div class="qt-range" id="qt-range">
-                                <input type="date" id="filter-date-from" class="form-control" aria-label="Tanggal dari" title="Dari tanggal">
+                                <input type="date" id="filter-date-from" class="form-control" aria-label="From date" title="From date">
                                 <span class="qt-range-sep">–</span>
-                                <input type="date" id="filter-date-to" class="form-control" aria-label="Tanggal sampai" title="Sampai tanggal">
+                                <input type="date" id="filter-date-to" class="form-control" aria-label="To date" title="To date">
                             </div>
                         </div>
                     </div>
@@ -151,7 +151,7 @@
                 <div class="qt-toolbar-group qt-select-filter">
                     <label class="qt-toolbar-label" for="filter-status"><i class="fa fa-circle-check"></i>Status</label>
                     <select id="filter-status" class="form-select">
-                        <option value="">Semua Status</option>
+                        <option value="">All Statuses</option>
                         @foreach($statuses as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                         @endforeach
@@ -160,7 +160,7 @@
                 <div class="qt-toolbar-group qt-select-filter">
                     <label class="qt-toolbar-label" for="filter-division"><i class="fa fa-building"></i>Division</label>
                     <select id="filter-division" class="form-select">
-                        <option value="">Semua Division</option>
+                        <option value="">All Divisions</option>
                         @foreach($divisions as $d)
                         <option value="{{ $d->id }}">{{ $d->division_name }}</option>
                         @endforeach
@@ -168,9 +168,9 @@
                 </div>
             </div>
             <div class="qt-summary" aria-live="polite">
-                <span id="qt-summary-text">Memuat…</span>
+                <span id="qt-summary-text">Loading…</span>
                 <button type="button" class="qt-summary-reset" id="btn-reset-qt-filter" style="display:none">
-                    <i class="fa fa-xmark me-1"></i>Hapus filter
+                    <i class="fa fa-xmark me-1"></i>Clear filters
                 </button>
             </div>
         </div>
@@ -179,14 +179,14 @@
                 <thead>
                     <tr>
                         <th style="width:50px">#</th>
-                        <th>Nomor Quotation</th>
+                        <th>Quotation No.</th>
                         <th>To (Company)</th>
                         <th>Division</th>
-                        <th>Tanggal</th>
+                        <th>Date</th>
                         <th>Sales</th>
                         <th class="text-end">Total</th>
                         <th>Status</th>
-                        <th class="text-center" style="width:220px">Aksi</th>
+                        <th class="text-center" style="width:220px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -200,19 +200,19 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title">Tolak Quotation</h6>
+                <h6 class="modal-title">Reject Quotation</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-2">
-                    <label class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
-                    <textarea id="qt-reject-note" class="form-control" rows="3" placeholder="Wajib diisi alasan penolakan"></textarea>
+                    <label class="form-label">Rejection Reason <span class="text-danger">*</span></label>
+                    <textarea id="qt-reject-note" class="form-control" rows="3" placeholder="A rejection reason is required"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-danger btn-sm" id="btn-reject-qt">
-                    <i class="fa fa-xmark me-1"></i> Tolak
+                    <i class="fa fa-xmark me-1"></i> Reject
                 </button>
             </div>
         </div>
@@ -223,7 +223,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2" style="color:var(--accent)"></i>Riwayat Versi</h6>
+                <h6 class="modal-title"><i class="fa-solid fa-clock-rotate-left me-2" style="color:var(--accent)"></i>Version History</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -231,17 +231,17 @@
                     <table class="table table-custom align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Versi</th>
+                                <th>Version</th>
                                 <th>Status</th>
-                                <th>Tanggal</th>
+                                <th>Date</th>
                                 <th>Item</th>
-                                <th>Dibuat Oleh</th>
-                                <th class="text-center">Aksi</th>
+                                <th>Created By</th>
+                                <th class="text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="qt-track-body">
                             <tr>
-                                <td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Memuat...</td>
+                                <td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -313,12 +313,12 @@ function initQuotationTable() {
                     var btn = '<div class="d-flex justify-content-center gap-1 flex-wrap">';
                     btn += '<a href="' + quotationShowUrl.replace('__ID__', data) + '" class="btn-icon" title="Detail"><i class="fa fa-eye"></i></a>';
                     btn += '<a href="' + quotationPdfUrl.replace('__ID__', data) + '" target="_blank" class="btn-icon" title="View PDF"><i class="fa fa-file-pdf"></i></a>';
-                    btn += '<button class="btn-icon" title="Riwayat" onclick="openQtTrack(' + data + ')"><i class="fa fa-clock-rotate-left"></i></button>';
+                    btn += '<button class="btn-icon" title="History" onclick="openQtTrack(' + data + ')"><i class="fa fa-clock-rotate-left"></i></button>';
 
                     if (row.status === 'draft') {
                         btn += '<a href="' + quotationEditUrl.replace('__ID__', data) + '" class="btn-icon" title="Edit"><i class="fa fa-pen"></i></a>';
                         btn += '<button class="btn-icon" title="Submit Approval" onclick="submitQuotation(' + data + ')"><i class="fa fa-paper-plane"></i></button>';
-                        btn += '<button class="btn-icon" title="Hapus" onclick="deleteQuotation(' + data + ')"><i class="fa fa-trash"></i></button>';
+                        btn += '<button class="btn-icon" title="Delete" onclick="deleteQuotation(' + data + ')"><i class="fa fa-trash"></i></button>';
                     }
                     if (row.status === 'waiting_approval' && quotationCanApprove) {
                         btn += '<button class="btn-icon" title="Approve" onclick="approveQuotation(' + data + ')"><i class="fa fa-check"></i></button>';
@@ -413,12 +413,12 @@ function dateRangeLabel() {
     var fmt = function(d) { return moment(d).format('DD MMM YYYY'); };
 
     var q = /^q([1-4])$/.exec(qtActivePreset);
-    if (q) return 'Kuartal ' + q[1] + ' ' + moment().year() + ' (' + moment(from).format('DD MMM') + ' – ' + fmt(to) + ')';
-    if (qtActivePreset === 'year') return 'Tahun ' + moment().year();
+    if (q) return 'Quarter ' + q[1] + ' ' + moment().year() + ' (' + moment(from).format('DD MMM') + ' – ' + fmt(to) + ')';
+    if (qtActivePreset === 'year') return 'Year ' + moment().year();
 
     if (from && to) return from === to ? fmt(from) : fmt(from) + ' – ' + fmt(to);
-    if (from) return 'mulai ' + fmt(from);
-    if (to) return 'sampai ' + fmt(to);
+    if (from) return 'from ' + fmt(from);
+    if (to) return 'until ' + fmt(to);
     return '';
 }
 
@@ -469,10 +469,10 @@ $('#quotation-table').on('draw.dt', function(e, settings) {
     var esc = function(t) { return $('<span>').text(t).html(); };
 
     $('#qt-summary-text').html(
-        '<strong>' + info.recordsDisplay.toLocaleString('id-ID') + '</strong> quotation' +
-        (label ? ' · Tanggal <strong>' + label + '</strong>' : ' · semua tanggal') +
-        (status ? ' · Status <strong>' + esc(status) + '</strong>' : ' · semua status') +
-        (division ? ' · Division <strong>' + esc(division) + '</strong>' : ' · semua division')
+        '<strong>' + info.recordsDisplay.toLocaleString('en-US') + '</strong> quotation(s)' +
+        (label ? ' · Date <strong>' + label + '</strong>' : ' · all dates') +
+        (status ? ' · Status <strong>' + esc(status) + '</strong>' : ' · all statuses') +
+        (division ? ' · Division <strong>' + esc(division) + '</strong>' : ' · all divisions')
     );
     $('#btn-reset-qt-filter').toggle(!!(label || status || division));
 });
@@ -480,19 +480,19 @@ $('#quotation-table').on('draw.dt', function(e, settings) {
 function submitQuotation(id) {
     Swal.fire({
         title: 'Submit Approval?',
-        text: 'Quotation akan dikirim untuk approval. Setelah di-submit tidak bisa diedit.',
+        text: 'The quotation will be submitted for approval. It cannot be edited after submission.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Submit',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Submit',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post(quotationSubmitUrl.replace('__ID__', id), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Quotation dikirim untuk approval.');
+                toastr.success(res.message || 'Quotation submitted for approval.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal submit.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to submit.');
             });
     });
 }
@@ -500,19 +500,19 @@ function submitQuotation(id) {
 function approveQuotation(id) {
     Swal.fire({
         title: 'Approve Quotation?',
-        text: 'Anda yakin menyetujui quotation ini?',
+        text: 'Are you sure you want to approve this quotation?',
         icon: 'success',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Approve',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Approve',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post(quotationApproveUrl.replace('__ID__', id), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Quotation disetujui.');
+                toastr.success(res.message || 'Quotation approved.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal approve.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to approve.');
             });
     });
 }
@@ -529,7 +529,7 @@ function openQtReject(id) {
 $(document).on('click', '#btn-reject-qt', function() {
     var note = $('#qt-reject-note').val().trim();
     if (!note) {
-        toastr.error('Alasan penolakan wajib diisi.');
+        toastr.error('A rejection reason is required.');
         return;
     }
     $('#btn-reject-qt').prop('disabled', true);
@@ -538,11 +538,11 @@ $(document).on('click', '#btn-reject-qt', function() {
         method: 'POST',
         data: { _token: '{{ csrf_token() }}', approval_note: note }
     }).done(function(res) {
-        toastr.success(res.message || 'Quotation ditolak.');
+        toastr.success(res.message || 'Quotation rejected.');
         qtRejectModalInstance.hide();
         setTimeout(function() { window.location.reload(); }, 800);
     }).fail(function(xhr) {
-        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menolak.');
+        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to reject.');
     }).always(function() {
         $('#btn-reject-qt').prop('disabled', false);
     });
@@ -550,58 +550,58 @@ $(document).on('click', '#btn-reject-qt', function() {
 
 function unlockQuotation(id) {
     Swal.fire({
-        title: 'Buka Kunci?',
-        text: 'Pembuat akan dapat membuat revisi baru dari quotation ini.',
+        title: 'Unlock?',
+        text: 'The creator will be able to create a new revision of this quotation.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Buka Kunci',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Unlock',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post(quotationUnlockUrl.replace('__ID__', id), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Kunci dibuka.');
+                toastr.success(res.message || 'Unlocked.');
                 setTimeout(function() { window.location.reload(); }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal membuka kunci.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to unlock.');
             });
     });
 }
 
 function reviseQuotation(id) {
     Swal.fire({
-        title: 'Buat Revisi?',
-        text: 'Header & detail akan disalin menjadi versi baru (Draft). Versi lama tetap sebagai riwayat.',
+        title: 'Create revision?',
+        text: 'The header & details will be copied into a new version (Draft). The old version is kept as history.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Buat Revisi',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Create Revision',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post(quotationReviseUrl.replace('__ID__', id), { _token: '{{ csrf_token() }}' })
             .done(function(res) {
-                toastr.success(res.message || 'Revisi dibuat.');
+                toastr.success(res.message || 'Revision created.');
                 setTimeout(function() {
                     window.location.href = quotationEditUrl.replace('__ID__', res.id);
                 }, 800);
             }).fail(function(xhr) {
-                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal membuat revisi.');
+                toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to create the revision.');
             });
     });
 }
 
 function openQtTrack(id) {
-    $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Memuat...</td></tr>');
+    $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><span class="config-spinner"></span>Loading...</td></tr>');
     $.get(quotationVersionsUrl.replace('__ID__', id), function(res) {
         var versions = res.versions || [];
         if (versions.length === 0) {
-            $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-inbox"></i>Belum ada riwayat versi.</td></tr>');
+            $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-inbox"></i>No version history yet.</td></tr>');
         } else {
             var html = '';
             versions.forEach(function(v) {
-                var current = v.is_current ? ' <span class="badge" style="background:var(--accent);color:#fff;font-size:10px">AKTIF</span>' : '';
+                var current = v.is_current ? ' <span class="badge" style="background:var(--accent);color:#fff;font-size:10px">CURRENT</span>' : '';
                 html += '<tr>';
-                html += '<td><strong>Versi ' + v.version + '</strong>' + current + '</td>';
+                html += '<td><strong>Version ' + v.version + '</strong>' + current + '</td>';
                 html += '<td>' + v.status_badge + '</td>';
                 html += '<td>' + v.date + '</td>';
                 html += '<td class="text-center">' + v.item_count + '</td>';
@@ -612,7 +612,7 @@ function openQtTrack(id) {
             $('#qt-track-body').html(html);
         }
     }).fail(function() {
-        $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-triangle-exclamation"></i>Gagal memuat riwayat.</td></tr>');
+        $('#qt-track-body').html('<tr><td colspan="6" class="config-card-empty"><i class="fa-solid fa-triangle-exclamation"></i>Failed to load history.</td></tr>');
     });
 
     if (!qtTrackModalInstance) {
@@ -623,12 +623,12 @@ function openQtTrack(id) {
 
 function deleteQuotation(id) {
     Swal.fire({
-        title: 'Hapus Quotation?',
-        text: 'Quotation #' + id + ' akan dihapus permanen.',
+        title: 'Delete quotation?',
+        text: 'Quotation #' + id + ' will be permanently deleted.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal'
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel'
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.ajax({
@@ -636,10 +636,10 @@ function deleteQuotation(id) {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
         }).done(function(res) {
-            toastr.success(res.message || 'Quotation dihapus.');
+            toastr.success(res.message || 'Quotation deleted.');
             quotationTable.ajax.reload();
         }).fail(function(xhr) {
-            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal menghapus.');
+            toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to delete.');
         });
     });
 }
