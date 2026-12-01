@@ -348,8 +348,8 @@ class ModulesTableSeeder extends Seeder
             ],
             [
                 'module_code' => 'MOD_STOCK_OUT',
-                'module_name' => 'Pemenuhan dari Stok',
-                'description' => 'Penuhi item Permintaan Barang dari stok bebas — internal keluar stok, project dialokasikan ke gudang transit',
+                'module_name' => 'Stock Fulfillment',
+                'description' => 'Fulfill open Purchase Request quantities from available stock — Goods Issue for internal, allocation (reservation) for project',
                 'route_name' => 'stock-out',
                 'icon' => 'fa fa-right-from-bracket',
                 'group' => 'Inventory',

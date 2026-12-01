@@ -127,26 +127,26 @@ class StockOutController extends Controller
             'picks' => 'required|array|min:1',
             'picks.*.stock_id' => 'required|integer|distinct',
             'picks.*.qty' => 'required|numeric|gt:0',
-        ], ['picks.required' => 'Pilih minimal satu baris stok.']);
+        ], ['picks.required' => 'Select at least one stock line (batch / serial no.).']);
 
         $item = GoodsRequestItem::with(array_merge(['goodsRequest.project', 'masterProduct'], GoodsRequestItem::FULFILLMENT_RELATIONS))
             ->findOrFail($validated['goods_request_item_id']);
         $goodsRequest = $item->goodsRequest;
 
         if ($goodsRequest?->status !== GoodsRequest::STATUS_APPROVED) {
-            return response()->json(['success' => false, 'message' => 'Permintaan barang belum Approved.'], 422);
+            return response()->json(['success' => false, 'message' => 'The Purchase Request is not Approved yet.'], 422);
         }
         if (! $item->master_product_id) {
-            return response()->json(['success' => false, 'message' => 'Item belum terhubung master produk. Petakan produknya dulu di Permintaan Barang.'], 422);
+            return response()->json(['success' => false, 'message' => 'Item is not linked to a master product yet. Map the product in the Purchase Request first.'], 422);
         }
 
         $total = StockService::round(collect($validated['picks'])->sum(fn ($p) => (float) $p['qty']));
         $remaining = $item->remainingQty();
         if (abs($total - round($total)) >= Stock::EPSILON) {
-            return response()->json(['success' => false, 'message' => 'Total qty harus bilangan bulat sesuai satuan Permintaan Barang (dipilih '.$total.').'], 422);
+            return response()->json(['success' => false, 'message' => 'Total qty must be a whole number matching the Purchase Request unit (selected '.$total.').'], 422);
         }
         if ($total > $remaining) {
-            return response()->json(['success' => false, 'message' => 'Qty melebihi sisa kebutuhan ('.$remaining.').'], 422);
+            return response()->json(['success' => false, 'message' => 'Qty exceeds the open quantity ('.$remaining.').'], 422);
         }
 
         $forProject = (bool) $goodsRequest->isForProject();
@@ -155,7 +155,7 @@ class StockOutController extends Controller
             // Gudang tujuan boleh sama dengan gudang asal (cukup berpindah kepemilikan).
             $destination = Warehouse::active()->find($validated['destination_warehouse_id'] ?? $validated['warehouse_id']);
             if (! $destination) {
-                return response()->json(['success' => false, 'message' => 'Gudang tujuan alokasi tidak aktif.'], 422);
+                return response()->json(['success' => false, 'message' => 'The allocation destination warehouse is inactive.'], 422);
             }
         }
 
@@ -204,8 +204,8 @@ class StockOutController extends Controller
         return response()->json([
             'success' => true,
             'message' => $forProject
-                ? $qtyLabel.' dialokasikan ke project di '.$destination->name.'.'
-                : $qtyLabel.' dikeluarkan dari gudang.',
+                ? $qtyLabel.' allocated to the project at '.$destination->name.'.'
+                : $qtyLabel.' issued from the warehouse.',
         ]);
     }
 }

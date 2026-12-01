@@ -25,8 +25,8 @@ window.StockPick = (function() {
     var TEXT = {
         id: { empty: 'Tidak ada stok yang bisa dipilih.', item: 'Barang', position: 'Posisi', dates: 'Masuk / Kedaluwarsa', left: 'Sisa', take: 'Ambil',
               fillSn: 'lengkapi SN', free: 'Stok bebas', selected: 'Dipilih', rows: 'baris', total: 'total', loading: 'Memuat stok...', failed: 'Gagal memuat stok.' },
-        en: { empty: 'No stock available to select.', item: 'Item', position: 'Location', dates: 'Received / Expiry', left: 'Available', take: 'Take',
-              fillSn: 'fill in SN', free: 'Free stock', selected: 'Selected', rows: 'row(s)', total: 'total', loading: 'Loading stock...', failed: 'Failed to load stock.' }
+        en: { empty: 'No stock available to select.', item: 'Item', position: 'Location', dates: 'Received / Expiry', left: 'Available', take: 'Pick Qty',
+              fillSn: 'enter serial no.', free: 'Available stock', selected: 'Selected', rows: 'row(s)', total: 'total', loading: 'Loading stock...', failed: 'Failed to load stock.' }
     };
     function t(opts, key) { return (TEXT[(opts && opts.lang) || 'id'] || TEXT.id)[key]; }
 

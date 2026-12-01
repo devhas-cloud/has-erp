@@ -451,7 +451,7 @@ class PurchasingInventoryTest extends TestCase
         $row = $this->seedStock($this->stockWarehouse->id, $product, 3)->first();
         $requestItem = $this->approvedRequest(5, null, $product);
 
-        $this->actingAs($this->warehouseUser)->get(route('stock-out.index'))->assertOk()->assertSee('Keluarkan');
+        $this->actingAs($this->warehouseUser)->get(route('stock-out.index'))->assertOk()->assertSee('Issue');
         $this->actingAs($this->warehouseUser)
             ->getJson(route('stock-out.stock-options', ['goods_request_item_id' => $requestItem->id, 'warehouse_id' => $this->stockWarehouse->id]))
             ->assertOk()->assertJsonPath('data.0.id', $row->id);

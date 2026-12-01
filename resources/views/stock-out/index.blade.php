@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Pemenuhan dari Stok')
-@section('page-title', 'Pemenuhan dari Stok')
+@section('title', 'Stock Fulfillment')
+@section('page-title', 'Stock Fulfillment')
 
 @section('styles')
 @include('partials.list-toolbar')
@@ -56,66 +56,66 @@
     }
     asort($divisionOptions);
     asort($warehouseOptions);
-    $coverageLabels = ['full' => 'Stok cukup', 'partial' => 'Stok sebagian', 'none' => 'Tanpa stok'];
+    $coverageLabels = ['full' => 'Fully Available', 'partial' => 'Partially Available', 'none' => 'Not Available'];
 @endphp
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-header-title">Pemenuhan dari Stok</h1>
-        <p class="page-header-sub">Penuhi item Permintaan Barang yang sudah Approved dari stok bebas. Boleh sebagian. <strong>Internal</strong>: barang keluar dari gudang. <strong>Project</strong>: stok dialokasikan menjadi milik project (boleh tetap di gudang yang sama).</p>
+        <h1 class="page-header-title">Stock Fulfillment</h1>
+        <p class="page-header-sub">Fulfill open quantities of Approved Purchase Requests from available (unreserved) stock. Partial fulfillment is allowed. <strong>Internal</strong>: Goods Issue out of the warehouse. <strong>Project</strong>: stock is allocated (reserved) to the project and may stay in the same warehouse.</p>
     </div>
 </div>
 
 <div class="so-stats fade-in" id="so-stats" style="display: none">
     <button type="button" class="so-stat" data-coverage="">
         <div class="so-stat-num">{{ $stats['all'] }}</div>
-        <div class="so-stat-label"><span class="so-dot" style="background:var(--accent)"></span>Semua item menunggu</div>
+        <div class="so-stat-label"><span class="so-dot" style="background:var(--accent)"></span>All Open Items</div>
     </button>
     <button type="button" class="so-stat" data-coverage="full">
         <div class="so-stat-num" style="color:#065f46">{{ $stats['full'] }}</div>
-        <div class="so-stat-label"><span class="so-dot" style="background:#10b981"></span>Stok cukup — bisa dipenuhi penuh</div>
+        <div class="so-stat-label"><span class="so-dot" style="background:#10b981"></span>Fully Available</div>
     </button>
     <button type="button" class="so-stat" data-coverage="partial">
         <div class="so-stat-num" style="color:#92400e">{{ $stats['partial'] }}</div>
-        <div class="so-stat-label"><span class="so-dot" style="background:#f59e0b"></span>Stok sebagian</div>
+        <div class="so-stat-label"><span class="so-dot" style="background:#f59e0b"></span>Partially Available</div>
     </button>
     <button type="button" class="so-stat" data-coverage="none">
         <div class="so-stat-num" style="color:#6b7280">{{ $stats['none'] }}</div>
-        <div class="so-stat-label"><span class="so-dot" style="background:#9ca3af"></span>Tanpa stok bebas (perlu PO)</div>
+        <div class="so-stat-label"><span class="so-dot" style="background:#9ca3af"></span>Not Available — requires PO</div>
     </button>
 </div>
 
 <div class="card-custom fade-in">
     <div class="card-header-custom">
-        <span><i class="fa-solid fa-right-from-bracket me-2" style="color:var(--accent)"></i>Item Permintaan dengan Sisa Kebutuhan</span>
+        <span><i class="fa-solid fa-right-from-bracket me-2" style="color:var(--accent)"></i>Open Purchase Request Items</span>
     </div>
     <div class="card-body-custom p-2">
         <div class="list-toolbar" id="so-toolbar">
             <div class="lt-search">
                 <i class="fa fa-magnifying-glass"></i>
-                <input type="search" class="form-control" data-search placeholder="Cari barang, part number, no. permintaan, project…" autocomplete="off">
-                <button type="button" class="lt-clear" title="Hapus pencarian"><i class="fa fa-xmark"></i></button>
+                <input type="search" class="form-control" data-search placeholder="Search item, part number, request no., project…" autocomplete="off">
+                <button type="button" class="lt-clear" title="Clear search"><i class="fa fa-xmark"></i></button>
             </div>
-            <select class="form-select" data-filter="coverage" aria-label="Ketersediaan stok">
-                <option value="">Semua ketersediaan</option>
+            <select class="form-select" data-filter="coverage" aria-label="Stock availability">
+                <option value="">All availability</option>
                 @foreach($coverageLabels as $key => $label)
                     <option value="{{ $key }}">{{ $label }}</option>
                 @endforeach
             </select>
-            <select class="form-select" data-filter="type" aria-label="Jenis permintaan">
-                <option value="">Semua jenis</option>
-                <option value="internal">Internal (barang keluar)</option>
-                <option value="project">Project (alokasi)</option>
+            <select class="form-select" data-filter="type" aria-label="Request type">
+                <option value="">All types</option>
+                <option value="internal">Internal (Goods Issue)</option>
+                <option value="project">Project (Allocation)</option>
             </select>
-            <select class="form-select" data-filter="warehouse" data-searchable aria-label="Gudang">
-                <option value="">Semua gudang</option>
+            <select class="form-select" data-filter="warehouse" data-searchable aria-label="Warehouse">
+                <option value="">All warehouses</option>
                 @foreach($warehouseOptions as $id => $label)
                     <option value="{{ $id }}">{{ $label }}</option>
                 @endforeach
             </select>
-            <select class="form-select" data-filter="division" data-searchable aria-label="Divisi">
-                <option value="">Semua divisi</option>
+            <select class="form-select" data-filter="division" data-searchable aria-label="Division">
+                <option value="">All divisions</option>
                 @foreach($divisionOptions as $id => $label)
                     <option value="{{ $id }}">{{ $label }}</option>
                 @endforeach
@@ -128,11 +128,11 @@
             <table class="table table-custom so-table align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Barang</th>
-                        <th class="so-need">Kebutuhan</th>
-                        <th class="text-center" style="width:90px">Sisa</th>
-                        <th>Stok Bebas Tersedia</th>
-                        <th class="text-center" style="width:130px">Aksi</th>
+                        <th>Item</th>
+                        <th class="so-need">Fulfillment</th>
+                        <th class="text-center" style="width:90px">Open Qty</th>
+                        <th>Available Stock</th>
+                        <th class="text-center" style="width:130px">Action</th>
                     </tr>
                 </thead>
                 <tbody id="so-body">
@@ -142,12 +142,12 @@
                             <td colspan="5">
                                 <div class="d-flex flex-wrap align-items-center gap-2">
                                     <span class="so-type {{ $head['for_project'] ? 'so-type-project' : 'so-type-internal' }}">{{ $head['for_project'] ? 'Project' : 'Internal' }}</span>
-                                    <a href="{{ $head['request_url'] }}" target="_blank" class="so-req" title="Buka Permintaan Barang">{{ $head['request_number'] }} <i class="fa fa-arrow-up-right-from-square" style="font-size:10px"></i></a>
+                                    <a href="{{ $head['request_url'] }}" target="_blank" class="so-req" title="Open Purchase Request">{{ $head['request_number'] }} <i class="fa fa-arrow-up-right-from-square" style="font-size:10px"></i></a>
                                     <span class="so-meta">
                                         <span>{{ $head['project_name'] ?: '—' }}</span>
                                         @if($head['division_name'])<span>{{ $head['division_name'] }}</span>@endif
                                         @if($head['request_date'])<span>{{ $head['request_date'] }}</span>@endif
-                                        <span>{{ count($items) }} item</span>
+                                        <span>{{ count($items) }} {{ count($items) === 1 ? 'item' : 'items' }}</span>
                                     </span>
                                 </div>
                             </td>
@@ -175,16 +175,16 @@
                                     @if($p['product_name'] && $p['description'] && $p['description'] !== $p['product_name'])<div style="font-size:11px;color:var(--text-muted)">{{ \Illuminate\Support\Str::limit($p['description'], 80) }}</div>@endif
                                 </td>
                                 <td class="so-need">
-                                    <div style="font-size:12.5px">Diminta <strong>{{ $p['requested_qty'] }}</strong> {{ $unit }}</div>
-                                    <div class="so-bar" title="Hijau = sudah dari stok, biru = PO / ditutup">
+                                    <div style="font-size:12.5px">Requested Qty <strong>{{ $p['requested_qty'] }}</strong> {{ $unit }}</div>
+                                    <div class="so-bar" title="Green = from stock, blue = PO / closed">
                                         <span style="width:{{ $doneStock }}%;background:#10b981"></span>
                                         <span style="width:{{ $donePo }}%;background:#3b82f6"></span>
                                     </div>
                                     <div class="so-legend">
-                                        @if($p['from_stock_qty'])Stok {{ $p['from_stock_qty'] }}@endif
+                                        @if($p['from_stock_qty'])Stock {{ $p['from_stock_qty'] }}@endif
                                         @if($p['ordered_qty']){{ $p['from_stock_qty'] ? ' · ' : '' }}PO {{ $p['ordered_qty'] }}@endif
-                                        @if($p['closed_qty']){{ ($p['from_stock_qty'] || $p['ordered_qty']) ? ' · ' : '' }}Ditutup {{ $p['closed_qty'] }}@endif
-                                        @if(! $p['from_stock_qty'] && ! $p['ordered_qty'] && ! $p['closed_qty'])Belum terpenuhi @endif
+                                        @if($p['closed_qty']){{ ($p['from_stock_qty'] || $p['ordered_qty']) ? ' · ' : '' }}Closed {{ $p['closed_qty'] }}@endif
+                                        @if(! $p['from_stock_qty'] && ! $p['ordered_qty'] && ! $p['closed_qty'])Unfulfilled @endif
                                     </div>
                                 </td>
                                 <td class="text-center">
@@ -199,12 +199,12 @@
                                     @foreach($p['stock'] as $w)
                                         <span class="so-wh" data-wh="{{ $w['id'] }}" title="{{ $w['name'] }}">{{ $w['code'] }}: <strong>{{ $w['balance_label'] }}</strong></span>
                                     @endforeach
-                                    @if($coverage === 'none')<div style="font-size:11px;color:var(--text-muted)">Penuhi lewat Purchase Order.</div>@endif
+                                    @if($coverage === 'none')<div style="font-size:11px;color:var(--text-muted)">Requires Purchase Order.</div>@endif
                                 </td>
                                 <td class="text-center">
                                     @if($p['free_qty'] > 0 && $canCreate)
-                                        <button type="button" class="btn btn-primary btn-sm" data-item-id="{{ $p['goods_request_item_id'] }}" onclick="openIssueModal(this)" title="{{ $p['for_project'] ? 'Alokasikan stok menjadi milik project' : 'Keluarkan barang dari gudang' }}">
-                                            <i class="fa {{ $p['for_project'] ? 'fa-arrow-right-arrow-left' : 'fa-right-from-bracket' }} me-1"></i> {{ $p['for_project'] ? 'Alokasikan' : 'Keluarkan' }}
+                                        <button type="button" class="btn btn-primary btn-sm" data-item-id="{{ $p['goods_request_item_id'] }}" onclick="openIssueModal(this)" title="{{ $p['for_project'] ? 'Allocate stock to the project' : 'Issue goods from the warehouse' }}">
+                                            <i class="fa {{ $p['for_project'] ? 'fa-arrow-right-arrow-left' : 'fa-right-from-bracket' }} me-1"></i> {{ $p['for_project'] ? 'Allocate' : 'Issue' }}
                                         </button>
                                     @else
                                         <span class="text-muted" style="font-size:12px">—</span>
@@ -215,13 +215,13 @@
                     @empty
                         <tr>
                             <td colspan="5" class="text-center py-4" style="color:var(--text-muted)">
-                                <i class="fa-solid fa-inbox me-1"></i> Tidak ada item Permintaan Barang Approved dengan sisa kebutuhan.
+                                <i class="fa-solid fa-inbox me-1"></i> No open items on Approved Purchase Requests.
                             </td>
                         </tr>
                     @endforelse
                     <tr id="so-noresult" style="display:none">
                         <td colspan="5" class="text-center py-4" style="color:var(--text-muted)">
-                            <i class="fa-solid fa-filter-circle-xmark me-1"></i> Tidak ada item yang cocok dengan pencarian / filter.
+                            <i class="fa-solid fa-filter-circle-xmark me-1"></i> No items match the search / filters.
                         </td>
                     </tr>
                 </tbody>
@@ -236,35 +236,35 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title"><i class="fa-solid fa-boxes-stacked me-2" style="color:var(--accent)"></i><span id="issue-title">Penuhi dari Stok</span></h6>
+                <h6 class="modal-title"><i class="fa-solid fa-boxes-stacked me-2" style="color:var(--accent)"></i><span id="issue-title">Stock Fulfillment</span></h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div id="issue-product" class="mb-3 fw-semibold" style="font-size:14px"></div>
                 <div class="mb-3">
-                    <label class="form-label">Gudang Asal (stok bebas) <span class="text-danger">*</span></label>
+                    <label class="form-label">Source Warehouse <span class="text-danger">*</span></label>
                     <select id="issue-warehouse" class="form-select"></select>
                 </div>
                 <div class="mb-3" id="issue-destination-wrap">
-                    <label class="form-label">Gudang Tujuan Alokasi</label>
+                    <label class="form-label">Target Warehouse</label>
                     <select id="issue-destination" class="form-select">
-                        <option value="">Sama dengan gudang asal</option>
+                        <option value="">Same as source warehouse</option>
                         @foreach($allWarehouses as $w)
                             <option value="{{ $w->id }}">{{ $w->code }} — {{ $w->name }} ({{ $w->branch_label }})</option>
                         @endforeach
                     </select>
-                    <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Barang menjadi stok milik project di gudang ini sampai dikirim lewat Delivery Order.</div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Allocated goods are held as project stock in this warehouse until shipped via Delivery Order.</div>
                 </div>
-                <label class="form-label">Pilih Baris Stok <span class="text-danger">*</span></label>
+                <label class="form-label">Select Stock (Batch / Serial No.) <span class="text-danger">*</span></label>
                 <div id="issue-picker" style="border:1px solid var(--border-color, #e5e7eb);border-radius:8px;padding:8px">
-                    <div class="text-center py-3" style="color:var(--text-muted);font-size:13px">Pilih gudang asal dulu.</div>
+                    <div class="text-center py-3" style="color:var(--text-muted);font-size:13px">Select a source warehouse first.</div>
                 </div>
                 <div id="issue-available" style="font-size:12px;color:var(--text-muted);margin-top:4px"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary btn-sm" id="issue-submit" onclick="submitIssue()">
-                    <i class="fa fa-check me-1"></i> Proses
+                    <i class="fa fa-check me-1"></i> Process
                 </button>
             </div>
         </div>
@@ -286,16 +286,16 @@ function openIssueModal(btn) {
     var item = pendingMap[issueItemId];
     if (!item) return;
 
-    $('#issue-product').text((item.product_name || item.description || '') + (item.part_number ? ' (' + item.part_number + ')' : '') + ' — sisa ' + item.remaining_qty + ' ' + (item.unit || ''));
+    $('#issue-product').text((item.product_name || item.description || '') + (item.part_number ? ' (' + item.part_number + ')' : '') + ' — open qty ' + item.remaining_qty + ' ' + (item.unit || ''));
 
-    var opts = '<option value="">— Pilih Gudang —</option>';
+    var opts = '<option value="">— Select Warehouse —</option>';
     item.stock.forEach(function(w) {
-        opts += '<option value="' + w.id + '">' + w.code + ' — ' + w.name + ' (stok ' + w.balance_label + ')</option>';
+        opts += '<option value="' + w.id + '">' + w.code + ' — ' + w.name + ' (stock ' + w.balance_label + ')</option>';
     });
     $('#issue-warehouse').html(opts);
-    $('#issue-picker').html('<div class="text-center py-3" style="color:var(--text-muted);font-size:13px">Pilih gudang asal dulu.</div>');
-    $('#issue-available').text('Sisa kebutuhan: ' + item.remaining_qty + ' ' + (item.unit || ''));
-    $('#issue-title').text(item.for_project ? 'Alokasikan Stok ke Project' : 'Keluarkan Stok (Internal)');
+    $('#issue-picker').html('<div class="text-center py-3" style="color:var(--text-muted);font-size:13px">Select a source warehouse first.</div>');
+    $('#issue-available').text('Open qty: ' + item.remaining_qty + ' ' + (item.unit || ''));
+    $('#issue-title').text(item.for_project ? 'Allocate Stock to Project' : 'Goods Issue (Internal)');
     $('#issue-destination-wrap').toggle(!!item.for_project);
     $('#issue-destination').val('');
 
@@ -309,9 +309,10 @@ $(document).on('change', '#issue-warehouse', function() {
     // Internal = barang keluar: unit ber-SN wajib sudah ber-SN. Alokasi project boleh tanpa SN.
     StockPick.load($('#issue-picker'), stockOutOptionsUrl, { goods_request_item_id: issueItemId, warehouse_id: $(this).val() }, {
         requireSerial: !item.for_project,
+        lang: 'en',
         onChange: function(total) {
-            $('#issue-available').html('Dipilih ' + Num.format(total, 4) + ' dari sisa kebutuhan ' + item.remaining_qty + ' ' + (item.unit || '')
-                + (total > item.remaining_qty ? ' <span class="text-danger">— melebihi sisa</span>' : ''));
+            $('#issue-available').html('Selected ' + Num.format(total, 4) + ' of open qty ' + item.remaining_qty + ' ' + (item.unit || '')
+                + (total > item.remaining_qty ? ' <span class="text-danger">— exceeds open qty</span>' : ''));
         }
     });
 });
@@ -347,7 +348,7 @@ function soRender() {
     });
     $('#so-body tr.so-group').each(function() { $(this).toggle(!!groupsShown[$(this).data('group')]); });
     $('#so-noresult').toggle(total > 0 && shown === 0);
-    $('#so-count').text(total ? (shown === total ? total + ' item dari ' + Object.keys(groupsShown).length + ' permintaan' : 'Menampilkan ' + shown + ' dari ' + total + ' item') : '');
+    $('#so-count').text(total ? (shown === total ? total + ' items from ' + Object.keys(groupsShown).length + ' requests' : 'Showing ' + shown + ' of ' + total + ' items') : '');
     $('#so-stats .so-stat').each(function() { $(this).toggleClass('active', ($(this).data('coverage') || '') === (f.coverage || '')); });
 
     try { localStorage.setItem(SO_STATE_KEY, JSON.stringify({ q: soSearch, f: f })); } catch (e) {}
@@ -388,11 +389,11 @@ function submitIssue() {
 
     var item = pendingMap[issueItemId] || {};
     var destinationId = $('#issue-destination').val();
-    if (!warehouseId) { toastr.error('Pilih gudang asal.'); return; }
-    if (!picks.length) { toastr.error('Pilih minimal satu baris stok.'); return; }
-    if (qty > item.remaining_qty) { toastr.error('Qty melebihi sisa kebutuhan (' + item.remaining_qty + ').'); return; }
+    if (!warehouseId) { toastr.error('Select a source warehouse.'); return; }
+    if (!picks.length) { toastr.error('Select at least one stock line (batch / serial no.).'); return; }
+    if (qty > item.remaining_qty) { toastr.error('Qty exceeds the open quantity (' + item.remaining_qty + ').'); return; }
 
-    $('#issue-submit').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Proses...');
+    $('#issue-submit').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Processing...');
 
     $.ajax({
         url: stockOutStoreUrl,
@@ -406,12 +407,12 @@ function submitIssue() {
             picks: picks
         })
     }).done(function(res) {
-        toastr.success(res.message || 'Berhasil.');
+        toastr.success(res.message || 'Done.');
         setTimeout(function() { window.location.reload(); }, 800);
     }).fail(function(xhr) {
-        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Gagal memproses.');
+        toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to process.');
     }).always(function() {
-        $('#issue-submit').prop('disabled', false).html('<i class="fa fa-check me-1"></i> Proses');
+        $('#issue-submit').prop('disabled', false).html('<i class="fa fa-check me-1"></i> Process');
     });
 }
 </script>
