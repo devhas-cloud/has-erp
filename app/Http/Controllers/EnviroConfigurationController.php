@@ -69,6 +69,20 @@ class EnviroConfigurationController extends Controller
     }
 
     /**
+     * Divisi yang produknya boleh dipilih di configuration Enviro: divisi sendiri
+     * ditambah divisi PD (sama seperti Water). Divisi yang belum terdaftar diabaikan.
+     *
+     * @return array<int, int>
+     */
+    private function productDivisionIds(): array
+    {
+        return array_values(array_filter([
+            $this->enviroDivisionId(),
+            Division::where('division_name', 'PD')->value('id'),
+        ]));
+    }
+
+    /**
      * Daftar task bertipe Quote (kategori yang mengaktifkan divisi penanganan),
      * yang memiliki opportunity/lead agar data customer bisa di-derive.
      */
@@ -381,11 +395,9 @@ class EnviroConfigurationController extends Controller
         $start = (int) $request->input('start', 0);
         $length = (int) $request->input('length', 100);
 
-        $enviroId = $this->enviroDivisionId();
-
         $query = MasterProduct::query()
             ->where('status', 'Active')
-            ->where('division_id', $enviroId)
+            ->whereIn('division_id', $this->productDivisionIds())
             ->orderBy('name');
 
         $recordsTotal = $query->count();
@@ -975,7 +987,7 @@ class EnviroConfigurationController extends Controller
         }
 
         $found = MasterProduct::whereIn('id', $ids)
-            ->where('division_id', $this->enviroDivisionId())
+            ->whereIn('division_id', $this->productDivisionIds())
             ->where('status', 'Active')
             ->pluck('id');
         $missing = $ids->diff($found)->values();
@@ -986,7 +998,7 @@ class EnviroConfigurationController extends Controller
 
         return response()->json([
             'success' => false,
-            'message' => 'Products not found in the product master of division Enviro: #'.$missing->implode(', #').'.',
+            'message' => 'Products not found in the product master of division Enviro or PD: #'.$missing->implode(', #').'.',
         ], 422);
     }
 

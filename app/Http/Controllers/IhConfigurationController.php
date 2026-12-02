@@ -69,6 +69,20 @@ class IhConfigurationController extends Controller
     }
 
     /**
+     * Divisi yang produknya boleh dipilih di configuration IH: divisi sendiri
+     * ditambah divisi PD (sama seperti Water). Divisi yang belum terdaftar diabaikan.
+     *
+     * @return array<int, int>
+     */
+    private function productDivisionIds(): array
+    {
+        return array_values(array_filter([
+            $this->ihDivisionId(),
+            Division::where('division_name', 'PD')->value('id'),
+        ]));
+    }
+
+    /**
      * Daftar task bertipe Quote (kategori yang mengaktifkan divisi penanganan),
      * yang memiliki opportunity/lead agar data customer bisa di-derive.
      */
@@ -381,11 +395,9 @@ class IhConfigurationController extends Controller
         $start = (int) $request->input('start', 0);
         $length = (int) $request->input('length', 100);
 
-        $ihId = $this->ihDivisionId();
-
         $query = MasterProduct::query()
             ->where('status', 'Active')
-            ->where('division_id', $ihId)
+            ->whereIn('division_id', $this->productDivisionIds())
             ->orderBy('name');
 
         $recordsTotal = $query->count();
@@ -975,7 +987,7 @@ class IhConfigurationController extends Controller
         }
 
         $found = MasterProduct::whereIn('id', $ids)
-            ->where('division_id', $this->ihDivisionId())
+            ->whereIn('division_id', $this->productDivisionIds())
             ->where('status', 'Active')
             ->pluck('id');
         $missing = $ids->diff($found)->values();
@@ -986,7 +998,7 @@ class IhConfigurationController extends Controller
 
         return response()->json([
             'success' => false,
-            'message' => 'Products not found in the product master of division IH: #'.$missing->implode(', #').'.',
+            'message' => 'Products not found in the product master of division IH or PD: #'.$missing->implode(', #').'.',
         ], 422);
     }
 

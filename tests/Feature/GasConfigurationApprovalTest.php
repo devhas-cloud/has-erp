@@ -648,6 +648,37 @@ class GasConfigurationApprovalTest extends TestCase
             ->assertJsonPath('data.0.code', 'E-514-4-075');
     }
 
+    public function test_pd_division_products_can_be_searched_and_stored(): void
+    {
+        // Selain produk divisi sendiri, produk divisi PD juga boleh dipilih.
+        $pd = Division::create(['division_name' => 'PD', 'description' => 'PD Management', 'type' => 'Internal', 'status' => 'Active']);
+        $own = MasterProduct::create(['name' => 'Own Sensor', 'code' => 'OWN-001', 'brand' => 'x', 'category' => 'Probe', 'division_id' => $this->gas->id, 'selling_price' => 1000, 'status' => 'Active']);
+        $pdProduct = MasterProduct::create(['name' => 'PD Probe', 'code' => 'PD-001', 'brand' => 'x', 'category' => 'Probe', 'division_id' => $pd->id, 'selling_price' => 2500, 'status' => 'Active']);
+        $water = MasterProduct::create(['name' => 'Water Probe', 'code' => 'WT-001', 'brand' => 'x', 'category' => 'Probe', 'division_id' => $this->other->id, 'selling_price' => 3000, 'status' => 'Active']);
+
+        $codes = collect($this->actingAs($this->creator)
+            ->getJson(route('gas-configuration.search-products', ['draw' => 1, 'search[value]' => 'Probe', 'length' => 100]))
+            ->assertOk()
+            ->json('data'))->pluck('code')->sort()->values()->all();
+        $this->assertSame(['OWN-001', 'PD-001'], $codes);
+
+        $task = $this->createQuoteTask();
+        $item = fn ($key, $product) => ['_key' => $key, 'product_id' => $product->id, 'part_number' => $product->code, 'description' => $product->name, 'qty' => 1];
+
+        // Produk divisi lain (Water) tetap ditolak saat simpan.
+        $this->actingAs($this->creator)->postJson(route('gas-configuration.store'), [
+            'task_id' => $task->id, 'parameter_note' => 'Probe', 'items' => [$item('new-1', $water)],
+        ])->assertStatus(422);
+
+        $this->actingAs($this->creator)->postJson(route('gas-configuration.store'), [
+            'task_id' => $task->id, 'parameter_note' => 'Probe', 'items' => [$item('new-1', $own), $item('new-2', $pdProduct)],
+        ])->assertOk();
+
+        $items = QuoteConfiguration::latest('id')->firstOrFail()->items()->orderBy('sort_order')->get();
+        $this->assertSame([$own->id, $pdProduct->id], $items->pluck('product_id')->all());
+        $this->assertEquals(2500, $items[1]->selling_price);
+    }
+
     public function test_store_links_items_to_master_products(): void
     {
         $product = MasterProduct::create([
