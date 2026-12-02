@@ -21,6 +21,7 @@ use App\Models\TaskCategory;
 use App\Models\TaskRole;
 use App\Models\TypesAccountsCompany;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Models\WhatsAppGroup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -53,6 +54,42 @@ class ConfigurationController extends Controller
                     'code' => [
                         'label' => 'Code',
                         'type' => 'text',
+                    ],
+                ],
+            ],
+            'warehouses' => [
+                'model' => Warehouse::class,
+                'label' => 'Warehouse',
+                'slug' => 'warehouses',
+                'columns' => ['name', 'code', 'branch_name', 'status'],
+                'column_labels' => [
+                    'name' => 'Warehouse Name',
+                    'code' => 'Code',
+                    'branch_name' => 'Branch',
+                    'status' => 'Status',
+                ],
+                // Kolom tampilan dari relasi; branch_id tetap utuh untuk form edit
+                // (beda dengan display_map yang menimpa nilai kolom aslinya).
+                'virtual_columns' => [
+                    'branch_name' => 'branch.name',
+                ],
+                'rules' => [
+                    'code' => 'required|string|max:50|unique:warehouses,code,{id}',
+                    'name' => 'required|string|max:150',
+                    'branch_id' => 'required|integer|exists:branches,id',
+                    'status' => 'required|in:Active,Inactive',
+                ],
+                'extra_fields' => [
+                    'code' => [
+                        'label' => 'Code',
+                        'type' => 'text',
+                    ],
+                    'branch_id' => [
+                        'label' => 'Branch',
+                        'type' => 'select_fk',
+                        'source' => 'branches',
+                        'source_key' => 'name',
+                        'filter' => ['status' => 'Active'],
                     ],
                 ],
             ],
@@ -391,10 +428,18 @@ class ConfigurationController extends Controller
         $query = $cfg['model']::query();
 
         $displayMap = $cfg['display_map'] ?? [];
+        $virtualColumns = $cfg['virtual_columns'] ?? [];
 
         if ($search) {
-            $query->where(function ($q) use ($cfg, $search, $displayMap) {
+            $query->where(function ($q) use ($cfg, $search, $displayMap, $virtualColumns) {
                 foreach ($cfg['columns'] as $col) {
+                    if (isset($virtualColumns[$col])) {
+                        [$relation, $relCol] = explode('.', $virtualColumns[$col], 2);
+                        $q->orWhereHas($relation, fn ($rel) => $rel->where($relCol, 'like', "%{$search}%"));
+
+                        continue;
+                    }
+
                     $q->orWhere($col, 'like', "%{$search}%");
 
                     if (isset($displayMap[$col])) {
@@ -409,7 +454,7 @@ class ConfigurationController extends Controller
             });
         }
         $relations = [];
-        foreach ($displayMap as $col => $path) {
+        foreach (array_merge($displayMap, $virtualColumns) as $col => $path) {
             $relation = explode('.', $path)[0];
             if (! in_array($relation, $relations)) {
                 $relations[] = $relation;
@@ -422,6 +467,14 @@ class ConfigurationController extends Controller
         $records = $query->orderBy('id', 'desc')->paginate((int) $request->get('per_page', 15));
 
         $data = $records->items();
+
+        foreach ($virtualColumns as $col => $path) {
+            [$relation, $relCol] = explode('.', $path, 2);
+            foreach ($data as $record) {
+                $record->setAttribute($col, $record->{$relation}?->{$relCol});
+                $record->unsetRelation($relation);
+            }
+        }
 
         if (! empty($displayMap)) {
             foreach ($data as $record) {
@@ -546,10 +599,10 @@ class ConfigurationController extends Controller
 
         $record = $cfg['model']::findOrFail($id);
 
-        if ($record instanceof Branch && ($blocker = $record->usageBlocker())) {
+        if (($record instanceof Branch || $record instanceof Warehouse) && ($blocker = $record->usageBlocker())) {
             return response()->json([
                 'success' => false,
-                'message' => 'Branch '.$record->name.' cannot be deleted because it '.$blocker.'. Deactivate it instead.',
+                'message' => $cfg['label'].' '.$record->name.' cannot be deleted because it '.$blocker.'. Deactivate it instead.',
             ], 422);
         }
 

@@ -6,6 +6,7 @@ use App\Models\Module;
 use App\Models\ModuleGroup;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Route;
 
 /**
  * Menu sidebar per user: modul yang boleh dibaca, dikelompokkan per grup,
@@ -36,9 +37,13 @@ class SidebarMenu
 
     /**
      * Modul pertama yang boleh dibaca user, urut sama seperti sidebar.
+     * Modul yang route-nya sudah tidak ada (menu lama yang belum dihapus
+     * migration) dilewati supaya redirect setelah login tidak error.
      */
     public static function firstModuleFor(User $user): ?Module
     {
-        return self::forUser($user)->flatten(1)->first();
+        return self::forUser($user)->flatten(1)->first(
+            fn (Module $module) => $module->route_name && Route::has($module->route_name.'.index')
+        );
     }
 }

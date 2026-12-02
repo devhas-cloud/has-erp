@@ -120,4 +120,17 @@ class SidebarMenuTest extends TestCase
 
         $this->assertSame('MOD_C', Module::firstAccessibleFor($admin)->module_code);
     }
+
+    public function test_first_accessible_module_skips_module_whose_route_was_removed(): void
+    {
+        // Menu lama (mis. MOD_WAREHOUSE sebelum migration) tidak boleh jadi tujuan login.
+        $this->makeModule('MOD_OLD', 'Warehouses', 'Dashboard', 1, 'warehouse');
+        $this->makeModule('MOD_C', 'Dashboard Achievement', 'Dashboard', 10, 'dashboard-achievement');
+        ModuleGroup::create(['group_name' => 'Dashboard', 'sort_order' => 10]);
+
+        $admin = $this->makeUser('superadmin', 'Admin');
+
+        $this->assertSame('MOD_C', Module::firstAccessibleFor($admin)->module_code);
+        $this->actingAs($admin)->get(route('dashboard-achievement.index'))->assertOk()->assertDontSee('>Warehouses<', false);
+    }
 }

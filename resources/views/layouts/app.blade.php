@@ -2481,6 +2481,8 @@
                     <div class="sidebar-group-body {{ $groupActive ? 'open' : '' }} {{ $groupCount > 6 ? 'is-long' : '' }}">
                         <div class="sidebar-group-body-inner">
                             @foreach ($groupModules as $module)
+                                {{-- Modul yang route-nya sudah dihapus (menu lama sebelum migration) dilewati. --}}
+                                @continue($module->route_name && ! \Illuminate\Support\Facades\Route::has($module->route_name . '.index'))
                                 <a href="{{ $module->route_name ? route($module->route_name . '.index') : '#' }}"
                                     class="sidebar-link {{ $isActiveModule($module) ? 'active' : '' }}"
                                     data-title="{{ $module->module_name }}"

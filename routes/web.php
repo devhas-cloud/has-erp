@@ -62,7 +62,6 @@ use App\Http\Controllers\SupplierRefundController;
 use App\Http\Controllers\SupplierReturnController;
 use App\Http\Controllers\TaskPlannerController;
 use App\Http\Controllers\UserManagementController;
-use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\WaterConfigurationController;
 use App\Models\Module;
 use Illuminate\Support\Facades\Route;
@@ -416,9 +415,6 @@ Route::middleware(['auth', 'access.control'])->group(function () {
     Route::get('direct-purchase/{id}/documents/{document}', [DirectPurchaseController::class, 'viewDocument'])->name('direct-purchase.documents.show');
     Route::delete('direct-purchase/{id}/documents/{document}', [DirectPurchaseController::class, 'deleteDocument'])->name('direct-purchase.documents.destroy');
     Route::resource('direct-purchase', DirectPurchaseController::class);
-
-    Route::get('warehouse/data', [WarehouseController::class, 'data'])->name('warehouse.data');
-    Route::resource('warehouse', WarehouseController::class)->except(['create', 'show']);
 
     Route::get('goods-receipt/data', [GoodsReceiptController::class, 'data'])->name('goods-receipt.data');
     Route::get('goods-receipt/fetch-source-items', [GoodsReceiptController::class, 'fetchSourceItems'])->name('goods-receipt.fetch-source-items');

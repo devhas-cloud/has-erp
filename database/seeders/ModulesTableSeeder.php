@@ -209,14 +209,6 @@ class ModulesTableSeeder extends Seeder
                 'group' => 'Master Data',
             ],
             [
-                'module_code' => 'MOD_WAREHOUSE',
-                'module_name' => 'Warehouses',
-                'description' => 'Master data of warehouses / stock storage locations',
-                'route_name' => 'warehouse',
-                'icon' => 'fa fa-warehouse',
-                'group' => 'Master Data',
-            ],
-            [
                 'module_code' => 'MOD_FINANCE_NOTIFICATION',
                 'module_name' => 'Finance Notifications',
                 'description' => 'Daily WhatsApp reminders for supplier payables & customer receivables — on/off, send time, group / personal recipients, preview, send now',

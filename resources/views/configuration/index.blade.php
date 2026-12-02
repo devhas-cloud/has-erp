@@ -834,6 +834,7 @@
                         if (!sel) return;
                         var nameCol = res.columns[0];
                         var items = res.data;
+                        var currentVal = itemData && itemData[key] != null ? String(itemData[key]) : '';
                         if (ef.filter) {
                             items = items.filter(function(item) {
                                 return Object.keys(ef.filter).every(function(k) {
@@ -847,6 +848,17 @@
                             opt.textContent = item[nameCol];
                             sel.appendChild(opt);
                         });
+                        // Nilai tersimpan yang tersaring filter (mis. branch nonaktif) tetap
+                        // ditampilkan saat edit supaya tidak hilang diam-diam.
+                        if (currentVal && !items.some(function(item) { return String(item.id) === currentVal; })) {
+                            var current = res.data.find(function(item) { return String(item.id) === currentVal; });
+                            if (current) {
+                                var optCur = document.createElement('option');
+                                optCur.value = current.id;
+                                optCur.textContent = current[nameCol] + (current.status && current.status !== 'Active' ? ' (Inactive)' : '');
+                                sel.appendChild(optCur);
+                            }
+                        }
                         if (itemData && itemData[key] !== undefined) {
                             sel.value = itemData[key];
                         }

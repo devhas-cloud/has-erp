@@ -244,7 +244,7 @@ class BranchTransferTest extends TestCase
     public function test_branch_master_in_configuration_user_branch_and_warehouse_branch(): void
     {
         $admin = User::create(['username' => 'admin', 'email' => 'admin@has.com', 'password' => bcrypt('x'), 'role' => 'Admin']);
-        foreach (['configuration' => 'MOD_CONFIGURATION', 'user-management' => 'MOD_USER_MANAGEMENT', 'warehouse' => 'MOD_WAREHOUSE'] as $route => $code) {
+        foreach (['configuration' => 'MOD_CONFIGURATION', 'user-management' => 'MOD_USER_MANAGEMENT'] as $route => $code) {
             $module = Module::create(['module_code' => $code, 'module_name' => $code, 'route_name' => $route, 'icon' => 'fa fa-box', 'group' => 'Master Data']);
             UserAccessControl::create(['user_id' => $admin->id, 'module_id' => $module->id, 'can_create' => true, 'can_read' => true, 'can_update' => true, 'can_delete' => true, 'can_approve' => false]);
         }
@@ -261,10 +261,27 @@ class BranchTransferTest extends TestCase
         $this->actingAs($admin)->deleteJson(route('configuration.destroy', ['branches', $this->jakarta->id]))->assertStatus(422);
         $this->actingAs($admin)->deleteJson(route('configuration.destroy', ['branches', $medan->id]))->assertOk();
 
-        // Gudang wajib branch.
-        $this->actingAs($admin)->postJson(route('warehouse.store'), ['code' => 'X1', 'name' => 'Tanpa Branch', 'status' => 'Active'])->assertStatus(422);
-        $this->actingAs($admin)->postJson(route('warehouse.store'), ['code' => 'X1', 'name' => 'Gudang Baru', 'branch_id' => $this->bandung->id, 'status' => 'Active'])->assertOk();
-        $this->actingAs($admin)->getJson(route('warehouse.data'))->assertOk()->assertJsonFragment(['branch_name' => 'Cabang Bandung']);
+        // Gudang (tab Warehouse di Configuration): wajib branch, kode unik.
+        $this->actingAs($admin)->postJson(route('configuration.store', 'warehouses'), ['code' => 'X1', 'name' => 'Tanpa Branch', 'status' => 'Active'])->assertStatus(422);
+        $this->actingAs($admin)->postJson(route('configuration.store', 'warehouses'), ['code' => 'X1', 'name' => 'Gudang Baru', 'branch_id' => $this->bandung->id, 'status' => 'Active'])->assertOk();
+        $this->actingAs($admin)->postJson(route('configuration.store', 'warehouses'), ['code' => 'X1', 'name' => 'Duplikat', 'branch_id' => $this->bandung->id, 'status' => 'Active'])->assertStatus(422);
+        $baru = Warehouse::where('code', 'X1')->firstOrFail();
+        $this->actingAs($admin)->putJson(route('configuration.update', ['warehouses', $baru->id]), ['code' => 'X1', 'name' => 'Gudang Baru 2', 'branch_id' => $this->jakarta->id, 'status' => 'Active'])->assertOk();
+        $this->assertSame($this->jakarta->id, $baru->fresh()->branch_id);
+
+        // Daftar menampilkan nama branch tanpa menimpa branch_id (dipakai form edit); cari juga lewat nama branch.
+        $this->actingAs($admin)->getJson(route('configuration.list', ['warehouses', 'search' => 'Cabang Bandung']))->assertOk()
+            ->assertJsonPath('pagination.total', 1)
+            ->assertJsonPath('data.0.code', 'B1')
+            ->assertJsonPath('data.0.branch_name', 'Cabang Bandung')
+            ->assertJsonPath('data.0.branch_id', $this->bandung->id);
+
+        // Gudang yang masih punya stok tidak bisa dihapus; gudang kosong bisa.
+        $this->seedStock($this->bdgWarehouse->id, $this->cable, 5, ['unit_cost' => 1000]);
+        $this->actingAs($admin)->deleteJson(route('configuration.destroy', ['warehouses', $this->bdgWarehouse->id]))->assertStatus(422)
+            ->assertJsonPath('success', false);
+        $this->actingAs($admin)->deleteJson(route('configuration.destroy', ['warehouses', $baru->id]))->assertOk();
+        $this->assertNull(Warehouse::find($baru->id));
 
         // User: branch opsional.
         $this->actingAs($admin)->get(route('user-management.create'))->assertOk()->assertSee('All branches');
