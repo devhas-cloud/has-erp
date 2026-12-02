@@ -1027,8 +1027,9 @@ class QuotationController extends Controller
                 $this->syncConfigItems($quotation, $validated['config_items'] ?? [], $remapped);
                 $this->syncCostItems($quotation, $validated['cost_items'] ?? []);
 
+                // Harga item quotation apa adanya dari form (tidak disinkron ke master produk).
                 $totals = Quotation::calculateTotals(
-                    $this->applyFormulatedPrices($validated['items']),
+                    $validated['items'],
                     isset($validated['discount_percent']) && $validated['discount_percent'] !== '' ? (float) $validated['discount_percent'] : null,
                     isset($validated['discount_amount']) && $validated['discount_amount'] !== '' ? (float) $validated['discount_amount'] : null,
                     isset($validated['ppn_percent']) && $validated['ppn_percent'] !== '' ? (float) $validated['ppn_percent'] : null,
@@ -1257,8 +1258,9 @@ class QuotationController extends Controller
                 $this->syncConfigItems($quotation, $validated['config_items'] ?? [], $remapped);
                 $this->syncCostItems($quotation, $validated['cost_items'] ?? []);
 
+                // Harga item quotation apa adanya dari form (tidak disinkron ke master produk).
                 $totals = Quotation::calculateTotals(
-                    $this->applyFormulatedPrices($validated['items']),
+                    $validated['items'],
                     isset($validated['discount_percent']) && $validated['discount_percent'] !== '' ? (float) $validated['discount_percent'] : null,
                     isset($validated['discount_amount']) && $validated['discount_amount'] !== '' ? (float) $validated['discount_amount'] : null,
                     isset($validated['ppn_percent']) && $validated['ppn_percent'] !== '' ? (float) $validated['ppn_percent'] : null,
@@ -1981,37 +1983,12 @@ class QuotationController extends Controller
      * Simpan item hierarki: pass 1 insert semua baris (tanpa parent_id)
      * lalu pass 2 pasang parent_id berdasarkan parent_key.
      */
-    /**
-     * Paksa harga jual baris produk (part_number == code master) = formulasi
-     * dari harga beli master product. Baris manual (tanpa part_number /
-     * tanpa match) tidak disentuh. Dipakai syncItems() & calculateTotals()
-     * supaya quotation_items dan totals selalu konsisten dengan formulasi.
-     */
-    private function applyFormulatedPrices(array $items): array
-    {
-        $masterByCode = MasterProduct::whereIn('code', collect($items)->pluck('part_number')->filter()->unique())
-            ->get(['id', 'code', 'purchase_price', 'currency_id'])
-            ->keyBy('code');
-
-        foreach ($items as &$item) {
-            $master = isset($item['part_number']) && $item['part_number'] !== ''
-                ? ($masterByCode[$item['part_number']] ?? null)
-                : null;
-
-            if ($master && (float) $master->purchase_price > 0) {
-                $item['selling_price'] = ProductPricing::price($master->currency_id, $master->purchase_price)['price_idr'];
-            }
-        }
-        unset($item);
-
-        return $items;
-    }
-
     private function syncItems(Quotation $quotation, array $items, array $configIdMap = []): void
     {
         $quotation->items()->delete();
 
-        $items = $this->applyFormulatedPrices($items);
+        // Harga jual disimpan apa adanya (boleh kosong), tanpa ditimpa harga master
+        // produk walau part_number cocok dengan code master.
 
         $keyMap = [];
         $payload = [];

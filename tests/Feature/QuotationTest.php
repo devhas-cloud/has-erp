@@ -809,6 +809,43 @@ class QuotationTest extends TestCase
         $this->assertSame(999000.0, (float) $quotation->grand_total); // netto + ppn
     }
 
+    public function test_item_price_is_saved_as_entered_without_master_product_sync(): void
+    {
+        // Part number cocok dengan code master yang punya harga beli: harga item
+        // tetap apa adanya dari form (boleh kosong), tidak ditimpa harga master.
+        MasterProduct::create([
+            'division_id' => $this->division->id, 'name' => 'pH Analyzer', 'code' => 'PH-100', 'brand' => 'HAS',
+            'selling_price' => 5000000, 'purchase_price' => 2000000, 'status' => 'Active',
+        ]);
+        $config = $this->createApprovedConfiguration();
+
+        $this->actingAs($this->admin)->postJson(route('quotation.store'), [
+            'task_id' => $config->task_id,
+            'quote_configuration_ids' => [$config->id],
+            'items' => [
+                $this->itemPayload($config, ['_key' => 'row-1', 'item_no' => '1', 'part_number' => 'PH-100', 'qty' => 2, 'selling_price' => 1500000]),
+                $this->itemPayload($config, ['_key' => 'row-2', 'item_no' => '2', 'part_number' => 'PH-100', 'qty' => 1, 'selling_price' => null]),
+            ],
+        ])->assertOk();
+
+        $quotation = Quotation::latest('id')->firstOrFail();
+        $items = $quotation->items()->orderBy('sort_order')->get();
+        $this->assertSame(1500000.0, (float) $items[0]->selling_price);
+        $this->assertNull($items[1]->selling_price);
+        $this->assertSame(3000000.0, (float) $quotation->subtotal);
+
+        // Edit: harga dikosongkan tetap kosong.
+        $this->actingAs($this->admin)->putJson(route('quotation.update', $quotation->id), [
+            'task_id' => $config->task_id,
+            'quote_configuration_ids' => [$config->id],
+            'items' => [$this->itemPayload($config, ['_key' => 'row-1', 'part_number' => 'PH-100', 'qty' => 2, 'selling_price' => null])],
+        ])->assertOk();
+
+        $fresh = $quotation->fresh();
+        $this->assertNull($fresh->items()->first()->selling_price);
+        $this->assertSame(0.0, (float) $fresh->subtotal);
+    }
+
     public function test_store_with_manual_discount_and_ppn_amount(): void
     {
         $config = $this->createApprovedConfiguration();
