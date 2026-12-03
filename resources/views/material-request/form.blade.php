@@ -32,6 +32,7 @@
     .mr-tp-preview tr.is-inactive td { opacity: .5; text-decoration: line-through; }
     .mr-tp-qty-new { color: #065f46; font-weight: 600; }
 </style>
+@include('material-request.partials.form-kit')
 @endsection
 
 @section('content')
@@ -57,10 +58,11 @@
 <div class="alert alert-danger py-2" style="font-size:13px"><i class="fa fa-circle-xmark me-1"></i>Rejected: {{ $mr->reject_reason }}</div>
 @endif
 
+<div id="mr-form-root">
 <div class="row g-3">
     <div class="col-xl-9">
         <div class="card-custom fade-in mb-3">
-            <div class="card-header-custom"><span><i class="fa-solid fa-diagram-project me-2" style="color:var(--accent)"></i>Project &amp; Branch</span></div>
+            <div class="card-header-custom"><span><span class="mr-step-no" data-step="header" data-no="1">1</span>Project &amp; Branch</span></div>
             <div class="card-body-custom">
                 <div class="row g-3">
                     <div class="col-lg-6">
@@ -97,6 +99,7 @@
 
         @include('material-request.partials.items-editor', [
             'editorTitle' => 'Material',
+            'editorStep' => 2,
             'editorExtraButtons' => '<button type="button" class="btn btn-sm btn-outline-primary" onclick="MrTemplatePicker.open()"><i class="fa fa-layer-group me-1"></i>Take from Template</button>',
         ])
     </div>
@@ -108,7 +111,7 @@
                 <table class="info-table" style="width:100%">
                     <tr><td>Material lines</td><td class="text-end fw-semibold" id="mr-sum-lines">0</td></tr>
                     <tr><td><span class="mr-kind mr-kind-material">Material</span></td><td class="text-end" id="mr-sum-material">0</td></tr>
-                    <tr><td><span class="mr-kind mr-kind-serial">Ber-SN</span></td><td class="text-end" id="mr-sum-serial">0</td></tr>
+                    <tr><td><span class="mr-kind mr-kind-serial">Serialized</span></td><td class="text-end" id="mr-sum-serial">0</td></tr>
                     <tr><td>Qty not entered</td><td class="text-end" id="mr-sum-empty">0</td></tr>
                 </table>
                 <div id="mr-sum-templates" class="mt-2" style="font-size:12px;display:none">
@@ -123,10 +126,19 @@
                     <i class="fa fa-floppy-disk me-1"></i> Save as Template
                 </button>
                 @endif
-                <div style="font-size:11px;color:var(--text-muted);margin-top:8px">Units follow the master product. Once approved, the warehouse hands over the materials via Material Handover.</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:8px">Units follow the master product. Once approved, the warehouse hands over the materials via Material Handover. <kbd>Ctrl</kbd>+<kbd>S</kbd> submits.</div>
             </div>
         </div>
     </div>
+</div>
+
+{{-- Layar < 1200px: ringkasan + tombol simpan menempel di bawah, tidak tertinggal di bawah tabel panjang. --}}
+<div class="mr-actionbar d-xl-none">
+    <div class="mr-ab-info"><strong id="mr-ab-lines">0</strong> line(s) · <span id="mr-ab-empty">0 qty not entered</span></div>
+    <button type="button" class="btn btn-primary btn-sm" id="mr-save-bar" onclick="mrSave()">
+        <i class="fa fa-paper-plane me-1"></i> {{ $isEdit ? 'Save & Submit' : 'Submit' }}
+    </button>
+</div>
 </div>
 @push('modals')
 <div class="modal fade" id="mrTemplateModal" tabindex="-1" aria-hidden="true">
@@ -221,6 +233,20 @@ function mrSummary(items) {
     $('#mr-sum-material').text(material);
     $('#mr-sum-serial').text(serial);
     $('#mr-sum-empty').html(empty ? '<span class="text-danger fw-semibold">' + empty + '</span>' : '0');
+    $('#mr-ab-lines').text(items.length);
+    $('#mr-ab-empty').html(empty ? '<span class="text-danger fw-semibold">' + empty + ' qty not entered</span>' : 'all qty entered');
+    MrFormKit.step('items', items.length > 0 && empty === 0);
+    MrFormKit.markDirty();
+}
+
+function mrHeaderStep() {
+    MrFormKit.step('header', !!($('#mr-project').val() && $('#mr-branch').val() && $('#mr-date').val()));
+}
+
+function mrSetSaving(on) {
+    $('#mr-save, #mr-save-bar').prop('disabled', on);
+    $('#mr-save').html(on ? '<span class="spinner-border spinner-border-sm me-1"></span> Saving...' : mrSaveLabel);
+    $('#mr-save-bar').html(on ? '<span class="spinner-border spinner-border-sm me-1"></span> Saving...' : mrSaveLabel);
 }
 
 /* ── Popup Ambil dari Template ── */
@@ -364,12 +390,14 @@ function mrErrorMessage(xhr, fallback) {
 }
 
 function mrSave() {
-    if (!$('#mr-project').val()) { toastr.error('Select a project.'); return; }
-    if (!$('#mr-branch').val()) { toastr.error('Select a branch.'); return; }
+    if ($('#mr-save').prop('disabled')) return;
+    if (!$('#mr-project').val()) return MrFormKit.invalid('#mr-project', 'Select a project.');
+    if (!$('#mr-branch').val()) return MrFormKit.invalid('#mr-branch', 'Select a branch.');
+    if (!$('#mr-date').val()) return MrFormKit.invalid('#mr-date', 'Enter the request date.');
     var res = MrItems.collect();
     if (res.error) { toastr.error(res.error); return; }
 
-    $('#mr-save').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+    mrSetSaving(true);
     $.ajax({
         url: mrSaveUrl, method: mrSaveMethod, contentType: 'application/json',
         headers: { 'X-CSRF-TOKEN': mrCsrf, 'Accept': 'application/json' },
@@ -381,18 +409,23 @@ function mrSave() {
             items: res.items
         })
     }).done(function(r) {
-        toastr.success(r.message || 'Tersimpan.');
+        MrFormKit.clean();
+        toastr.success(r.message || 'Saved.');
         setTimeout(function() { window.location.href = mrShowUrl.replace('__ID__', r.id); }, 600);
     }).fail(function(xhr) {
         toastr.error(mrErrorMessage(xhr, 'Failed to save.'));
-        $('#mr-save').prop('disabled', false).html(mrSaveLabel);
+        mrSetSaving(false);
     });
 }
 
 $(document).ready(function() {
     mrSaveLabel = $('#mr-save').html();
     $('#mr-project').select2({ theme: 'bootstrap-5', width: '100%' });
+    MrFormKit.init({ root: '#mr-form-root', save: mrSave });
     MrItems.init(mrInitial, mrSummary);
+    $('#mr-project, #mr-branch, #mr-date').on('change', mrHeaderStep);
+    mrHeaderStep();
+    MrFormKit.ready();
 });
 </script>
 @endsection

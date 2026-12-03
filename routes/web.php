@@ -472,6 +472,7 @@ Route::middleware(['auth', 'access.control'])->group(function () {
     Route::post('material-request/{id}/approve', [MaterialRequestController::class, 'approve'])->whereNumber('id')->name('material-request.approve');
     Route::post('material-request/{id}/reject', [MaterialRequestController::class, 'reject'])->whereNumber('id')->name('material-request.reject');
     Route::patch('material-request/{id}/close', [MaterialRequestController::class, 'close'])->whereNumber('id')->name('material-request.close');
+    Route::get('material-request/{id}/pdf', [MaterialRequestController::class, 'pdf'])->whereNumber('id')->name('material-request.pdf');
     Route::resource('material-request', MaterialRequestController::class);
 
     Route::get('material-handover/data', [MaterialHandoverController::class, 'data'])->name('material-handover.data');

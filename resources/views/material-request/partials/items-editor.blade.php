@@ -4,7 +4,8 @@
       MrItems.init(initialItems)          isi awal
       MrItems.add(list, {merge:true})     tambah; produk sama -> qty dijumlahkan
       MrItems.collect()                   {items, error} untuk disimpan
-    Param Blade: $editorTitle (judul kartu), $editorExtraButtons (HTML tombol tambahan).
+    Param Blade: $editorTitle (judul kartu), $editorExtraButtons (HTML tombol tambahan),
+    $editorStep (opsional: nomor langkah form, lihat partials/form-kit).
 --}}
 <style>
     .mr-items-card .card-header-custom { gap: 8px; flex-wrap: wrap; }
@@ -53,7 +54,7 @@
 
 <div class="card-custom fade-in mr-items-card">
     <div class="card-header-custom d-flex justify-content-between align-items-center">
-        <span><i class="fa-solid fa-boxes-stacked me-2" style="color:var(--accent)"></i>{{ $editorTitle ?? 'Material' }} <span class="badge rounded-pill ms-1" style="background:var(--accent-subtle,#ecfdf5);color:var(--accent);font-size:11px" id="mr-count-badge">0</span></span>
+        <span>@isset($editorStep)<span class="mr-step-no" data-step="items" data-no="{{ $editorStep }}">{{ $editorStep }}</span>@else<i class="fa-solid fa-boxes-stacked me-2" style="color:var(--accent)"></i>@endisset{{ $editorTitle ?? 'Material' }} <span class="badge rounded-pill ms-1" style="background:var(--accent-subtle,#ecfdf5);color:var(--accent);font-size:11px" id="mr-count-badge">0</span></span>
         <div class="d-flex gap-2 flex-wrap">
             {!! $editorExtraButtons ?? '' !!}
             <button type="button" class="btn btn-sm btn-primary" onclick="MrPicker.open()"><i class="fa fa-magnifying-glass-plus me-1"></i>Select Products</button>

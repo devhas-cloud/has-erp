@@ -5,13 +5,20 @@
 
 @section('styles')
 @include('partials.list-toolbar')
+<style>
+    .mr-chip { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+    .mr-chip-material { background: #e0f2fe; color: #075985; }
+    .mr-chip-serial { background: #fef3c7; color: #92400e; }
+    .mr-doc-link { font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; text-decoration: none; }
+    .mr-doc-link:hover { color: var(--accent); text-decoration: underline; }
+</style>
 @endsection
 
 @section('content')
 <div class="page-header">
     <div>
         <h1 class="page-header-title">Material Request</h1>
-        <p class="page-header-sub">Project material requests for production</p>
+        <p class="page-header-sub">Project material requests for production. Once approved, the warehouse hands the materials over via Material Handover.</p>
     </div>
     @if($canCreate)
     <div class="page-header-actions">
@@ -53,10 +60,10 @@
                 <input type="search" class="form-control" data-search placeholder="Search MR no., project, material…" autocomplete="off">
                 <button type="button" class="lt-clear" title="Clear search"><i class="fa fa-xmark"></i></button>
             </div>
-            <select class="form-select" data-filter="status" aria-label="Status">
-                <option value="">All Statuses</option>
+            <select class="form-select" data-filter="status" data-status-select aria-label="Status">
+                <option value="" data-label="All Statuses">All Statuses</option>
                 @foreach(\App\Models\MaterialRequest::STATUS_LABELS as $key => $label)
-                    <option value="{{ $key }}">{{ $label }}</option>
+                    <option value="{{ $key }}" data-label="{{ $label }}">{{ $label }}</option>
                 @endforeach
             </select>
             <select class="form-select" data-filter="project" data-searchable aria-label="Project">
@@ -88,15 +95,12 @@
             <table id="mr-table" class="table table-custom align-middle mb-0" style="width:100%">
                 <thead>
                     <tr>
-                        <th style="width:50px">#</th>
-                        <th>No. MR</th>
-                        <th>Date</th>
-                        <th>Project</th>
-                        <th>Branch</th>
-                        <th class="text-center">Material</th>
-                        <th style="width:130px">Handed Over</th>
-                        <th>Status</th>
-                        <th class="text-center" style="width:90px">Actions</th>
+                        <th style="width:150px">MR No.</th>
+                        <th>Project · Branch</th>
+                        <th style="width:190px">Contents</th>
+                        <th style="width:140px">Handed Over</th>
+                        <th style="width:130px">Status</th>
+                        <th class="text-center" style="width:80px">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -188,16 +192,23 @@ $(document).ready(function() {
         ajax: { url: '{{ route("material-request.data") }}', data: function(d) { return mrToolbar.params(d); } },
         order: [],
         columns: [
-            { data: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center' },
             { data: 'request_number', orderable: false, searchable: true,
                 render: function(data, type, row) {
-                    return '<strong style="color:var(--text-primary);font-variant-numeric:tabular-nums">' + mrEsc(data) + '</strong>'
-                        + '<div style="font-size:11.5px;color:var(--text-muted)">' + mrEsc(row.creator) + '</div>';
+                    return '<a class="mr-doc-link" href="' + mrShowUrl.replace('__ID__', row.id) + '">' + mrEsc(data) + '</a>'
+                        + '<div style="font-size:11.5px;color:var(--text-muted)">' + mrEsc(row.request_date) + ' · ' + mrEsc(row.creator) + '</div>';
                 } },
-            { data: 'request_date', orderable: false, searchable: false },
-            { data: 'project', orderable: false, searchable: true, render: function(data) { return mrEsc(data); } },
-            { data: 'branch', orderable: false, searchable: false, render: function(data) { return mrEsc(data); } },
-            { data: 'item_count', orderable: false, searchable: false, className: 'text-center' },
+            { data: 'project', orderable: false, searchable: true,
+                render: function(data, type, row) {
+                    return '<div style="color:var(--text-primary)">' + mrEsc(data) + '</div>'
+                        + '<div style="font-size:11.5px;color:var(--text-muted)">' + mrEsc(row.branch) + '</div>';
+                } },
+            { data: 'item_count', orderable: false, searchable: false,
+                render: function(data, type, row) {
+                    var parts = [];
+                    if (row.material_count) parts.push('<span class="mr-chip mr-chip-material">' + row.material_count + ' material</span>');
+                    if (row.serial_count) parts.push('<span class="mr-chip mr-chip-serial">' + row.serial_count + ' serialized</span>');
+                    return parts.length ? '<div class="d-flex flex-wrap gap-1">' + parts.join('') + '</div>' : '<span style="color:var(--text-muted)">—</span>';
+                } },
             { data: 'progress', orderable: false, searchable: false,
                 render: function(data) {
                     return '<div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height:6px"><div class="progress-bar" style="width:' + data + '%;background:var(--accent)"></div></div>'
@@ -215,6 +226,8 @@ $(document).ready(function() {
                 } }
         ]
     });
+    // Jumlah per status tampil di pilihan filter Status.
+    mrTable.on('xhr.dt', function(e, settings, json) { mrToolbar.statusCounts(json); });
 });
 
 /* ── Tab ── */

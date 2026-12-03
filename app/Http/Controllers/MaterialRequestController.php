@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Branch;
+use App\Models\Currency;
 use App\Models\Log;
 use App\Models\MasterProduct;
 use App\Models\MaterialHandoverItem;
@@ -11,6 +12,7 @@ use App\Models\MaterialRequestItem;
 use App\Models\Project;
 use App\Services\StockService;
 use App\Support\ModuleAccess;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -40,12 +42,11 @@ class MaterialRequestController extends Controller
     public function data(Request $request): JsonResponse
     {
         $query = MaterialRequest::visibleTo(Auth::user())
-            ->with(['project:id,project_number,project_name', 'branch:id,name', 'creator', 'items.handoverItems']);
+            ->with(['project:id,project_number,project_name', 'branch:id,name', 'creator', 'items.handoverItems', 'items.masterProduct:id,is_material']);
 
         $recordsTotal = (clone $query)->count();
 
         $query
-            ->when($request->input('status'), fn ($q, $status) => $q->where('status', $status))
             ->when($request->integer('project'), fn ($q, $id) => $q->where('project_id', $id))
             ->when($request->integer('branch'), fn ($q, $id) => $q->where('branch_id', $id))
             ->when($request->input('date_from'), fn ($q, $date) => $q->whereDate('request_date', '>=', $date))
@@ -60,19 +61,35 @@ class MaterialRequestController extends Controller
                 ->orWhereHas('items.masterProduct', fn ($p) => $p->where('code', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%")));
         }
 
+        // Jumlah per status (kartu ringkasan) mengikuti cari & filter lain, sebelum filter status.
+        $statusCounts = (clone $query)->reorder()->toBase()
+            ->select('status')->selectRaw('COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+
+        $status = $request->input('status');
+        if ($status && array_key_exists($status, MaterialRequest::STATUS_LABELS)) {
+            $query->where('status', $status);
+        }
+
         $recordsFiltered = (clone $query)->count();
         $start = (int) $request->input('start', 0);
         $length = (int) $request->input('length', 10);
-        $rows = $query->orderByDesc('id')->offset($start)->limit($length)->get();
+        // Yang perlu tindakan lebih dulu: menunggu approval, lalu approved (menunggu serah terima).
+        $rows = $query
+            ->orderByRaw('CASE status WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END', [MaterialRequest::STATUS_WAITING_APPROVAL, MaterialRequest::STATUS_APPROVED])
+            ->orderByDesc('id')
+            ->offset($start)->limit($length)->get();
         $user = Auth::user();
 
         return response()->json([
             'draw' => (int) $request->input('draw'),
             'recordsTotal' => $recordsTotal,
             'recordsFiltered' => $recordsFiltered,
+            'status_counts' => collect(MaterialRequest::STATUS_LABELS)
+                ->map(fn ($label, $key) => (int) ($statusCounts[$key] ?? 0)),
             'data' => $rows->map(function (MaterialRequest $mr, $i) use ($start, $user) {
                 $requested = $mr->items->sum('qty');
                 $handed = $mr->items->sum(fn (MaterialRequestItem $item) => $item->handedQty());
+                $materialCount = $mr->items->filter(fn (MaterialRequestItem $item) => (bool) $item->masterProduct?->is_material)->count();
 
                 return [
                     'DT_RowIndex' => $start + $i + 1,
@@ -82,6 +99,8 @@ class MaterialRequestController extends Controller
                     'project' => $mr->project ? $mr->project->project_number.' — '.$mr->project->project_name : '—',
                     'branch' => $mr->branch?->name ?? '—',
                     'item_count' => $mr->items->count(),
+                    'material_count' => $materialCount,
+                    'serial_count' => $mr->items->count() - $materialCount,
                     'progress' => $requested > 0 ? (int) floor(min(1, $handed / $requested) * 100) : 0,
                     'creator' => $mr->creator?->display_name ?? '—',
                     'status' => $mr->status,
@@ -90,6 +109,38 @@ class MaterialRequestController extends Controller
                 ];
             }),
         ]);
+    }
+
+    /**
+     * Cetak Material Request (dokumen internal permintaan material ke gudang).
+     */
+    public function pdf($id)
+    {
+        $mr = $this->find($id, [
+            'project', 'branch', 'creator', 'approver', 'rejecter', 'closer',
+            'items.masterProduct.currency', 'items.handoverItems', 'handovers',
+        ]);
+
+        // Harga beli master (estimasi, kurs saat ini) untuk semua pembaca MR — keputusan
+        // user 3 Des 2026: di PDF MR tidak dibatasi aturan akses harga master produk.
+        $prices = $mr->items->mapWithKeys(function (MaterialRequestItem $item) {
+            $product = $item->masterProduct;
+            if (! $product || (float) $product->purchase_price <= 0) {
+                return [$item->id => null];
+            }
+            $currency = strtoupper((string) ($product->currency?->name ?: Currency::baseName()));
+            $unitBase = round((float) $product->purchase_price * Currency::rateOf($product->currency?->name), 4);
+
+            return [$item->id => [
+                'currency' => $currency,
+                'unit_currency' => (float) $product->purchase_price,
+                'unit_base' => $unitBase,
+                'amount_base' => round($unitBase * (float) $item->qty, 2),
+            ]];
+        });
+        return Pdf::loadView('material-request.pdf', compact('mr', 'prices'))
+            ->setPaper('a4', 'portrait')
+            ->stream('MaterialRequest-'.$mr->request_number.'.pdf');
     }
 
     public function create()

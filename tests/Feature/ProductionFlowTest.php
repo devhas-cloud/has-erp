@@ -299,6 +299,77 @@ class ProductionFlowTest extends TestCase
         $this->actingAs($this->requester)->get(route('production.show', $second->id))->assertOk()->assertSee('salah rakit');
     }
 
+    public function test_material_request_list_counts_status_orders_pending_first_and_shows_composition(): void
+    {
+        $approved = $this->approvedMr([['master_product_id' => $this->panel->id, 'qty' => 1]]);
+        $pendingId = $this->createMr([
+            ['master_product_id' => $this->cable->id, 'qty' => 10],
+            ['master_product_id' => $this->cap->id, 'qty' => 2],
+            ['master_product_id' => $this->lamp->id, 'qty' => 1],
+        ])->assertOk()->json('id');
+
+        // Yang menunggu approval tampil lebih dulu walau dibuat lebih dulu / belakangan.
+        $res = $this->actingAs($this->approver)->getJson(route('material-request.data', ['draw' => 1]))->assertOk();
+        $this->assertSame($pendingId, $res->json('data.0.id'));
+        $this->assertSame($approved->id, $res->json('data.1.id'));
+        $this->assertSame(1, $res->json('status_counts.waiting_approval'));
+        $this->assertSame(1, $res->json('status_counts.approved'));
+        $this->assertSame(2, $res->json('data.0.material_count'));
+        $this->assertSame(1, $res->json('data.0.serial_count'));
+
+        // Filter status: jumlah per status tetap utuh (dihitung sebelum filter status).
+        $res = $this->actingAs($this->approver)->getJson(route('material-request.data', ['draw' => 2, 'status' => 'approved']))->assertOk();
+        $this->assertSame(1, $res->json('recordsFiltered'));
+        $this->assertSame($approved->id, $res->json('data.0.id'));
+        $this->assertSame(1, $res->json('status_counts.waiting_approval'));
+
+        // Detail: satu aksi utama per kondisi, aksi sekunder di menu More, tombol cetak PDF.
+        $this->actingAs($this->approver)->get(route('material-request.show', $pendingId))->assertOk()
+            ->assertSee('Approve')->assertSee('Waiting for your decision')->assertSee('Print PDF');
+        $this->actingAs($this->requester)->get(route('material-request.show', $pendingId))->assertOk()
+            ->assertSee('More')->assertDontSee('Waiting for your decision');
+
+        // Cetak PDF: hanya MR yang terlihat oleh user (branch lain 404).
+        $this->actingAs($this->requester)->get(route('material-request.pdf', $pendingId))->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+        $this->actingAs($this->bandungUser)->get(route('material-request.pdf', $pendingId))->assertNotFound();
+    }
+
+    public function test_material_request_pdf_shows_purchase_price_to_all_readers(): void
+    {
+        $this->panel->update(['purchase_price' => 150000]);
+        $this->cable->update(['purchase_price' => 2500]);
+        $id = $this->createMr([
+            ['master_product_id' => $this->panel->id, 'qty' => 2],
+            ['master_product_id' => $this->cable->id, 'qty' => 10],
+            ['master_product_id' => $this->cap->id, 'qty' => 1],
+        ])->assertOk()->json('id');
+
+        // Tangkap data view PDF (isi PDF terkompresi), lalu render HTML-nya.
+        $captured = [];
+        $fake = \Mockery::mock(\Barryvdh\DomPDF\PDF::class);
+        $fake->shouldReceive('setPaper')->andReturnSelf();
+        $fake->shouldReceive('stream')->andReturn(response('pdf'));
+        \Barryvdh\DomPDF\Facade\Pdf::shouldReceive('loadView')->andReturnUsing(function ($view, $data) use (&$captured, $fake) {
+            $captured[] = view($view, $data)->render();
+
+            return $fake;
+        });
+
+        // Admin: harga beli tampil per baris + total (produk tanpa harga beli = "—", tidak dihitung).
+        $admin = User::create(['username' => 'admin', 'email' => 'admin@has.com', 'password' => bcrypt('x'), 'role' => 'Admin', 'branch_id' => null]);
+        $this->actingAs($admin)->get(route('material-request.pdf', $id))->assertOk();
+        $this->assertStringContainsString('Purchase Price', $captured[0]);
+        $this->assertStringContainsString('300,000', $captured[0]);
+        $this->assertStringContainsString('25,000', $captured[0]);
+        $this->assertStringContainsString('325,000', $captured[0]);
+
+        // User biasa (bukan Admin/IMS) juga melihat harga beli di PDF MR.
+        $this->actingAs($this->requester)->get(route('material-request.pdf', $id))->assertOk();
+        $this->assertStringContainsString('Purchase Price', $captured[1]);
+        $this->assertStringContainsString('325,000', $captured[1]);
+    }
+
     public function test_handover_cost_is_frozen_when_material_balance_cost_changes(): void
     {
         $cableRow = $this->seedStock($this->jktMain->id, $this->cable, 10, ['unit_cost' => 5000, 'unit' => 'Meter'])->first();
