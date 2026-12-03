@@ -372,6 +372,61 @@ class ProductionFlowTest extends TestCase
         }
     }
 
+    public function test_material_request_notifications_route_to_approver_warehouse_purchasing_and_creator(): void
+    {
+        $notes = fn (User $user) => \App\Models\Notification::where('user_id', $user->id)->orderBy('id')->get();
+
+        // 1 Diajukan -> approver (tanpa branch = semua branch); pembuat & user branch lain tidak.
+        $id = $this->createMr([['master_product_id' => $this->cable->id, 'qty' => 50], ['master_product_id' => $this->cap->id, 'qty' => 2]])->assertOk()->json('id');
+        $this->assertSame(['material_request_approval_required'], $notes($this->approver)->pluck('type')->all());
+        $this->assertCount(0, $notes($this->requester));
+        $this->assertCount(0, $notes($this->bandungUser));
+
+        // 3 Ditolak -> pembuat, link perbaiki.
+        $this->actingAs($this->approver)->postJson(route('material-request.reject', $id), ['reason' => 'qty kurang jelas'])->assertOk();
+        $rejected = $notes($this->requester)->last();
+        $this->assertSame('material_request_rejected', $rejected->type);
+        $this->assertStringContainsString('qty kurang jelas', $rejected->body);
+        $this->assertSame(route('material-request.edit', $id), $rejected->data['url']);
+
+        // Diajukan ulang -> approver lagi.
+        $this->actingAs($this->requester)->putJson(route('material-request.update', $id), [
+            'project_id' => $this->project->id, 'branch_id' => $this->jakarta->id, 'request_date' => '2026-11-17',
+            'items' => [['master_product_id' => $this->cable->id, 'qty' => 50], ['master_product_id' => $this->cap->id, 'qty' => 2]],
+        ])->assertOk();
+        $this->assertSame('Material Request Diajukan Ulang', $notes($this->approver)->last()->title);
+
+        // Stok kabel cukup, cap kurang -> pembelian diberi tahu hanya untuk cap.
+        $this->seedStock($this->jktMain->id, $this->cable, 60);
+        $this->actingAs($this->approver)->postJson(route('material-request.approve', $id))->assertOk();
+
+        // 2a Gudang branch MR (pembuat juga pemegang handover -> 1 pesan gabungan, link handover).
+        $toCreator = $notes($this->requester)->last();
+        $this->assertSame('material_request_ready_for_handover', $toCreator->type);
+        $this->assertSame(1, $notes($this->requester)->whereIn('type', ['material_request_ready_for_handover', 'material_request_needs_purchase', 'material_request_approved'])->count());
+        $this->assertStringContainsString('perlu dibeli', $toCreator->body);
+        // 2b Pembelian (user branch lain tetap dapat; Direct Purchase lintas branch) -> link PDF MR via modul DP.
+        $toPurchasing = $notes($this->bandungUser)->last();
+        $this->assertSame('material_request_needs_purchase', $toPurchasing->type);
+        $this->assertSame(route('direct-purchase.material-request-pdf', $id), $toPurchasing->data['url']);
+        $this->assertStringContainsString('1 material', $toPurchasing->body);
+        // Approver (pelaku) tidak menerima notif persetujuannya sendiri.
+        $this->assertNotContains('material_request_ready_for_handover', $notes($this->approver)->pluck('type')->all());
+
+        $shortages = app(\App\Services\MaterialRequestNotifier::class)->shortages(MaterialRequest::findOrFail($id));
+        $this->assertSame(['CAP-1'], $shortages->pluck('code')->all());
+
+        // PDF lewat modul Direct Purchase bisa dibuka user branch lain; lewat modul MR tidak.
+        $this->actingAs($this->bandungUser)->get(route('direct-purchase.material-request-pdf', $id))->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->actingAs($this->bandungUser)->get(route('material-request.pdf', $id))->assertNotFound();
+
+        // Stok cukup semua -> pembelian TIDAK diberi tahu.
+        $this->seedStock($this->jktMain->id, $this->lamp, 5, [], ['SN-A', 'SN-B', 'SN-C', 'SN-D', 'SN-E']);
+        $before = $notes($this->bandungUser)->count();
+        $this->approvedMr([['master_product_id' => $this->lamp->id, 'qty' => 2]]);
+        $this->assertSame($before, $notes($this->bandungUser)->count());
+    }
+
     public function test_handover_cost_is_frozen_when_material_balance_cost_changes(): void
     {
         $cableRow = $this->seedStock($this->jktMain->id, $this->cable, 10, ['unit_cost' => 5000, 'unit' => 'Meter'])->first();

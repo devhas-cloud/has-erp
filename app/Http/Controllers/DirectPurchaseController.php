@@ -401,6 +401,23 @@ class DirectPurchaseController extends Controller
     }
 
     /**
+     * PDF satu Material Request untuk bagian pembelian (link notifikasi "perlu dibeli").
+     * Akses lewat hak baca Direct Purchase, tanpa batas branch MR — isi sama dengan
+     * PDF di modul Material Request.
+     */
+    public function materialRequestPdf($id)
+    {
+        $mr = MaterialRequest::with([
+            'project', 'branch', 'creator.division', 'approver.division', 'rejecter', 'closer',
+            'items.masterProduct', 'items.handoverItems', 'handovers',
+        ])->findOrFail($id);
+
+        return Pdf::loadView('material-request.pdf', compact('mr'))
+            ->setPaper('a4', 'portrait')
+            ->stream('MaterialRequest-'.$mr->request_number.'.pdf');
+    }
+
+    /**
      * Data acuan pembelian dari Material Request Disetujui (dipakai pop-up & PDF).
      *
      * MR yang digabung dibatasi satu branch DAN satu divisi peminta (divisi pembuat MR),

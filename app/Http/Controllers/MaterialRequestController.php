@@ -9,6 +9,7 @@ use App\Models\MaterialHandoverItem;
 use App\Models\MaterialRequest;
 use App\Models\MaterialRequestItem;
 use App\Models\Project;
+use App\Services\MaterialRequestNotifier;
 use App\Services\StockService;
 use App\Support\ModuleAccess;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -150,6 +151,7 @@ class MaterialRequestController extends Controller
         });
 
         Log::record('create_material_request', 'Material Request '.$mr->request_number.' diajukan oleh '.Auth::user()->display_name, MaterialRequest::MODULE_CODE, $mr);
+        app(MaterialRequestNotifier::class)->submitted($mr);
 
         return response()->json(['success' => true, 'message' => 'Material Request '.$mr->request_number.' submitted for approval.', 'id' => $mr->id]);
     }
@@ -216,6 +218,7 @@ class MaterialRequestController extends Controller
 
         if ($resubmit) {
             Log::record('resubmit_material_request', 'Material Request '.$mr->request_number.' diperbaiki dan diajukan ulang oleh '.Auth::user()->display_name, MaterialRequest::MODULE_CODE, $mr);
+            app(MaterialRequestNotifier::class)->submitted($mr->fresh(), true);
         }
 
         return response()->json([
@@ -248,6 +251,7 @@ class MaterialRequestController extends Controller
 
         $mr->update(['status' => MaterialRequest::STATUS_APPROVED, 'approved_by' => Auth::id(), 'approved_at' => now()]);
         Log::record('approve_material_request', 'Material Request '.$mr->request_number.' disetujui oleh '.Auth::user()->display_name, MaterialRequest::MODULE_CODE, $mr);
+        app(MaterialRequestNotifier::class)->approved($mr);
 
         return response()->json(['success' => true, 'message' => 'Material Request approved. The warehouse can hand over the materials.']);
     }
@@ -267,6 +271,7 @@ class MaterialRequestController extends Controller
             'reject_reason' => $validated['reason'],
         ]);
         Log::record('reject_material_request', 'Material Request '.$mr->request_number.' ditolak oleh '.Auth::user()->display_name.': '.$validated['reason'], MaterialRequest::MODULE_CODE, $mr);
+        app(MaterialRequestNotifier::class)->rejected($mr);
 
         return response()->json(['success' => true, 'message' => 'Material Request rejected.']);
     }
