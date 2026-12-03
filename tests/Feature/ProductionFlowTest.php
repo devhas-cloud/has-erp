@@ -633,6 +633,73 @@ class ProductionFlowTest extends TestCase
         $this->assertEqualsWithDelta(0, $this->stockAllocated($this->otherProject), 0.01);
     }
 
+    public function test_finance_form_traces_projects_and_approver_from_material_requests(): void
+    {
+        $opsDivision = $this->requester->division_id;
+        $otherDivision = Division::create(['division_name' => 'Gudang', 'description' => 'Gudang', 'type' => 'Internal', 'status' => 'Active']);
+        $otherUser = User::create(['username' => 'gdg', 'email' => 'gdg@has.com', 'password' => bcrypt('x'), 'division_id' => $otherDivision->id, 'branch_id' => $this->jakarta->id]);
+        $otherApprover = User::create(['username' => 'gdg-boss', 'email' => 'gdgboss@has.com', 'password' => bcrypt('x'), 'division_id' => $otherDivision->id]);
+
+        // Divisi Ops: 2 MR (project berbeda) butuh kabel & cap.
+        $first = $this->approvedMr([['master_product_id' => $this->cable->id, 'qty' => 50], ['master_product_id' => $this->cap->id, 'qty' => 4]]);
+        $secondId = $this->createMr([['master_product_id' => $this->cable->id, 'qty' => 10]], ['project_id' => $this->otherProject->id])->json('id');
+        $this->actingAs($this->approver)->postJson(route('material-request.approve', $secondId))->assertOk();
+        // Divisi lain juga butuh kabel (hanya 1 produk cocok) -> kalah dari divisi Ops (2 produk).
+        $third = Project::create(array_merge($this->project->only(['company_id', 'po_date', 'po_date_received', 'po_due_date', 'total_sale_amount', 'net_sale_amount']), [
+            'project_number' => '26110003', 'project_name' => 'Gudang Project', 'po_number_company' => 'PO-3', 'status' => Project::STATUS_ACTIVE,
+        ]));
+        $otherMr = MaterialRequest::create(['request_number' => 'MR-OTHER', 'project_id' => $third->id, 'branch_id' => $this->jakarta->id, 'request_date' => '2026-11-17',
+            'status' => MaterialRequest::STATUS_APPROVED, 'created_by' => $otherUser->id, 'approved_by' => $otherApprover->id, 'approved_at' => now()->subMinute()]);
+        $otherMr->items()->create(['master_product_id' => $this->cable->id, 'qty' => 5, 'unit' => 'Meter']);
+
+        // Popup "Add from Material Request": dibatasi satu divisi peminta.
+        $res = $this->actingAs($this->requester)->getJson(route('direct-purchase.material-requests'))->assertOk();
+        $this->assertSame($opsDivision, $res->json('division_id'));
+        $this->assertCount(2, $res->json('divisions'));
+        $this->assertEquals(60, collect($res->json('data'))->firstWhere('code', 'CBL-1')['need']);
+        $res = $this->actingAs($this->requester)->getJson(route('direct-purchase.material-requests', ['division_id' => $otherDivision->id]))->assertOk();
+        $this->assertSame(['CBL-1'], collect($res->json('data'))->pluck('code')->all());
+        $this->assertEquals(5, $res->json('data.0.need'));
+
+        $dp = DirectPurchase::create(['supplier_name' => 'Toko Kabel', 'purpose' => DirectPurchase::PURPOSE_STOCK, 'status' => DirectPurchase::STATUS_DRAFT,
+            'date' => '2026-11-18', 'notes' => 'Online shop', 'created_by' => $this->requester->id]);
+        $dp->items()->create(['master_product_id' => $this->cable->id, 'description' => 'Kabel NYY', 'qty' => 60, 'unit' => 'Meter', 'price' => 10000, 'sort_order' => 1]);
+        $dp->items()->create(['master_product_id' => $this->cap->id, 'description' => 'Cap Lampu', 'qty' => 4, 'unit' => 'Pcs', 'price' => 2500, 'sort_order' => 2]);
+
+        // MR yang disetujui SETELAH DP dibuat tidak dihitung sebagai asal.
+        $late = MaterialRequest::create(['request_number' => 'MR-LATE', 'project_id' => $third->id, 'branch_id' => $this->jakarta->id, 'request_date' => '2026-11-19',
+            'status' => MaterialRequest::STATUS_APPROVED, 'created_by' => $this->requester->id, 'approved_by' => $otherApprover->id, 'approved_at' => now()->addDay()]);
+        $late->items()->create(['master_product_id' => $this->cap->id, 'qty' => 1, 'unit' => 'Pcs']);
+
+        $sources = \App\Support\DirectPurchaseSources::for($dp->fresh('items'));
+        $this->assertEqualsCanonicalizing([$first->id, $secondId], $sources['requests']->pluck('id')->all());
+        $this->assertEqualsCanonicalizing(['26110001', '26110002'], $sources['projects']->pluck('project_number')->all());
+        $this->assertSame([$this->approver->id], $sources['approvers']->pluck('id')->all());
+
+        // Detail DP menampilkan project asal, MR asal, dan approver MR (sama dengan formulir).
+        $this->actingAs($this->requester)->get(route('direct-purchase.show', $dp->id))->assertOk()
+            ->assertSee('Project Source')->assertSee('26110001')->assertSee('26110002')->assertDontSee('26110003')
+            ->assertSee('Acknowledged By')->assertSee($this->approver->display_name);
+
+        // Form Pengajuan Uang: bisa dicetak sebelum approve; isi dari DP + MR asal.
+        $captured = [];
+        $fake = \Mockery::mock(\Barryvdh\DomPDF\PDF::class);
+        $fake->shouldReceive('setPaper')->andReturnSelf();
+        $fake->shouldReceive('stream')->andReturn(response('pdf'));
+        \Barryvdh\DomPDF\Facade\Pdf::shouldReceive('loadView')->andReturnUsing(function ($view, $data) use (&$captured, $fake) {
+            $captured[] = view($view, $data)->render();
+
+            return $fake;
+        });
+        $this->actingAs($this->requester)->get(route('direct-purchase.finance-form', $dp->id))->assertOk();
+        $html = $captured[0];
+        foreach (['FORM PENGAJUAN UANG', 'FM-HAS-KEU-01-01', '26110001', '26110002', 'Kabel NYY @ Rp. 10,000 x 60', '610,000',
+            'Enam ratus sepuluh ribu rupiah', 'Toko Kabel', 'Online shop', $this->approver->display_name, 'Limaran Madu Ratri'] as $text) {
+            $this->assertStringContainsString($text, $html);
+        }
+        $this->assertStringNotContainsString('26110003', $html);
+    }
+
     public function test_direct_purchase_reference_merges_material_requests_per_branch(): void
     {
         // JKT: 2 MR (project berbeda) butuh kabel; BDG: 1 MR.

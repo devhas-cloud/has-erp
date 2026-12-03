@@ -321,8 +321,10 @@
                     <div class="d-flex align-items-center gap-2">
                         <label class="dp-hint mb-0" for="dp-mr-branch">Branch</label>
                         <select id="dp-mr-branch" class="form-select form-select-sm" style="width:auto;min-width:180px"></select>
+                        <label class="dp-hint mb-0 ms-2" for="dp-mr-division">Requesting division</label>
+                        <select id="dp-mr-division" class="form-select form-select-sm" style="width:auto;min-width:160px"></select>
                     </div>
-                    <span class="dp-hint">Approved Material Requests, same product merged. Click a row to select, Shift+click for a range. Suggested qty = remaining − stock − on order.</span>
+                    <span class="dp-hint">Approved Material Requests of one branch and one requesting division, same product merged. Click a row to select, Shift+click for a range. Suggested qty = remaining − stock − on order.</span>
                 </div>
                 <div class="dp-pp-table-wrap">
                     <table class="table table-custom align-middle mb-0">
@@ -597,6 +599,7 @@ function dpCollectItems() {
     return items;
 }
 
+
 // ── Picker katalog: search, filter divisi/kategori, paging, multi-pilih ──
 
 let dpPickerInstance = null;
@@ -797,15 +800,21 @@ function dpOpenMrPicker() {
     if (dpPurpose() !== 'stock') { toastr.error('Material Request items can only be bought with purpose "For Stock".'); return; }
     if (!dpMrInstance) dpMrInstance = new bootstrap.Modal(document.getElementById('dpMrPickerModal'));
     dpMrInstance.show();
-    dpLoadMr($('#dp-mr-branch').val() || '');
+    dpLoadMr($('#dp-mr-branch').val() || '', $('#dp-mr-division').val() || '');
 }
 
-function dpLoadMr(branchId) {
+function dpLoadMr(branchId, divisionId) {
     $('#dp-mr-body').html('<tr><td colspan="7" class="config-card-empty"><span class="config-spinner"></span>Loading...</td></tr>');
-    $.get(dpMrUrl, branchId ? { branch_id: branchId } : {}).done(function(res) {
+    var params = {};
+    if (branchId) params.branch_id = branchId;
+    if (divisionId) params.division_id = divisionId;
+    $.get(dpMrUrl, params).done(function(res) {
         var opts = '';
         (res.branches || []).forEach(function(b) { opts += '<option value="' + b.id + '"' + (b.id === res.branch_id ? ' selected' : '') + '>' + dpEsc(b.name) + '</option>'; });
         $('#dp-mr-branch').html(opts || '<option value="">—</option>');
+        var dopts = '';
+        (res.divisions || []).forEach(function(d) { dopts += '<option value="' + d.id + '"' + (d.id === res.division_id ? ' selected' : '') + '>' + dpEsc(d.name) + '</option>'; });
+        $('#dp-mr-division').html(dopts || '<option value="">—</option>');
         dpMrRows = res.data || [];
         dpRenderMr();
     }).fail(function() {
@@ -816,8 +825,8 @@ function dpLoadMr(branchId) {
 // PDF acuan pembelian untuk branch yang sedang dipilih (data sama dengan pop-up).
 const dpMrPdfUrl = '{{ route("direct-purchase.material-requests.pdf") }}';
 function dpPrintMr() {
-    var branchId = $('#dp-mr-branch').val();
-    window.open(dpMrPdfUrl + (branchId ? '?branch_id=' + encodeURIComponent(branchId) : ''), '_blank');
+    var params = $.param({ branch_id: $('#dp-mr-branch').val() || '', division_id: $('#dp-mr-division').val() || '' });
+    window.open(dpMrPdfUrl + '?' + params, '_blank');
 }
 
 function dpRenderMr() {
@@ -922,7 +931,8 @@ $(document).on('input', '#dp-mr-body .dp-mr-qty', function() {
     $(this).closest('tr').find('.dp-mr-check').prop('checked', (parseInt(this.value, 10) || 0) > 0);
     dpSyncMrSelection();
 });
-$(document).on('change', '#dp-mr-branch', function() { dpLoadMr($(this).val()); });
+$(document).on('change', '#dp-mr-branch', function() { dpLoadMr($(this).val(), ''); });
+$(document).on('change', '#dp-mr-division', function() { dpLoadMr($('#dp-mr-branch').val(), $(this).val()); });
 
 // ── Simpan ──
 

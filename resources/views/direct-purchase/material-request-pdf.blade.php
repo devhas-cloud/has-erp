@@ -38,6 +38,7 @@
 
     <table class="meta">
         <tr><td class="k">Branch</td><td class="sep">:</td><td>{{ $branch?->name ?? '—' }}</td></tr>
+        <tr><td class="k">Division</td><td class="sep">:</td><td>{{ ($division ?? null)?->division_name ?? '—' }}</td></tr>
         <tr><td class="k">Printed</td><td class="sep">:</td><td>{{ now()->format('d/m/Y H:i') }} · {{ $printedBy }}</td></tr>
         <tr><td class="k">Material Request</td><td class="sep">:</td><td>{{ $requestNumbers->implode(', ') ?: '—' }}</td></tr>
     </table>

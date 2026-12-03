@@ -38,6 +38,9 @@
     $receiptRates = $directPurchase->items->flatMap->goodsReceiptItems
         ->groupBy('goods_receipt_id')
         ->map(fn ($rows) => $rows->pluck('exchange_rate')->filter()->unique()->values());
+    $sources = $sources ?? ['by_item' => collect(), 'requests' => collect(), 'projects' => collect(), 'approvers' => collect(), 'division' => null];
+    // Sama dengan Form Pengajuan Uang: project dari MR asal; tanpa MR -> project tujuan DP.
+    $sourceProjects = $sources['projects']->isNotEmpty() ? $sources['projects'] : collect([$directPurchase->project])->filter();
 @endphp
 <div class="page-header">
     <div>
@@ -47,9 +50,13 @@
         </p>
     </div>
     <div class="page-header-actions">
-        <a href="{{ route('direct-purchase.pdf', $directPurchase->id) }}" target="_blank" class="btn btn-secondary btn-sm">
-            Print PDF
-        </a>
+        <div class="dropdown d-inline-block">
+            <button type="button" class="btn btn-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Print PDF</button>
+            <ul class="dropdown-menu dropdown-menu-end" style="font-size:13px">
+                <li><a class="dropdown-item" href="{{ route('direct-purchase.pdf', $directPurchase->id) }}" target="_blank">Direct Purchase</a></li>
+                <li><a class="dropdown-item" href="{{ route('direct-purchase.finance-form', $directPurchase->id) }}" target="_blank">Form Pengajuan Uang (Finance)</a></li>
+            </ul>
+        </div>
         <a href="{{ route('direct-purchase.index') }}" class="btn btn-secondary btn-sm">
             Back
         </a>
@@ -140,6 +147,37 @@
                 </td>
             </tr>
             <tr>
+                <td>Project Source</td>
+                <td>
+                    @forelse($sourceProjects as $project)
+                        <div>
+                            <a href="{{ route('project.show', $project->id) }}">{{ $project->project_number }}</a> — {{ $project->project_name }}
+                            @php $sales = $project->salesAchievements->pluck('salesPerson.display_name')->filter()->unique()->implode(', '); @endphp
+                            @if($sales)<span style="font-size:12px;color:var(--text-muted)">· Sales {{ $sales }}</span>@endif
+                        </div>
+                    @empty
+                        <span style="color:var(--text-muted)">—</span>
+                    @endforelse
+                    @if($sources['requests']->isNotEmpty())
+                        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">
+                            From Material Request
+                            @foreach($sources['requests'] as $mr)<a href="{{ route('material-request.show', $mr->id) }}">{{ $mr->request_number }}</a>@if(! $loop->last), @endif @endforeach
+                            @if($sources['division']) · requesting division {{ $sources['division']->division_name }}@endif
+                        </div>
+                        <div style="font-size:11.5px;color:var(--text-muted)">Traced from approved Material Requests with the same products that were still open when this direct purchase was created.</div>
+                    @endif
+                </td>
+            </tr>
+            @if($sources['approvers']->isNotEmpty())
+            <tr>
+                <td>Acknowledged By</td>
+                <td>
+                    {{ $sources['approvers']->map(fn ($u) => $u->display_name.($u->division ? ' ('.$u->division->division_name.')' : ''))->implode(', ') }}
+                    <div style="font-size:12px;color:var(--text-muted)">Material Request approver — printed as "Mengetahui" on the finance form</div>
+                </td>
+            </tr>
+            @endif
+            <tr>
                 <td>Created By</td>
                 <td>{{ $directPurchase->creator?->display_name ?? '—' }} &middot; {{ $directPurchase->created_at?->format('d/m/Y H:i') }}</td>
             </tr>
@@ -181,7 +219,15 @@
                         <tr>
                             <td class="text-center">{{ $i + 1 }}</td>
                             <td>{{ $item->part_number ?: '—' }}</td>
-                            <td>{!! $item->description ?: '—' !!}</td>
+                            <td>
+                                {!! $item->description ?: '—' !!}
+                                @php $itemMrs = $sources['by_item'][$item->id] ?? collect(); @endphp
+                                @if($itemMrs->isNotEmpty())
+                                    <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">
+                                        @foreach($itemMrs as $mr){{ $mr->request_number }}@if($mr->project) · {{ $mr->project->project_number }}@endif @if(! $loop->last) / @endif @endforeach
+                                    </div>
+                                @endif
+                            </td>
                             <td class="text-center">{{ $item->qty ?? '—' }}</td>
                             <td>{{ $item->unit ?: '—' }}</td>
                             <td class="text-center">{{ $item->receivedQty() }} / {{ (int) $item->qty }}</td>

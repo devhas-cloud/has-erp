@@ -16,6 +16,7 @@ use App\Models\Project;
 use App\Models\Quotation;
 use App\Models\Supplier;
 use App\Models\SupplierBill;
+use App\Support\DirectPurchaseSources;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -173,6 +174,8 @@ class DirectPurchaseController extends Controller
         return view('direct-purchase.show', [
             'directPurchase' => $directPurchase,
             'documents' => $this->documentList($directPurchase),
+            // Asal item dari Material Request (project, divisi peminta, approver) — sama dengan Form Pengajuan Uang.
+            'sources' => DirectPurchaseSources::for($directPurchase),
         ]);
     }
 
@@ -201,6 +204,25 @@ class DirectPurchaseController extends Controller
             ])->all(),
             'currencies' => Currency::formOptions(),
         ]);
+    }
+
+    /**
+     * Form Pengajuan Uang ke Finance (format FM-HAS-KEU-01-01) dari Direct Purchase.
+     * Project/Event & "Mengetahui" ditelusuri dari Material Request asal item
+     * (lihat DirectPurchaseSources); bisa dicetak sebelum DP disetujui.
+     */
+    public function financeForm($id)
+    {
+        $directPurchase = DirectPurchase::with([
+            'items.masterProduct', 'project.salesAchievements.salesPerson', 'supplier', 'creator.division',
+        ])->findOrFail($id);
+
+        $sources = DirectPurchaseSources::for($directPurchase);
+        $rate = $directPurchase->currencyCode() === Currency::baseName() ? 1.0 : (float) $directPurchase->exchangeRate();
+
+        return Pdf::loadView('direct-purchase.finance-form-pdf', compact('directPurchase', 'sources', 'rate'))
+            ->setPaper('a4', 'portrait')
+            ->stream('FormPengajuanUang-'.($directPurchase->dp_number ?: $directPurchase->id).'.pdf');
     }
 
     public function pdf($id)
@@ -344,12 +366,14 @@ class DirectPurchaseController extends Controller
      */
     public function materialRequests(Request $request): JsonResponse
     {
-        ['branches' => $branches, 'branch_id' => $branchId, 'rows' => $rows] = $this->materialRequestReference($request);
+        ['branches' => $branches, 'branch_id' => $branchId, 'divisions' => $divisions, 'division_id' => $divisionId, 'rows' => $rows] = $this->materialRequestReference($request);
 
         return response()->json([
             'success' => true,
             'branch_id' => $branchId,
             'branches' => $branches->map(fn (Branch $b) => ['id' => $b->id, 'name' => $b->name]),
+            'division_id' => $divisionId,
+            'divisions' => $divisions->map(fn ($d) => ['id' => $d->id, 'name' => $d->division_name]),
             'data' => $rows,
         ]);
     }
@@ -360,10 +384,11 @@ class DirectPurchaseController extends Controller
      */
     public function materialRequestsPdf(Request $request)
     {
-        ['branches' => $branches, 'branch_id' => $branchId, 'rows' => $rows, 'requests' => $requests] = $this->materialRequestReference($request);
+        ['branches' => $branches, 'branch_id' => $branchId, 'divisions' => $divisions, 'division_id' => $divisionId, 'rows' => $rows, 'requests' => $requests] = $this->materialRequestReference($request);
 
         return Pdf::loadView('direct-purchase.material-request-pdf', [
             'branch' => $branches->firstWhere('id', $branchId),
+            'division' => $divisions->firstWhere('id', $divisionId),
             'rows' => $rows,
             'requestNumbers' => $requests->pluck('request_number')->sort()->values(),
             'printedBy' => Auth::user()->display_name,
@@ -373,19 +398,30 @@ class DirectPurchaseController extends Controller
     /**
      * Data acuan pembelian dari Material Request Disetujui (dipakai pop-up & PDF).
      *
-     * @return array{branches: \Illuminate\Support\Collection, branch_id: ?int, rows: \Illuminate\Support\Collection, requests: \Illuminate\Support\Collection}
+     * MR yang digabung dibatasi satu branch DAN satu divisi peminta (divisi pembuat MR),
+     * sehingga satu DP hanya berisi kebutuhan satu divisi (dipakai Form Pengajuan Uang).
+     *
+     * @return array{branches: \Illuminate\Support\Collection, branch_id: ?int, divisions: \Illuminate\Support\Collection, division_id: ?int, rows: \Illuminate\Support\Collection, requests: \Illuminate\Support\Collection}
      */
     private function materialRequestReference(Request $request): array
     {
         $pending = MaterialRequest::visibleTo(Auth::user())
             ->where('status', MaterialRequest::STATUS_APPROVED)
-            ->with(['branch:id,name', 'items.handoverItems', 'items.masterProduct.currency'])
+            ->with(['branch:id,name', 'creator.division:id,division_name', 'items.handoverItems', 'items.masterProduct.currency'])
             ->get()
             ->filter(fn (MaterialRequest $mr) => $mr->remainingQty() > 0);
 
         $branches = $pending->pluck('branch')->filter()->unique('id')->sortBy('name')->values();
         $branchId = $request->integer('branch_id') ?: (Auth::user()->branch_id ?? $branches->first()?->id);
-        $requests = $pending->where('branch_id', $branchId);
+        $inBranch = $pending->where('branch_id', $branchId);
+
+        $divisions = $inBranch->map(fn (MaterialRequest $mr) => $mr->creator?->division)->filter()->unique('id')->sortBy('division_name')->values();
+        $divisionId = $request->integer('division_id') ?: null;
+        if (! $divisions->contains('id', $divisionId)) {
+            $userDivision = Auth::user()->division_id;
+            $divisionId = $divisions->contains('id', $userDivision) ? $userDivision : $divisions->first()?->id;
+        }
+        $requests = $inBranch->filter(fn (MaterialRequest $mr) => (int) $mr->creator?->division_id === (int) $divisionId);
 
         $groups = $requests->flatMap(fn (MaterialRequest $mr) => $mr->items->map(fn (MaterialRequestItem $item) => [$mr, $item]))
             ->filter(fn ($pair) => $pair[1]->remainingQty() > 0)
@@ -429,7 +465,7 @@ class DirectPurchaseController extends Controller
             ];
         })->sortBy('code')->values();
 
-        return ['branches' => $branches, 'branch_id' => $branchId, 'rows' => $rows, 'requests' => $requests->values()];
+        return ['branches' => $branches, 'branch_id' => $branchId, 'divisions' => $divisions, 'division_id' => $divisionId, 'rows' => $rows, 'requests' => $requests->values()];
     }
 
     /**

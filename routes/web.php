@@ -411,6 +411,7 @@ Route::middleware(['auth', 'access.control'])->group(function () {
     Route::post('direct-purchase/{id}/approve', [DirectPurchaseController::class, 'approve'])->name('direct-purchase.approve');
     Route::post('direct-purchase/{id}/reject', [DirectPurchaseController::class, 'reject'])->name('direct-purchase.reject');
     Route::get('direct-purchase/{id}/pdf', [DirectPurchaseController::class, 'pdf'])->name('direct-purchase.pdf');
+    Route::get('direct-purchase/{id}/finance-form', [DirectPurchaseController::class, 'financeForm'])->name('direct-purchase.finance-form');
     Route::post('direct-purchase/{id}/documents', [DirectPurchaseController::class, 'uploadDocument'])->name('direct-purchase.documents.store');
     Route::get('direct-purchase/{id}/documents/{document}', [DirectPurchaseController::class, 'viewDocument'])->name('direct-purchase.documents.show');
     Route::delete('direct-purchase/{id}/documents/{document}', [DirectPurchaseController::class, 'deleteDocument'])->name('direct-purchase.documents.destroy');
