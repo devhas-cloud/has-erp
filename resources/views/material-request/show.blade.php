@@ -11,8 +11,8 @@
     $openQty = $mr->remainingQty();
     $lastHandover = $mr->handovers->sortByDesc('handover_date')->first();
     $isRejected = $mr->status === \App\Models\MaterialRequest::STATUS_REJECTED;
-    $isCompleted = $mr->status === \App\Models\MaterialRequest::STATUS_COMPLETED;
-    $materialLines = $mr->items->filter(fn ($item) => (bool) $item->masterProduct?->is_material)->count();
+    $completeLines = $mr->items->filter(fn ($item) => $item->remainingQty() <= 0)->count();
+    $fmtWhen = fn ($dt) => $dt ? $dt->format($dt->format('H:i') === '00:00' ? 'd/m/Y' : 'd/m/Y H:i') : null;
 
     // Satu aksi utama: Approve saat menunggu keputusan, Handover setelah approved.
     $primaryHandover = ! $canDecide && $canHandover && $openQty > 0;
@@ -20,35 +20,30 @@
     $moreClose = $canClose && $canUpdate;
     $moreDelete = $canManage && $canDelete;
 
-    // Garis alur: Submitted -> Approved/Rejected -> Handed Over -> Completed.
-    $steps = [
-        ['label' => 'Submitted', 'state' => 'done', 'who' => $mr->creator?->display_name, 'when' => $mr->created_at],
-        $isRejected
-            ? ['label' => 'Rejected', 'state' => 'rejected', 'who' => $mr->rejecter?->display_name, 'when' => $mr->rejected_at]
-            : ['label' => 'Approved', 'state' => $mr->approved_at ? 'done' : 'current', 'who' => $mr->approver?->display_name, 'when' => $mr->approved_at],
-        ['label' => 'Handed Over', 'state' => $isRejected ? 'todo' : ($progress >= 100 ? 'done' : ($mr->handovers->isNotEmpty() ? 'current' : 'todo')),
-            'who' => $mr->handovers->isNotEmpty() ? $mr->handovers->count().' handover(s) · '.$progress.'%' : null, 'when' => $lastHandover?->handover_date],
-        ['label' => 'Completed', 'state' => $isCompleted ? 'done' : 'todo', 'who' => $mr->closer ? 'Closed by '.$mr->closer->display_name : null, 'when' => $mr->closed_at],
-    ];
+    // Baris "siapa & kapan" (hanya yang sudah terjadi).
+    $timeline = [['Requested by', $mr->creator?->display_name, $mr->created_at]];
+    if ($isRejected) {
+        $timeline[] = ['Rejected by', $mr->rejecter?->display_name, $mr->rejected_at];
+    } elseif ($mr->approved_at) {
+        $timeline[] = ['Approved by', $mr->approver?->display_name, $mr->approved_at];
+    } else {
+        $timeline[] = ['Approval', 'Waiting for approval', null];
+    }
+    if ($mr->closer) {
+        $timeline[] = ['Closed by', $mr->closer->display_name, $mr->closed_at];
+    }
 @endphp
 
 @section('styles')
 <style>
-    .mr-steps { display: flex; gap: 0; padding: 4px 2px; overflow-x: auto; }
-    .mr-step { flex: 1 1 0; min-width: 150px; position: relative; padding: 0 10px 0 34px; }
-    .mr-step::before { content: ''; position: absolute; left: 14px; right: -14px; top: 13px; height: 2px; background: var(--card-border); }
-    .mr-step:last-child::before { display: none; }
-    .mr-step.is-done::before { background: var(--accent); }
-    .mr-step-dot { position: absolute; left: 2px; top: 2px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; background: #f1f5f9; color: var(--text-muted); border: 2px solid var(--card-border); z-index: 1; }
-    .mr-step.is-done .mr-step-dot { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .mr-step.is-current .mr-step-dot { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-    .mr-step.is-rejected .mr-step-dot { background: var(--danger-soft, #fee2e2); border-color: #dc2626; color: #7f1d1d; }
-    .mr-step-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-    .mr-step.is-todo .mr-step-label { color: var(--text-muted); font-weight: 500; }
-    .mr-step-meta { font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
-    .mr-strip { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; }
-    .mr-strip .k { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; display: block; }
-    .mr-strip .v { color: var(--text-primary); }
+    .mr-info { width: 100%; font-size: 13px; }
+    .mr-info td { padding: 5px 0; vertical-align: top; }
+    .mr-info td.k { width: 130px; color: var(--text-muted); font-size: 12px; }
+    .mr-info .when { color: var(--text-muted); font-size: 12px; margin-left: 6px; }
+    .mr-progress-box { border-left: 1px solid var(--card-border); padding-left: 20px; height: 100%; }
+    .mr-progress-box .pct { font-size: 24px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .mr-progress-box .sub { font-size: 12px; color: var(--text-muted); }
+    @media (max-width: 767.98px) { .mr-progress-box { border-left: 0; border-top: 1px solid var(--card-border); padding: 12px 0 0; } }
     .mr-kind { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
     .mr-kind-material { background: #e0f2fe; color: #075985; }
     .mr-kind-serial { background: #fef3c7; color: #92400e; }
@@ -111,30 +106,31 @@
 
 <div class="card-custom fade-in mb-3">
     <div class="card-body-custom">
-        <div class="mr-steps mb-3" aria-label="Status flow">
-            @foreach($steps as $step)
-                <div class="mr-step is-{{ $step['state'] }}">
-                    <span class="mr-step-dot">{{ $loop->iteration }}</span>
-                    <div class="mr-step-label">{{ $step['label'] }}</div>
-                    @if($step['who'])<div class="mr-step-meta">{{ $step['who'] }}</div>@endif
-                    @if($step['when'])<div class="mr-step-meta">{{ $step['when']->format($step['when']->format('H:i') === '00:00' ? 'd/m/Y' : 'd/m/Y H:i') }}</div>@endif
-                </div>
-            @endforeach
-        </div>
-        <div class="mr-strip pt-3" style="border-top:1px solid var(--card-border)">
-            <div><span class="k">Requested by</span><span class="v">{{ $mr->creator?->display_name ?? '—' }}</span></div>
-            <div><span class="k">Lines</span><span class="v">{{ $mr->items->count() }} ({{ $materialLines }} material · {{ $mr->items->count() - $materialLines }} serialized)</span></div>
-            <div><span class="k">Handovers</span><span class="v">{{ $mr->handovers->count() }}</span></div>
-            <div style="min-width:180px">
-                <span class="k">Handed Over</span>
-                <span class="d-flex align-items-center gap-2">
-                    <span class="progress flex-grow-1" style="height:6px"><span class="progress-bar" style="width:{{ $progress }}%;background:var(--accent)"></span></span>
-                    <span class="fw-semibold" style="font-size:12.5px">{{ $progress }}%</span>
-                </span>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <table class="mr-info">
+                    @foreach($timeline as [$label, $who, $when])
+                        <tr>
+                            <td class="k">{{ $label }}</td>
+                            <td>{{ $who ?? '—' }}@if($when)<span class="when">{{ $fmtWhen($when) }}</span>@endif</td>
+                        </tr>
+                    @endforeach
+                    @if($mr->note)
+                        <tr><td class="k">Note</td><td>{{ $mr->note }}</td></tr>
+                    @endif
+                </table>
             </div>
-            @if($mr->note)
-            <div class="w-100"><span class="k">Note</span><span class="v">{{ $mr->note }}</span></div>
-            @endif
+            <div class="col-md-4">
+                <div class="mr-progress-box">
+                    <div class="sub">Handed over</div>
+                    <div class="pct">{{ $progress }}%</div>
+                    <div class="progress my-2" style="height:6px"><div class="progress-bar" style="width:{{ $progress }}%;background:var(--accent)"></div></div>
+                    <div class="sub">
+                        {{ $completeLines }} of {{ $mr->items->count() }} line(s) complete · {{ $mr->handovers->count() }} handover(s)
+                        @if($lastHandover)<br>Last handover {{ $lastHandover->handover_date?->format('d/m/Y') }}@endif
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
