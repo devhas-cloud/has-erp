@@ -25,22 +25,11 @@
         table.items td.c { text-align: center; }
         table.items td.r { text-align: right; white-space: nowrap; }
         .muted { color: #555; font-size: 8.5px; }
-        table.items tfoot td { font-weight: 700; background: #f3f3f3; }
-        table.sign { width: 100%; margin-top: 26px; page-break-inside: avoid; }
-        table.sign td { width: 33.33%; text-align: center; font-size: 10px; vertical-align: top; }
-        table.sign .space { height: 60px; }
-        table.sign .name { border-top: 1px solid #111; margin: 0 22px; padding-top: 2px; font-weight: 700; }
-        table.sign .when { font-size: 8.5px; color: #555; }
     </style>
 </head>
 <body>
 @php
     $fmtQty = fn ($v) => \App\Support\StockCost::qty($v);
-    $money = fn ($v) => \App\Support\Number::money($v);
-    $prices = $prices ?? collect();
-    $baseCode = \App\Models\Currency::baseName();
-    $pricedTotal = $prices->filter()->sum('amount_base');
-    $unpricedLines = $mr->items->filter(fn ($item) => ! ($prices[$item->id] ?? null))->count();
 @endphp
     <div class="doc-footer">
         <table style="width:100%"><tr><td>Material Request {{ $mr->request_number }} · printed {{ now()->format('d/m/Y H:i') }}</td><td class="pg">Page </td></tr></table>
@@ -72,20 +61,14 @@
     <table class="items">
         <thead>
             <tr>
-                <th style="width:4%">No</th>
-                <th style="width:12%">Code</th>
+                <th style="width:6%">No</th>
+                <th style="width:20%">Code</th>
                 <th>Product</th>
-                <th style="width:8%">Type</th>
-                <th style="width:10%">Requested</th>
-                <th style="width:10%">Handed Over</th>
-                <th style="width:9%">Open Qty</th>
-                <th style="width:11%">Purchase Price ({{ $baseCode }})</th>
-                <th style="width:12%">Amount ({{ $baseCode }})</th>
+                <th style="width:18%">Request</th>
             </tr>
         </thead>
         <tbody>
             @foreach($mr->items as $i => $item)
-                @php $isMaterial = (bool) $item->masterProduct?->is_material; @endphp
                 <tr>
                     <td class="c">{{ $i + 1 }}</td>
                     <td>{{ $item->masterProduct?->code }}</td>
@@ -93,34 +76,11 @@
                         {{ $item->masterProduct?->name ?: '—' }}
                         @if($item->note)<div class="muted">{{ $item->note }}</div>@endif
                     </td>
-                    <td class="c">{{ $isMaterial ? 'Material' : 'Serialized' }}</td>
                     <td class="r">{{ $fmtQty($item->qty) }} {{ $item->unit }}</td>
-                    <td class="r">{{ $fmtQty($item->handedQty()) }} {{ $item->unit }}</td>
-                    <td class="r">{{ $fmtQty($item->remainingQty()) }} {{ $item->unit }}</td>
-                    @php $price = $prices[$item->id] ?? null; @endphp
-                        <td class="r">
-                            @if($price)
-                                {{ $money($price['unit_base']) }}
-                                @if($price['currency'] !== $baseCode)<div class="muted">{{ \App\Support\Number::moneyWithCode($price['unit_currency'], $price['currency']) }}</div>@endif
-                            @else
-                                —
-                            @endif
-                        </td>
-                        <td class="r">{{ $price ? $money($price['amount_base']) : '—' }}</td>
                 </tr>
             @endforeach
         </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="8" class="r">Total estimated purchase value</td>
-                <td class="r">{{ $prices->filter()->isNotEmpty() ? $money($pricedTotal) : '—' }}</td>
-            </tr>
-        </tfoot>
     </table>
-    <div class="muted" style="margin-top:3px">
-        Purchase prices are current master prices converted at the current exchange rate (estimate, not the actual issue cost).
-        @if($unpricedLines) {{ $unpricedLines }} line(s) without a purchase price in the master are excluded from the total. @endif
-    </div>
     <div class="muted" style="margin-top:3px">{{ $mr->items->count() }} line(s) · {{ $mr->handovers->count() }} handover(s) so far</div>
 
     @if($mr->note)
@@ -133,14 +93,6 @@
         <div style="margin-top:6px;font-size:9.5px">Remaining request closed by {{ $mr->closer->display_name }} on {{ $mr->closed_at?->format('d/m/Y H:i') }}.</div>
     @endif
 
-    <table class="sign">
-        <tr><td>Requested by (Production),</td><td>Approved by,</td><td>Received by (Warehouse),</td></tr>
-        <tr><td class="space"></td><td class="space"></td><td class="space"></td></tr>
-        <tr>
-            <td><div class="name">{{ $mr->creator?->display_name ?? '' }}&nbsp;</div><div class="when">{{ $mr->created_at?->format('d/m/Y') }}</div></td>
-            <td><div class="name">{{ $mr->approver?->display_name ?? '' }}&nbsp;</div><div class="when">{{ $mr->approved_at?->format('d/m/Y') }}</div></td>
-            <td><div class="name">&nbsp;</div></td>
-        </tr>
-    </table>
+    @include('partials.pdf-approval-signatures', ['submitter' => $mr->creator, 'acknowledgers' => [$mr->approver]])
 </body>
 </html>

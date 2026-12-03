@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Branch;
-use App\Models\Currency;
 use App\Models\Log;
 use App\Models\MasterProduct;
 use App\Models\MaterialHandoverItem;
@@ -117,28 +116,11 @@ class MaterialRequestController extends Controller
     public function pdf($id)
     {
         $mr = $this->find($id, [
-            'project', 'branch', 'creator', 'approver', 'rejecter', 'closer',
-            'items.masterProduct.currency', 'items.handoverItems', 'handovers',
+            'project', 'branch', 'creator.division', 'approver.division', 'rejecter', 'closer',
+            'items.masterProduct', 'items.handoverItems', 'handovers',
         ]);
 
-        // Harga beli master (estimasi, kurs saat ini) untuk semua pembaca MR — keputusan
-        // user 3 Des 2026: di PDF MR tidak dibatasi aturan akses harga master produk.
-        $prices = $mr->items->mapWithKeys(function (MaterialRequestItem $item) {
-            $product = $item->masterProduct;
-            if (! $product || (float) $product->purchase_price <= 0) {
-                return [$item->id => null];
-            }
-            $currency = strtoupper((string) ($product->currency?->name ?: Currency::baseName()));
-            $unitBase = round((float) $product->purchase_price * Currency::rateOf($product->currency?->name), 4);
-
-            return [$item->id => [
-                'currency' => $currency,
-                'unit_currency' => (float) $product->purchase_price,
-                'unit_base' => $unitBase,
-                'amount_base' => round($unitBase * (float) $item->qty, 2),
-            ]];
-        });
-        return Pdf::loadView('material-request.pdf', compact('mr', 'prices'))
+        return Pdf::loadView('material-request.pdf', compact('mr'))
             ->setPaper('a4', 'portrait')
             ->stream('MaterialRequest-'.$mr->request_number.'.pdf');
     }

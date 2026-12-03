@@ -335,17 +335,15 @@ class ProductionFlowTest extends TestCase
         $this->actingAs($this->bandungUser)->get(route('material-request.pdf', $pendingId))->assertNotFound();
     }
 
-    public function test_material_request_pdf_shows_purchase_price_to_all_readers(): void
+    public function test_material_request_pdf_lists_requested_qty_and_approval_signatures(): void
     {
         $this->panel->update(['purchase_price' => 150000]);
-        $this->cable->update(['purchase_price' => 2500]);
-        $id = $this->createMr([
+        $mr = $this->approvedMr([
             ['master_product_id' => $this->panel->id, 'qty' => 2],
             ['master_product_id' => $this->cable->id, 'qty' => 10],
-            ['master_product_id' => $this->cap->id, 'qty' => 1],
-        ])->assertOk()->json('id');
+        ]);
 
-        // Tangkap data view PDF (isi PDF terkompresi), lalu render HTML-nya.
+        // Tangkap HTML view PDF (isi PDF terkompresi).
         $captured = [];
         $fake = \Mockery::mock(\Barryvdh\DomPDF\PDF::class);
         $fake->shouldReceive('setPaper')->andReturnSelf();
@@ -356,18 +354,22 @@ class ProductionFlowTest extends TestCase
             return $fake;
         });
 
-        // Admin: harga beli tampil per baris + total (produk tanpa harga beli = "—", tidak dihitung).
-        $admin = User::create(['username' => 'admin', 'email' => 'admin@has.com', 'password' => bcrypt('x'), 'role' => 'Admin', 'branch_id' => null]);
-        $this->actingAs($admin)->get(route('material-request.pdf', $id))->assertOk();
-        $this->assertStringContainsString('Purchase Price', $captured[0]);
-        $this->assertStringContainsString('300,000', $captured[0]);
-        $this->assertStringContainsString('25,000', $captured[0]);
-        $this->assertStringContainsString('325,000', $captured[0]);
+        $this->actingAs($this->requester)->get(route('material-request.pdf', $mr->id))->assertOk();
+        $html = $captured[0];
 
-        // User biasa (bukan Admin/IMS) juga melihat harga beli di PDF MR.
-        $this->actingAs($this->requester)->get(route('material-request.pdf', $id))->assertOk();
-        $this->assertStringContainsString('Purchase Price', $captured[1]);
-        $this->assertStringContainsString('325,000', $captured[1]);
+        // Kolom: No, Code, Product, Request (qty + satuan); tanpa harga beli.
+        foreach (['<th style="width:6%">No</th>', '>Code</th>', '>Product</th>', '>Request</th>', 'PNL-1', 'CBL-1', '10 Meter'] as $text) {
+            $this->assertStringContainsString($text, $html);
+        }
+        foreach (['Purchase Price', 'Handed Over', 'Open Qty', '150,000'] as $text) {
+            $this->assertStringNotContainsString($text, $html);
+        }
+
+        // Persetujuan: Diajukan (pembuat), Mengetahui (approver MR), 3 pejabat tetap.
+        foreach (['Diajukan oleh,', 'Mengetahui,', 'Disetujui oleh,', 'Di periksa oleh,', 'Persetujuan akhir,',
+            $this->requester->display_name, $this->approver->display_name, 'Suraya', 'Bambang Slamet Setiadi', 'Limaran Madu Ratri'] as $text) {
+            $this->assertStringContainsString($text, $html);
+        }
     }
 
     public function test_handover_cost_is_frozen_when_material_balance_cost_changes(): void

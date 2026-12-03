@@ -37,13 +37,6 @@
         .item-desc { font-weight: 700; }
         .item-sub { font-size: 8.5px; color: #333; }
 
-        table.sign { margin-top: 16px; page-break-inside: avoid; }
-        table.sign td { width: 33.33%; text-align: center; font-size: 10px; vertical-align: top; }
-        table.sign .space { height: 48px; }
-        table.sign .name { font-weight: 700; text-decoration: underline; }
-        table.sign .role { font-size: 9.5px; }
-        table.sign .blank { color: #555; letter-spacing: 1px; }
-        table.sign .gap td { height: 16px; }
 
         .doc-footer { position: fixed; bottom: -8mm; left: 0; right: 0; font-size: 7.5px; color: #777; }
     </style>
@@ -65,12 +58,6 @@
     $fillers = max(0, $minRows - $lineCount);
     $creator = $directPurchase->creator;
 
-    // Penanda tangan tetap sesuai formulir FM-HAS-KEU-01-01.
-    $fixedSigners = [
-        'approve' => ['label' => 'Disetujui oleh,', 'name' => 'Suraya', 'role' => 'GA & Logistic Director'],
-        'check' => ['label' => 'Di periksa oleh,', 'name' => 'Bambang Slamet Setiadi', 'role' => 'Supervisor Finance'],
-        'final' => ['label' => 'Persetujuan akhir,', 'name' => 'Limaran Madu Ratri', 'role' => 'Finance Director'],
-    ];
     $cleanDesc = fn ($html) => trim(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>', '</div>'], ' ', (string) $html)));
 @endphp
     <div class="doc-footer">{{ $directPurchase->dp_number ?: 'DP #'.$directPurchase->id }} · dicetak {{ now()->format('d/m/Y H:i') }}</div>
@@ -176,28 +163,6 @@
         Pembelian di {{ $directPurchase->supplier_name ?: '—' }}@if($directPurchase->notes) · Catatan: {{ $directPurchase->notes }}@endif
     </div>
 
-    <table class="sign">
-        <tr><td>Diajukan oleh,</td><td>Mengetahui,</td><td>{{ $fixedSigners['approve']['label'] }}</td></tr>
-        <tr><td class="space"></td><td class="space"></td><td class="space"></td></tr>
-        <tr>
-            <td>@if($creator)<div class="name">{{ $creator->display_name }}</div><div class="role">{{ $creator->division?->division_name }}</div>@else<div class="blank">(..............................)</div>@endif</td>
-            <td>
-                @forelse($sources['approvers'] as $approver)
-                    <div class="name">{{ $approver->display_name }}</div><div class="role">{{ $approver->division?->division_name }}</div>
-                @empty
-                    <div class="blank">(..............................)</div>
-                @endforelse
-            </td>
-            <td><div class="name">{{ $fixedSigners['approve']['name'] }}</div><div class="role">{{ $fixedSigners['approve']['role'] }}</div></td>
-        </tr>
-        <tr class="gap"><td></td><td></td><td></td></tr>
-        <tr><td>{{ $fixedSigners['check']['label'] }}</td><td></td><td>{{ $fixedSigners['final']['label'] }}</td></tr>
-        <tr><td class="space"></td><td></td><td class="space"></td></tr>
-        <tr>
-            <td><div class="name">{{ $fixedSigners['check']['name'] }}</div><div class="role">{{ $fixedSigners['check']['role'] }}</div></td>
-            <td></td>
-            <td><div class="name">{{ $fixedSigners['final']['name'] }}</div><div class="role">{{ $fixedSigners['final']['role'] }}</div></td>
-        </tr>
-    </table>
+    @include('partials.pdf-approval-signatures', ['submitter' => $creator, 'acknowledgers' => $sources['approvers']])
 </body>
 </html>
