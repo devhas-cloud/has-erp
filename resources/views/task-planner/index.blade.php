@@ -165,6 +165,14 @@
                 <option value="done">Done</option>
                 <option value="cancelled">Cancelled</option>
             </select>
+            @if($people->count() > 1)
+            <select id="filter-person" aria-label="Person">
+                <option value="">All People</option>
+                @foreach($people as $person)
+                    <option value="{{ $person->id }}">{{ $person->id === $userId ? 'Me ('.$person->display_name.')' : $person->display_name }}{{ $person->id !== $userId && $person->hierarchyRole ? ' — '.$person->hierarchyRole->role_name : '' }}</option>
+                @endforeach
+            </select>
+            @endif
             <select id="filter-project" aria-label="Project"></select>
             <select class="form-select" id="filter-category" onchange="taskReload()" aria-label="Category">
                 <option value="">All Categories</option>
@@ -484,6 +492,7 @@ function initTasksTable() {
             data: function(d) {
                 d.status = $('#filter-status').val();
                 d.category_id = $('#filter-category').val();
+                d.person_id = $('#filter-person').val();
                 d.project_id = $('#filter-project').val();
                 d.due_date_from = $('#filter-due-from').val();
                 d.due_date_to = $('#filter-due-to').val();
@@ -802,6 +811,14 @@ $(document).on('change', '#task-category-id', function() {
     syncTaskLogState();
 });
 
+// Filter Person: diri sendiri + bawahan (task yang dibuat atau ditugaskan ke orang itu).
+$('#filter-person').select2({
+    theme: 'bootstrap-5',
+    placeholder: 'All People',
+    allowClear: true,
+    width: '220px'
+}).on('change', function() { taskReload(); });
+
 $('#filter-project').select2({
     theme: 'bootstrap-5',
     placeholder: 'All Projects',
@@ -870,6 +887,7 @@ function kbFilters() {
     return {
         q: $('#kb-search').val(),
         category_id: $('#filter-category').val(),
+        person_id: $('#filter-person').val(),
         project_id: $('#filter-project').val(),
         due_date_from: $('#filter-due-from').val(),
         due_date_to: $('#filter-due-to').val()
@@ -1015,6 +1033,8 @@ function exportTasks() {
     var dueTo = $('#filter-due-to').val();
     if (status) params.set('status', status);
     if (category) params.set('category_id', category);
+    var person = $('#filter-person').val();
+    if (person) params.set('person_id', person);
     if (project) params.set('project_id', project);
     if (dueFrom) params.set('due_date_from', dueFrom);
     if (dueTo) params.set('due_date_to', dueTo);

@@ -164,10 +164,13 @@ class TaskWhatsAppEventTest extends TestCase
     {
         $task = $this->task(['status' => 'waiting_approval'], [$this->budi]);
 
-        $this->actingAs($this->wira)->get(route('task-planner.edit', $task->id))->assertOk()
+        // Assignee (bukan pembuat) boleh membuka form edit, tapi tidak bisa menolak lewat status.
+        $this->actingAs($this->budi)->get(route('task-planner.edit', $task->id))->assertOk()
             ->assertViewHas('statuses', ['waiting_approval', 'done']);
-        $this->actingAs($this->wira)->putJson(route('task-planner.update', $task->id), $this->editPayload($task, ['status' => 'in_progress']))
+        $this->actingAs($this->budi)->putJson(route('task-planner.update', $task->id), $this->editPayload($task, ['status' => 'in_progress']))
             ->assertStatus(422);
+        // User di luar cakupan (bukan pembuat / assignee / atasan satu divisi) dialihkan.
+        $this->actingAs($this->wira)->get(route('task-planner.edit', $task->id))->assertRedirect(route('task-planner.index'));
 
         $this->assertSame('waiting_approval', $task->fresh()->status);
         $this->assertSame([], $this->sent());

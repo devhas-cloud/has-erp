@@ -13,6 +13,7 @@ use App\Models\Task;
 use App\Models\TaskActivity;
 use App\Models\TaskCategory;
 use App\Models\TaskProposal;
+use App\Models\TaskRole;
 use App\Models\TaskVisit;
 use App\Models\User;
 use App\Models\UserAccessControl;
@@ -44,31 +45,26 @@ class TaskPlannerController extends Controller
         $userId = $user->id;
 
         $categories = self::categoriesFor($user);
+        // Filter "Person": diri sendiri + bawahan (global delegator: semua user).
+        $people = Task::peopleVisibleTo($user);
 
         return view('task-planner.index', compact(
-            'whatsappGroups', 'users', 'categories', 'userId'
+            'whatsappGroups', 'users', 'categories', 'userId', 'people'
         ));
     }
 
     /**
-     * Query task yang terlihat oleh user (pembuat / assignee; global delegator
-     * melihat semua) beserta filter daftar. Dipakai tabel dan Kanban.
+     * Query task yang terlihat oleh user (pembuat / assignee / bawahan satu
+     * divisi; global delegator melihat semua) beserta filter daftar. Dipakai
+     * tabel dan Kanban.
      *
      * @return array{0: \Illuminate\Database\Eloquent\Builder, 1: int} query & jumlah sebelum filter
      */
     private function visibleTaskQuery(Request $request, bool $applyStatus = true): array
     {
-        $userId = Auth::id();
-        $userRole = Auth::user()->load('hierarchyRole')->hierarchyRole;
-
-        $query = Task::with(['creator', 'category', 'whatsappGroup.division', 'assignees', 'project']);
-
-        if (! ($userRole && $userRole->is_global_delegator)) {
-            $query->where(function ($q) use ($userId) {
-                $q->where('creator_id', $userId)
-                    ->orWhereHas('assignees', fn ($q) => $q->where('user_id', $userId));
-            });
-        }
+        // Cakupan: milik sendiri + bawahan satu divisi; global delegator semua (Task::scopeVisibleTo).
+        $query = Task::with(['creator', 'category', 'whatsappGroup.division', 'assignees', 'project'])
+            ->visibleTo(Auth::user());
 
         $recordsTotal = (clone $query)->count();
 
@@ -101,6 +97,7 @@ class TaskPlannerController extends Controller
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->input('category_id'));
         }
+        $this->applyPersonFilter($query, $request);
         if ($request->filled('project_id')) {
             $query->where('project_id', $request->input('project_id'));
         }
@@ -279,6 +276,42 @@ class TaskPlannerController extends Controller
             'cancelled' => '<span class="status-badge" style="background:var(--danger-soft);color:#7f1d1d;">Cancelled</span>',
             default => '<span class="status-badge">'.$status.'</span>',
         };
+    }
+
+    /**
+     * Filter "Person": task yang dibuat ATAU ditugaskan ke orang itu. Hanya
+     * mempersempit cakupan visibleTo, jadi aman untuk id mana pun.
+     */
+    private function applyPersonFilter($query, Request $request): void
+    {
+        if ($personId = $request->integer('person_id')) {
+            $query->where(fn ($q) => $q->where('creator_id', $personId)
+                ->orWhereHas('assignees', fn ($a) => $a->where('users.id', $personId)));
+        }
+    }
+
+    /** Manager Division ke atas (level <= Manager Division) atau global delegator. */
+    private function seesAllSalesContacts(User $user): bool
+    {
+        $role = $user->hierarchyRole;
+        if (! $role) {
+            return false;
+        }
+        if ($role->is_global_delegator) {
+            return true;
+        }
+        $managerLevel = TaskRole::where('role_name', 'Manager Division')->value('hierarchy_level') ?? 20;
+
+        return $role->hierarchy_level <= $managerLevel;
+    }
+
+    /** Task dalam cakupan user (Task::scopeVisibleTo); di luar cakupan -> 403. */
+    private function visibleTaskOrFail($id): Task
+    {
+        $task = Task::findOrFail($id);
+        abort_unless($task->isVisibleTo(Auth::user()), 403, 'Task ini di luar cakupan Anda.');
+
+        return $task;
     }
 
     public function fetchAssignees(Request $request): JsonResponse
@@ -473,8 +506,10 @@ class TaskPlannerController extends Controller
 
         $query = AccountContact::with('accountCompany');
 
-        // Jika divisi sales dan bukan manager, filter hanya kontak yang dimiliki oleh user saat ini
-        if (strtolower(Auth::user()->division?->division_name) === 'sales' && strtolower(Auth::user()->taskRole?->role_name) !== 'manager') {
+        // Divisi Sales: Staff (dan level di bawah Manager Division) hanya melihat kontak
+        // miliknya; Manager Division ke atas & global delegator melihat semua kontak.
+        $user = Auth::user()->loadMissing(['division', 'hierarchyRole']);
+        if (strtolower((string) $user->division?->division_name) === 'sales' && ! $this->seesAllSalesContacts($user)) {
             $query->where(function ($q) {
                 $q->where('assigned_to_id', Auth::id())
                     ->orWhere('contact_owner_id', Auth::id());
@@ -623,6 +658,10 @@ class TaskPlannerController extends Controller
     public function edit($id)
     {
         $task = Task::with(['assignees', 'category', 'whatsappGroup', 'accountContact', 'project.company'])->findOrFail($id);
+
+        if (! $task->isVisibleTo(Auth::user())) {
+            return redirect()->route('task-planner.index')->with('error', 'Task ini di luar cakupan Anda.');
+        }
 
         if ($task->isCancelled()) {
             return redirect()->route('task-planner.show', $task->id)
@@ -801,6 +840,13 @@ class TaskPlannerController extends Controller
             'handlingGroup.users',
             'project.company',
         ])->findOrFail($id);
+
+        // Di luar cakupan (bukan milik sendiri / bawahan satu divisi): kembali ke daftar.
+        // Banyak modul lain menautkan ke halaman ini, jadi beri pesan, bukan 403 kosong.
+        if (! $task->isVisibleTo(Auth::user())) {
+            return redirect()->route('task-planner.index')
+                ->with('error', 'Task "'.$task->title.'" di luar cakupan Anda: hanya pembuat, assignee, dan atasannya di divisi yang sama yang bisa melihatnya.');
+        }
 
         // Config terbaru per group (riwayat/versi) untuk task ini.
         $latestIds = QuoteConfiguration::query()
@@ -1241,7 +1287,7 @@ class TaskPlannerController extends Controller
 
     public function activities($id): JsonResponse
     {
-        $task = Task::findOrFail($id);
+        $task = $this->visibleTaskOrFail($id);
         $activities = $task->activities()->with(['user', 'attachments', 'replyTo.user', 'replies.user', 'replies.attachments'])->whereNull('reply_to_id')->orderBy('created_at', 'asc')->get()
             ->map(fn ($a) => [
                 'id' => $a->id,
@@ -1284,7 +1330,7 @@ class TaskPlannerController extends Controller
 
     public function storeActivity(Request $request, $id): JsonResponse
     {
-        $task = Task::findOrFail($id);
+        $task = $this->visibleTaskOrFail($id);
 
         $mimeRule = 'image/jpeg,image/png,image/gif,image/webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,application/zip,application/x-zip-compressed,application/octet-stream';
         $validated = $request->validate([
@@ -1382,26 +1428,9 @@ class TaskPlannerController extends Controller
 
     public function export(Request $request)
     {
-        $userId = Auth::id();
-        $user = Auth::user()->load('hierarchyRole');
-        $userRole = $user->hierarchyRole;
-
-        $query = Task::with(['creator', 'category', 'whatsappGroup.division', 'assignees', 'project']);
-
-        if ($userRole && $userRole->is_global_delegator) {
-        } elseif ($userRole) {
-            $level = $userRole->hierarchy_level;
-            $query->where(function ($q) use ($userId, $level) {
-                $q->where('creator_id', $userId)
-                    ->orWhereHas('assignees', fn ($q) => $q->where('user_id', $userId))
-                    ->orWhereHas('creator.hierarchyRole', fn ($q) => $q->where('hierarchy_level', '>', $level));
-            });
-        } else {
-            $query->where(function ($q) use ($userId) {
-                $q->where('creator_id', $userId)
-                    ->orWhereHas('assignees', fn ($q) => $q->where('user_id', $userId));
-            });
-        }
+        // Cakupan sama dengan daftar (Task::scopeVisibleTo).
+        $query = Task::with(['creator', 'category', 'whatsappGroup.division', 'assignees', 'project'])
+            ->visibleTo(Auth::user());
 
         $statusFilter = $request->input('status');
         if ($statusFilter) {
@@ -1412,6 +1441,8 @@ class TaskPlannerController extends Controller
         if ($categoryFilter) {
             $query->where('category_id', $categoryFilter);
         }
+
+        $this->applyPersonFilter($query, $request);
 
         $projectFilter = $request->input('project_id');
         if ($projectFilter) {
@@ -1566,7 +1597,7 @@ class TaskPlannerController extends Controller
 
     public function visits($id): JsonResponse
     {
-        $task = Task::findOrFail($id);
+        $task = $this->visibleTaskOrFail($id);
         $visits = $task->visits()->with('user')->latest()->get()
             ->map(fn ($v) => [
                 'id' => $v->id,
@@ -1585,6 +1616,8 @@ class TaskPlannerController extends Controller
 
     public function fetchProposals($id): JsonResponse
     {
+        $this->visibleTaskOrFail($id);
+
         $proposals = TaskProposal::where('task_id', $id)
             ->with('uploader')
             ->orderByDesc('version')
@@ -1611,6 +1644,7 @@ class TaskPlannerController extends Controller
      */
     public function viewProposal($id, $proposal)
     {
+        $this->visibleTaskOrFail($id);
         $proposal = TaskProposal::where('id', $proposal)->where('task_id', $id)->firstOrFail();
 
         if (! Storage::disk('public')->exists($proposal->file_path)) {
@@ -1625,7 +1659,7 @@ class TaskPlannerController extends Controller
 
     public function storeProposal(Request $request, $id): JsonResponse
     {
-        $task = Task::findOrFail($id);
+        $task = $this->visibleTaskOrFail($id);
 
         if (in_array($task->status, ['done', Task::STATUS_CANCELLED], true)) {
             return response()->json([

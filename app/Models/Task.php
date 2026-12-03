@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\Loggable;
 use App\Traits\Notifiable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -143,6 +144,73 @@ class Task extends Model
         $inDivision = fn ($u) => $u->whereHas('division', fn ($d) => $d->where('division_name', $divisionName));
 
         return $query->where(fn ($q) => $q->whereHas('creator', $inDivision)->orWhereHas('assignees', $inDivision));
+    }
+
+    /**
+     * Task yang boleh dilihat user (daftar, Kanban, detail, export):
+     * - global delegator (Admin / Owner / Manager) melihat semua;
+     * - selain itu: task yang ia buat / ditugaskan kepadanya, ditambah task yang
+     *   pembuat atau salah satu assignee-nya bawahan satu divisi (level hierarki
+     *   lebih rendah = angka hierarchy_level lebih besar).
+     * Rantai: Manager -> Manager Division -> Wakil Manager -> Supervisor -> Staff.
+     * Hanya melihat; hak ubah / approve tetap milik pembuat.
+     */
+    public function scopeVisibleTo(Builder $query, ?User $user): Builder
+    {
+        if (! $user) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $role = $user->relationLoaded('hierarchyRole') ? $user->hierarchyRole : $user->hierarchyRole()->first();
+        if ($role?->is_global_delegator) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($user, $role) {
+            $q->where('creator_id', $user->id)
+                ->orWhereHas('assignees', fn ($a) => $a->where('users.id', $user->id));
+
+            if ($role && $user->division_id) {
+                $subordinate = fn ($u) => $u->where('users.division_id', $user->division_id)
+                    ->whereHas('hierarchyRole', fn ($r) => $r->where('hierarchy_level', '>', $role->hierarchy_level));
+
+                $q->orWhereHas('creator', $subordinate)->orWhereHas('assignees', $subordinate);
+            }
+        });
+    }
+
+    /**
+     * Orang yang task-nya bisa dipilih di filter "Person": global delegator =
+     * semua user; selain itu diri sendiri + bawahan satu divisi (aturan sama
+     * dengan scopeVisibleTo). Urut: diri sendiri, lalu level, lalu nama.
+     *
+     * @return \Illuminate\Support\Collection<int, User>
+     */
+    public static function peopleVisibleTo(User $user): \Illuminate\Support\Collection
+    {
+        $role = $user->relationLoaded('hierarchyRole') ? $user->hierarchyRole : $user->hierarchyRole()->first();
+        $query = User::with('hierarchyRole');
+
+        if (! $role?->is_global_delegator) {
+            $query->where(function ($q) use ($user, $role) {
+                $q->where('id', $user->id);
+                if ($role && $user->division_id) {
+                    $q->orWhere(fn ($q) => $q->where('division_id', $user->division_id)
+                        ->whereHas('hierarchyRole', fn ($r) => $r->where('hierarchy_level', '>', $role->hierarchy_level)));
+                }
+            });
+        }
+
+        return $query->get()->sortBy([
+            fn ($a, $b) => ($b->id === $user->id) <=> ($a->id === $user->id),
+            fn ($a, $b) => ($a->hierarchyRole?->hierarchy_level ?? 999) <=> ($b->hierarchyRole?->hierarchy_level ?? 999),
+            fn ($a, $b) => strcasecmp($a->display_name, $b->display_name),
+        ])->values();
+    }
+
+    public function isVisibleTo(?User $user): bool
+    {
+        return static::visibleTo($user)->whereKey($this->getKey())->exists();
     }
 
     /**
