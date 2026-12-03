@@ -306,7 +306,8 @@
                     <label class="form-label">Judul</label>
                     @php
                         $judulHtml = \App\Models\Quotation::renderDescription($quotation?->parameter_note);
-                        if ($judulHtml === '') {
+                        // Default SPARING hanya untuk quotation baru; saat edit judul kosong tetap kosong.
+                        if ($judulHtml === '' && ! $quotation) {
                             $judulHtml = '<b>Sistem Pemantauan Kualitas Air Secara Terus Menerus<br>dan Dalam Jaringan (SPARING)<br>Sesuai PERMENLHK Nomor P.80/MENLHK/SETJEN/KUM.1/10/2019 <br> Parameter : pH, TSS, Nh3n, Debit</b>';
                         }
                     @endphp
@@ -496,12 +497,12 @@
                                 <tr>
                                     <th class="text-center qt-row-col">#</th>
                                     <th style="width:6%">No</th>
-                                    <th style="width:45%">Deskripsi</th>
+                                    <th style="width:42%">Deskripsi</th>
                                     <th style="width:7%">Qty</th>
                                     <th style="width:7%">Unit</th>
                                     <th style="width:15%">Harga</th>
                                     <th class="text-end" style="width:8%">Amount</th>
-                                    <th class="text-center" style="width:10%">Aksi</th>
+                                    <th class="text-center" style="width:13%">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="qt-costs-body">
@@ -538,7 +539,9 @@
                                         echo '<td><input type="text" class="form-control form-control-sm qt-cost-unit" value="'.e($item['unit'] ?? '').'"></td>';
                                         echo '<td><input type="text" inputmode="decimal" min="0" step="any" class="form-control form-control-sm qt-cost-price text-end" data-fx-table="costs"'.$fxCPrice.' value="'.($item['selling_price'] ?? '').'"></td>';
                                         echo '<td class="qt-cost-amount text-end"></td>';
-                                        echo '<td class="text-center">';
+                                        echo '<td class="text-center text-nowrap">';
+                                        echo '<button type="button" class="btn-icon qt-move-btn" data-dir="up" title="Naik"><i class="fa fa-chevron-up"></i></button>';
+                                        echo '<button type="button" class="btn-icon qt-move-btn" data-dir="down" title="Turun"><i class="fa fa-chevron-down"></i></button>';
                                         echo '<button type="button" class="btn-icon" title="Tambah Anak" onclick="addQtCostItem(this)"><i class="fa fa-plus"></i></button>';
                                         echo '<button type="button" class="btn-icon text-danger" title="Hapus" onclick="removeQtCostItem(this)"><i class="fa fa-trash"></i></button>';
                                         echo '</td></tr>';
@@ -729,6 +732,163 @@ function qtRenumberRows() {
         $(this).find('tbody tr.qc-item').each(function(i) { $(this).find('.qc-row-num').text(i + 1); });
     });
 }
+
+// ── Pindah baris ▲▼ (tab List Configuration & Biaya) ──
+
+function qtMoveBtnsHtml(extraClass) {
+    var cls = 'btn-icon qt-move-btn' + (extraClass ? ' ' + extraClass : '');
+    return '<button type="button" class="' + cls + '" data-dir="up" title="Naik"><i class="fa fa-chevron-up"></i></button>'
+        + '<button type="button" class="' + cls + '" data-dir="down" title="Turun"><i class="fa fa-chevron-down"></i></button>';
+}
+
+function qtRowDepth($tr) { return parseInt($tr.attr('data-depth'), 10) || 0; }
+
+// Baris + seluruh turunannya (DOM berurutan DFS: turunan = baris berikutnya yang lebih dalam).
+function qtSubtreeRows($row, rowSel) {
+    var d = qtRowDepth($row);
+    var rows = [$row[0]];
+    $row.nextAll().each(function() {
+        var $t = $(this);
+        if (!$t.is(rowSel) || qtRowDepth($t) <= d) return false;
+        rows.push(this);
+    });
+    return rows;
+}
+
+// Tukar dengan saudara (induk sama, + grup sama mis. kategori) di atas/bawahnya; turunan ikut.
+function qtMoveSibling($row, dir, rowSel, sameGroup) {
+    var d = qtRowDepth($row);
+    var parent = $row.attr('data-parent') || '';
+    var isSibling = function($t) {
+        return qtRowDepth($t) === d && ($t.attr('data-parent') || '') === parent && sameGroup($t);
+    };
+    var unit = qtSubtreeRows($row, rowSel);
+    if (dir === 'up') {
+        var $target = null;
+        $row.prevAll().each(function() {
+            var $t = $(this);
+            if (!$t.is(rowSel) || qtRowDepth($t) < d) return false;
+            if (qtRowDepth($t) === d) { if (isSibling($t)) $target = $t; return false; }
+        });
+        if (!$target) return false;
+        $target.before($(unit));
+        return true;
+    }
+    var $next = $(unit[unit.length - 1]).next();
+    if (!$next.length || !$next.is(rowSel) || !isSibling($next)) return false;
+    var nextUnit = qtSubtreeRows($next, rowSel);
+    $(nextUnit[nextUnit.length - 1]).after($(unit));
+    return true;
+}
+
+// Unit tingkat atas blok config yang memuat baris $tr: segmen kategori (header + isinya)
+// atau baris induk tanpa kategori beserta turunannya.
+function qcTopUnit($tr) {
+    var cat = $tr.attr('data-cat') || '';
+    var $header = $tr.is('tr.qc-cat') ? $tr : null;
+    if (!$header && cat !== '') {
+        var $h = $tr.prevAll('tr.qc-cat').first();
+        if ($h.length && ($h.attr('data-cat') || '') === cat) $header = $h;
+    }
+    if ($header) {
+        var rows = [$header[0]];
+        $header.nextAll().each(function() {
+            if (!$(this).is('tr.qc-item') || ($(this).attr('data-cat') || '') !== cat) return false;
+            rows.push(this);
+        });
+        return rows;
+    }
+    var $root = qtRowDepth($tr) === 0 ? $tr : $tr.prevAll('tr.qc-item[data-depth="0"]').first();
+    return qtSubtreeRows($root, 'tr.qc-item');
+}
+
+function qcMoveTopUnit($tr, dir) {
+    var unit = qcTopUnit($tr);
+    if (dir === 'up') {
+        var $prev = $(unit[0]).prev();
+        if (!$prev.is('tr.qc-item, tr.qc-cat')) return false;
+        $(qcTopUnit($prev)[0]).before($(unit));
+        return true;
+    }
+    var $next = $(unit[unit.length - 1]).next();
+    if (!$next.is('tr.qc-item, tr.qc-cat')) return false;
+    var other = qcTopUnit($next);
+    $(other[other.length - 1]).after($(unit));
+    return true;
+}
+
+// Rumus memakai nomor baris (A3, SUM(C3:C5)); petakan ke posisi baru setelah pindah.
+// Range diubah hanya bila barisnya tetap bersambung, selain itu dibiarkan.
+function fxRemapFormula(formula, map) {
+    return String(formula).replace(/([A-Za-z]+)(\d+)\s*:\s*([A-Za-z]+)(\d+)|([A-Za-z]+)(\d+)/g, function(m, c1, r1, c2, r2, c, r) {
+        if (c1) {
+            r1 = parseInt(r1, 10); r2 = parseInt(r2, 10);
+            var lo = Math.min(r1, r2), hi = Math.max(r1, r2), mapped = [];
+            for (var k = lo; k <= hi; k++) {
+                if (!map[k]) return m;
+                mapped.push(map[k]);
+            }
+            var nlo = Math.min.apply(null, mapped), nhi = Math.max.apply(null, mapped);
+            if (nhi - nlo !== hi - lo) return m;
+            return r1 <= r2 ? c1 + nlo + ':' + c2 + nhi : c1 + nhi + ':' + c2 + nlo;
+        }
+        var nr = map[parseInt(r, 10)];
+        return nr ? c + nr : m;
+    });
+}
+
+function qtFxRows(tableKey) {
+    if (tableKey === 'costs') return $('#qt-costs-body tr');
+    return $('.qt-config-block[data-config="' + tableKey.slice(7) + '"] tbody tr.qc-item');
+}
+
+function qtMoveWithFx(tableKey, doMove) {
+    var before = qtFxRows(tableKey).toArray();
+    if (!doMove()) return false;
+    var after = qtFxRows(tableKey).toArray();
+    var map = {}, changed = false;
+    before.forEach(function(el, i) {
+        var j = after.indexOf(el);
+        map[i + 1] = j + 1;
+        if (i !== j) changed = true;
+    });
+    if (changed) {
+        fxTableFormulaCells(tableKey).forEach(function(cell) {
+            var nf = fxRemapFormula(cell.el.data('fx-formula'), map);
+            cell.el.data('fx-formula', nf).attr('data-fx', nf);
+        });
+    }
+    return true;
+}
+
+$(document).on('click', '.qt-move-btn', function() {
+    var $tr = $(this).closest('tr');
+    var dir = $(this).attr('data-dir');
+    var $block = $tr.closest('.qt-config-block');
+    var moved;
+    if ($block.length) {
+        var tableKey = 'config:' + $block.attr('data-config');
+        // Baris subtotal disisipkan di antara item; buang dulu, dibangun ulang qcRecalcBlock.
+        $block.find('tr.qc-subtotal, tr.qc-cat-subtotal').remove();
+        moved = qtMoveWithFx(tableKey, function() {
+            if ($tr.is('tr.qc-cat') || (qtRowDepth($tr) === 0 && !($tr.attr('data-cat') || ''))) {
+                return qcMoveTopUnit($tr, dir);
+            }
+            var cat = $tr.attr('data-cat') || '';
+            return qtMoveSibling($tr, dir, 'tr.qc-item', function($t) { return ($t.attr('data-cat') || '') === cat; });
+        });
+    } else {
+        moved = qtMoveWithFx('costs', function() {
+            return qtMoveSibling($tr, dir, 'tr', function() { return true; });
+        });
+    }
+    if (!moved) {
+        if ($block.length) qcRecalcBlock($block);
+        return;
+    }
+    qtRenumberRows();
+    fxRecalcAll();
+});
 
 // ── Engine Rumus Excel (A1-style) ──
 
@@ -1274,17 +1434,20 @@ function buildConfigBlockHtml(configId, label, items, divisionId) {
     });
     var roots = byParent['root'] || [];
 
-    // Kelompokkan root per kategori (urut kemunculan); root tanpa kategori = tanpa header.
-    var catOrder = [];
-    var catMap = {};
-    var noCatRoots = [];
+    // Susun root mengikuti urutan configuration (sort_order) sebagai segmen:
+    // kategori = satu segmen ber-header di posisi kemunculan pertamanya;
+    // root tanpa kategori tetap di posisinya (tidak lagi dipindah ke bawah).
+    var segments = [];
+    var catSegment = {};
     roots.forEach(function(root) {
         var cat = root.category ? String(root.category) : '';
         if (cat === '') {
-            noCatRoots.push(root);
+            segments.push({ cat: '', roots: [root] });
+        } else if (catSegment[cat]) {
+            catSegment[cat].roots.push(root);
         } else {
-            if (!catMap[cat]) { catMap[cat] = []; catOrder.push(cat); }
-            catMap[cat].push(root);
+            catSegment[cat] = { cat: cat, roots: [root] };
+            segments.push(catSegment[cat]);
         }
     });
 
@@ -1297,7 +1460,7 @@ function buildConfigBlockHtml(configId, label, items, divisionId) {
     html += '<button type="button" class="btn btn-secondary btn-sm" onclick="addQtConfigCategory(this)"><i class="fa fa-folder-plus me-1"></i> Tambah Kategori</button>';
     html += '</div></div>';
     html += '<div class="table-responsive"><table class="table table-custom align-middle mb-0"><thead><tr>';
-    html += '<th class="text-center qt-row-col">#</th><th style="width:200px">Part Number</th><th>Deskripsi</th><th style="width:90px">Qty</th><th style="width:95px">Mata Uang</th><th style="width:150px">Harga</th><th class="text-end" style="width:130px">Rp Satuan</th><th class="text-end" style="width:130px">Amount</th><th class="text-center" style="width:90px">Aksi</th>';
+    html += '<th class="text-center qt-row-col">#</th><th style="width:200px">Part Number</th><th>Deskripsi</th><th style="width:90px">Qty</th><th style="width:95px">Mata Uang</th><th style="width:150px">Harga</th><th class="text-end" style="width:130px">Rp Satuan</th><th class="text-end" style="width:130px">Amount</th><th class="text-center" style="width:150px">Aksi</th>';
     html += '</tr></thead><tbody>';
 
 // Render baris satu item.
@@ -1322,7 +1485,7 @@ function buildConfigBlockHtml(configId, label, items, divisionId) {
         html += '<td><input type="text" inputmode="decimal" min="0" step="any" class="form-control form-control-sm qc-price text-end" data-fx-table="config:' + configId + '"' + fxPrice + ' value="' + priceVal + '"><input type="hidden" class="qc-purchase-price" value="' + (it.purchase_price_currency != null ? it.purchase_price_currency : '') + '"></td>';
         html += '<td class="qc-idr text-end"></td>';
         html += '<td class="qc-amount text-end"></td>';
-        html += '<td class="text-center">';
+        html += '<td class="text-center text-nowrap">' + qtMoveBtnsHtml();
         html += '<button type="button" class="btn-icon" title="Tambah Item dari Produk (child)" onclick="openQtConfigProductPicker(this)"><i class="fa fa-cart-plus"></i></button>';
         html += '<button type="button" class="btn-icon text-danger" title="Hapus" onclick="removeQtConfigRow(this)"><i class="fa fa-trash"></i></button>';
         html += '</td></tr>';
@@ -1345,14 +1508,11 @@ function buildConfigBlockHtml(configId, label, items, divisionId) {
         }
     };
 
-    catOrder.forEach(function(cat) {
-        html += qcCategoryRowHtml(cat);
-        var visited = {};
-        (catMap[cat] || []).forEach(function(root) { walkRoot(root, visited, cat); });
+    var visited = {};
+    segments.forEach(function(seg) {
+        if (seg.cat !== '') html += qcCategoryRowHtml(seg.cat);
+        seg.roots.forEach(function(root) { walkRoot(root, visited, seg.cat); });
     });
-
-    var visitedNoCat = {};
-    noCatRoots.forEach(function(root) { walkRoot(root, visitedNoCat, ''); });
 
     html += '<tr class="qc-total"><td colspan="8" class="text-end fw-bold">Total</td><td class="qc-total-val text-end fw-bold"></td></tr>';
     html += '</tbody></table></div></div>';
@@ -1589,7 +1749,7 @@ function qcRowHtml(configId, item, parentKey, key, cat) {
     html += '<td><input type="text" inputmode="decimal" min="0" step="any" class="form-control form-control-sm qc-price text-end" data-fx-table="config:' + configId + '"' + fxPrice + ' value="' + priceVal + '"><input type="hidden" class="qc-purchase-price" value="' + (item.purchase_price_currency != null ? item.purchase_price_currency : '') + '"></td>';
     html += '<td class="qc-idr text-end"></td>';
     html += '<td class="qc-amount text-end"></td>';
-    html += '<td class="text-center">';
+    html += '<td class="text-center text-nowrap">' + qtMoveBtnsHtml();
     html += '<button type="button" class="btn-icon" title="Tambah Item dari Produk (child)" onclick="openQtConfigProductPicker(this)"><i class="fa fa-cart-plus"></i></button>';
     html += '<button type="button" class="btn-icon text-danger" title="Hapus" onclick="removeQtConfigRow(this)"><i class="fa fa-trash"></i></button>';
     html += '</td></tr>';
@@ -1641,6 +1801,7 @@ function qcCategoryRowHtml(cat) {
     var esc = String(cat == null ? '' : cat).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     var html = '<tr class="qc-cat" data-cat="' + esc + '">';
     html += '<td colspan="9"><span>Category : ' + esc + '</span>';
+    html += '<span class="ms-2">' + qtMoveBtnsHtml() + '</span>';
     html += '<button type="button" class="btn-icon ms-2 qc-cat-btn" title="Tambah Item Anak" onclick="addQtConfigChildToCat(this)"><i class="fa fa-plus"></i></button>';
     html += '<button type="button" class="btn-icon text-danger qc-cat-btn" title="Hapus Kategori beserta itemnya" onclick="removeQtConfigCategory(this)"><i class="fa fa-trash"></i></button>';
     html += '</td></tr>';
@@ -2165,7 +2326,7 @@ function qtCostRowHtml(item, parentKey) {
     html += '<td><input type="text" class="form-control form-control-sm qt-cost-unit" value="' + (item.unit || '') + '"></td>';
     html += '<td><input type="text" inputmode="decimal" min="0" step="any" class="form-control form-control-sm qt-cost-price text-end" data-fx-table="costs"' + (item.formula && item.formula.price ? ' data-fx="' + String(item.formula.price).replace(/"/g, '&quot;') + '"' : '') + ' value="' + (item.selling_price != null ? item.selling_price : '') + '"></td>';
     html += '<td class="qt-cost-amount text-end"></td>';
-    html += '<td class="text-center">';
+    html += '<td class="text-center text-nowrap">' + qtMoveBtnsHtml();
     html += '<button type="button" class="btn-icon" title="Tambah Anak" onclick="addQtCostItem(this)"><i class="fa fa-plus"></i></button>';
     html += '<button type="button" class="btn-icon text-danger" title="Hapus" onclick="removeQtCostItem(this)"><i class="fa fa-trash"></i></button>';
     html += '</td></tr>';

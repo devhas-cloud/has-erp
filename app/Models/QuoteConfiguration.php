@@ -120,6 +120,26 @@ class QuoteConfiguration extends Model
         'gas' => 'gas-configuration',
     ];
 
+    /** Urutan tampil configuration per divisi (tab List Configuration quotation). */
+    public const DIVISION_DISPLAY_ORDER = ['water', 'ih', 'gas', 'enviro', 'ims'];
+
+    /**
+     * Urutkan koleksi configuration: Water, IH, Gas, Enviro, IMS, lalu divisi lain;
+     * divisi sama -> id terkecil dulu.
+     */
+    public static function sortForDisplay($configs)
+    {
+        // sortBy pada Eloquent Collection tetap Eloquent (pemanggil masih memakai ->load()).
+        $configs = $configs instanceof \Illuminate\Support\Collection ? $configs : collect($configs);
+
+        return $configs->sortBy(function ($c) {
+            $division = strtolower(trim((string) $c->division?->division_name));
+            $rank = array_search($division, self::DIVISION_DISPLAY_ORDER, true);
+
+            return [$rank === false ? count(self::DIVISION_DISPLAY_ORDER) : $rank, $c->id];
+        })->values();
+    }
+
     public function routePrefix(): string
     {
         $division = strtolower(trim((string) $this->division?->division_name));

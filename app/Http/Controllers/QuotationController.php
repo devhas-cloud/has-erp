@@ -129,7 +129,7 @@ class QuotationController extends Controller
             ->groupBy('group_id')
             ->pluck('id');
 
-        return QuoteConfiguration::with([
+        return QuoteConfiguration::sortForDisplay(QuoteConfiguration::with([
             'opportunity.accountCompany',
             'opportunity.accountContact',
             'opportunity.owner',
@@ -140,7 +140,7 @@ class QuotationController extends Controller
         ])
             ->whereIn('id', $latestIds)
             ->orderBy('id')
-            ->get();
+            ->get());
     }
 
     /**
@@ -1121,7 +1121,7 @@ class QuotationController extends Controller
             'quotation' => $quotation,
             'tasks' => $tasks,
             'preselected' => $quotation->task,
-            'snapshotConfigs' => $snapshotConfigs->values(),
+            'snapshotConfigs' => QuoteConfiguration::sortForDisplay($snapshotConfigs->load('division')),
             'items' => $quotation->items->map(fn ($item) => [
                 'id' => $item->id,
                 'parent_id' => $item->parent_id,
