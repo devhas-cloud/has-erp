@@ -366,6 +366,8 @@ class SupplierBill extends Model
 
         foreach ($dp->items->values() as $i => $item) {
             $bill->items()->create([
+                // Biaya lain DP -> baris biaya tambahan tagihan (masuk DPP, ikut PPN).
+                'line_type' => $item->isCharge() ? SupplierBillItem::TYPE_CHARGE : SupplierBillItem::TYPE_ITEM,
                 'direct_purchase_item_id' => $item->id,
                 'master_product_id' => $item->master_product_id,
                 'project_id' => $dp->allocationProjectId(),

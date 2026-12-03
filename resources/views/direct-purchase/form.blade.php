@@ -35,6 +35,11 @@
     .dp-desc[contenteditable="true"]:empty::before { content: attr(data-placeholder); color: #999; }
     .dp-desc.is-invalid { border-color: var(--danger); }
     #dp-items-body td { vertical-align: top; }
+    .dp-charges { border-top: 1px dashed var(--card-border); margin-top: 10px; padding: 10px 8px 4px; }
+    .dp-charges-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .dp-charges-head .ttl { font-weight: 600; font-size: 13px; }
+    .dp-charge-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px 36px; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .dp-charge-row .dp-charge-amount { text-align: right; font-variant-numeric: tabular-nums; }
     #dp-items-body .dp-row-num { padding-top: 14px; color: var(--text-muted); font-weight: 600; }
     #dp-items-body .dp-amount { padding-top: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .dp-product-link { font-size: 12px; }
@@ -234,6 +239,16 @@
                 <div class="d-flex justify-content-between flex-wrap gap-2 px-2 pt-2" id="dp-items-footer" style="display:none !important">
                     <small class="dp-hint">Items must come from the product catalog (for stock records). Price filled from master purchase price — adjust to the note.</small>
                     <small class="dp-hint">Description can be formatted: <b>Ctrl+B</b> bold, <i>Ctrl+I</i> italic.</small>
+                </div>
+                <div class="dp-charges">
+                    <div class="dp-charges-head">
+                        <div>
+                            <span class="ttl">Other Costs</span>
+                            <span class="dp-hint">e.g. shipping, admin fee — included in the total and VAT, not received into stock</span>
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="dpAddCharge()">Add Cost</button>
+                    </div>
+                    <div id="dp-charges-body"></div>
                 </div>
             </div>
         </div>
@@ -436,6 +451,7 @@ const dpShowUrl = '{{ $directPurchase ? route("direct-purchase.show", $directPur
 const dpSearchProductsUrl = '{{ route("direct-purchase.search-products") }}';
 const dpCurrencies = @json($currencies ?? []);
 const dpInitialItems = @json($items ?? []);
+const dpInitialCharges = @json($charges ?? []);
 const dpCurrentNumber = @json($directPurchase?->dp_number);
 const dpSaveLabel = 'Save {{ $directPurchase ? 'Changes' : 'Draft' }}';
 
@@ -538,6 +554,10 @@ function dpRecalc() {
         $row.find('.dp-amount').text(dpFmt(amount));
     });
 
+    $('#dp-charges-body .dp-charge-row').each(function() {
+        subtotal += dpParse($(this).find('.dp-charge-amount').val());
+    });
+
     var n = $rows.length;
     $('#dp-items-empty').toggle(n === 0);
     $('#dp-items-footer').attr('style', n === 0 ? 'display:none !important' : '');
@@ -599,6 +619,32 @@ function dpCollectItems() {
     return items;
 }
 
+/* ── Biaya lain (ongkos kirim, admin, dsb.) ── */
+function dpAddCharge(charge) {
+    charge = charge || {};
+    var html = '<div class="dp-charge-row">'
+        + '<input type="text" class="form-control form-control-sm dp-charge-desc" maxlength="255" placeholder="e.g. Same-day shipping" aria-label="Cost description" value="' + dpEsc(charge.description || '') + '">'
+        + '<input type="text" inputmode="decimal" class="form-control form-control-sm dp-charge-amount" data-number="money" placeholder="0" aria-label="Cost amount" value="' + (charge.amount != null && charge.amount !== '' ? Num.format(charge.amount, 2) : '') + '">'
+        + '<button type="button" class="btn-icon danger dp-charge-remove" title="Remove cost" aria-label="Remove cost"><i class="fa-solid fa-trash-can"></i></button>'
+        + '</div>';
+    $('#dp-charges-body').append(html);
+    if (!charge.description) $('#dp-charges-body .dp-charge-row:last .dp-charge-desc').trigger('focus');
+    dpRecalc();
+}
+
+function dpCollectCharges() {
+    var charges = [];
+    $('#dp-charges-body .dp-charge-row').each(function() {
+        charges.push({
+            description: $(this).find('.dp-charge-desc').val().trim(),
+            amount: Math.round(dpParse($(this).find('.dp-charge-amount').val()) * 100) / 100
+        });
+    });
+    return charges;
+}
+
+$(document).on('input', '.dp-charge-amount', dpRecalc);
+$(document).on('click', '.dp-charge-remove', function() { $(this).closest('.dp-charge-row').remove(); dpRecalc(); });
 
 // ── Picker katalog: search, filter divisi/kategori, paging, multi-pilih ──
 
@@ -986,6 +1032,13 @@ function dpValidate() {
         if (!dpPlainText($row.find('.dp-desc').html())) { ok = dpFail('Item name / description on row ' + (i + 1) + ' is required.', $row.find('.dp-desc')); return false; }
         if (!((parseInt($row.find('.dp-qty').val(), 10) || 0) >= 1)) { ok = dpFail('Qty on row ' + (i + 1) + ' must be at least 1.', $row.find('.dp-qty')); return false; }
     });
+    if (!ok) return false;
+    $('#dp-charges-body .is-invalid').removeClass('is-invalid');
+    $('#dp-charges-body .dp-charge-row').each(function(i) {
+        var $c = $(this);
+        if (!$c.find('.dp-charge-desc').val().trim()) { ok = dpFail('Description of other cost ' + (i + 1) + ' is required.', $c.find('.dp-charge-desc')); return false; }
+        if ($c.find('.dp-charge-amount').val().trim() === '') { ok = dpFail('Amount of other cost ' + (i + 1) + ' is required.', $c.find('.dp-charge-amount')); return false; }
+    });
     return ok;
 }
 
@@ -1011,6 +1064,7 @@ function dpSave() {
         finance_name: $('#dp-finance-name').val(),
         accounting_name: $('#dp-accounting-name').val(),
         items: dpCollectItems(),
+        charges: dpCollectCharges(),
         _token: '{{ csrf_token() }}'
     };
 
@@ -1092,6 +1146,7 @@ $(document).on('click', '#dp-product-pager a[data-page]', function(e) {
 
 $(document).ready(function() {
     (dpInitialItems || []).forEach(function(it) { dpAddRow(it); });
+    (dpInitialCharges || []).forEach(function(c) { dpAddCharge(c); });
     dpRecalc();
 
     if (dpCurrentNumber) $('#dp-sum-number').text(dpCurrentNumber);

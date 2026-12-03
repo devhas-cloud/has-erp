@@ -194,8 +194,20 @@ class DirectPurchase extends Model
         };
     }
 
+    /** Baris barang (ikut Goods Receipt). */
+    public function goodsItems(): \Illuminate\Support\Collection
+    {
+        return $this->items->reject(fn (DirectPurchaseItem $item) => $item->isCharge())->values();
+    }
+
+    /** Baris biaya lain (ongkos kirim, admin, dsb.) — dibebankan, tidak ke stok. */
+    public function chargeItems(): \Illuminate\Support\Collection
+    {
+        return $this->items->filter(fn (DirectPurchaseItem $item) => $item->isCharge())->values();
+    }
+
     /**
-     * Total nilai item dalam mata uang dokumen (qty x harga satuan), tanpa kurs.
+     * Total nilai barang + biaya lain dalam mata uang dokumen (qty x harga satuan), tanpa kurs.
      */
     public function grandTotal(): float
     {

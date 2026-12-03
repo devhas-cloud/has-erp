@@ -59,6 +59,8 @@
         ? $sources['projects']
         : collect([$directPurchase->project])->filter();
     $minRows = 8;
+    $goods = $directPurchase->goodsItems();
+    $charges = $directPurchase->chargeItems();
     $lineCount = $directPurchase->items->count() + ($totals['ppn'] > 0 ? 1 : 0);
     $fillers = max(0, $minRows - $lineCount);
     $creator = $directPurchase->creator;
@@ -127,7 +129,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($directPurchase->items as $i => $item)
+            @foreach($goods as $i => $item)
                 @php
                     $desc = $cleanDesc($item->description) ?: ($item->masterProduct?->name ?? '—');
                     $unitIdr = $item->price !== null ? (float) $item->price * $rate : null;
@@ -140,6 +142,13 @@
                         @if($isForeign && $item->price !== null)<div class="item-sub">{{ $dpCurrency }} {{ $money($item->price) }} @ {{ \App\Support\Number::rate($rate) }}</div>@endif
                     </td>
                     <td class="r">{{ $money($item->amount() * $rate) }}</td>
+                </tr>
+            @endforeach
+            @foreach($charges as $j => $charge)
+                <tr>
+                    <td class="c">{{ $goods->count() + $j + 1 }}</td>
+                    <td><div class="item-desc">{{ $charge->description }}</div></td>
+                    <td class="r">{{ $money($charge->amount() * $rate) }}</td>
                 </tr>
             @endforeach
             @if($totals['ppn'] > 0)

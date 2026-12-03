@@ -215,7 +215,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($directPurchase->items as $i => $item)
+                    @forelse($directPurchase->goodsItems() as $i => $item)
                         <tr>
                             <td class="text-center">{{ $i + 1 }}</td>
                             <td>{{ $item->part_number ?: '—' }}</td>
@@ -245,6 +245,15 @@
                             <td colspan="8" class="text-center" style="color:var(--text-muted)">No items yet.</td>
                         </tr>
                     @endforelse
+                    @foreach($directPurchase->chargeItems() as $charge)
+                        <tr style="background:var(--bg-soft, #f9fafb)">
+                            <td></td>
+                            <td colspan="4"><span class="badge" style="background:#ede9fe;color:#5b21b6;font-size:10px">Other cost</span> {{ $charge->description }}</td>
+                            <td class="text-center" style="color:var(--text-muted)">—</td>
+                            <td></td>
+                            <td class="text-end">{{ \App\Support\Number::money($charge->amount()) }}</td>
+                        </tr>
+                    @endforeach
                 </tbody>
                 <tfoot>
                     @php($dpTotals = $directPurchase->totalsFrom($directPurchase->grandTotal()))

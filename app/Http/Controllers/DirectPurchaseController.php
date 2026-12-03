@@ -117,6 +117,7 @@ class DirectPurchaseController extends Controller
             'directPurchase' => null,
             'projects' => $this->projectOptions(),
             'items' => [],
+            'charges' => [],
             'currencies' => Currency::formOptions(),
         ]);
     }
@@ -144,7 +145,7 @@ class DirectPurchaseController extends Controller
                 'created_by' => Auth::id(),
             ]);
 
-            $this->syncItems($dp, $validated['items'] ?? []);
+            $this->syncItems($dp, $validated['items'] ?? [], $validated['charges'] ?? []);
             $this->syncExchangeRate($dp, $validated['exchange_rate'] ?? null);
 
             return $dp;
@@ -191,7 +192,11 @@ class DirectPurchaseController extends Controller
         return view('direct-purchase.form', [
             'directPurchase' => $directPurchase,
             'projects' => $this->projectOptions(),
-            'items' => $directPurchase->items->map(fn ($item) => [
+            'charges' => $directPurchase->chargeItems()->map(fn ($item) => [
+                'description' => $item->description,
+                'amount' => $item->price,
+            ])->values()->all(),
+            'items' => $directPurchase->goodsItems()->map(fn ($item) => [
                 'id' => $item->id,
                 'master_product_id' => $item->master_product_id,
                 'product_name' => $item->masterProduct?->name,
@@ -269,7 +274,7 @@ class DirectPurchaseController extends Controller
                 'accounting_name' => $validated['accounting_name'] ?? null,
             ]);
 
-            $this->syncItems($directPurchase, $validated['items'] ?? []);
+            $this->syncItems($directPurchase, $validated['items'] ?? [], $validated['charges'] ?? []);
             $this->syncExchangeRate($directPurchase, $validated['exchange_rate'] ?? null);
         });
 
@@ -300,7 +305,7 @@ class DirectPurchaseController extends Controller
             return response()->json(['success' => false, 'message' => 'Hanya direct purchase berstatus Draft yang bisa di-submit.'], 422);
         }
 
-        if ($directPurchase->items()->count() === 0) {
+        if ($directPurchase->items()->where('line_type', DirectPurchaseItem::TYPE_ITEM)->count() === 0) {
             return response()->json(['success' => false, 'message' => 'Tambahkan minimal satu item sebelum submit.'], 422);
         }
 
@@ -569,7 +574,13 @@ class DirectPurchaseController extends Controller
             'items.*.unit' => 'nullable|string|max:50',
             'items.*.price' => 'nullable|numeric|min:0',
             'items.*.currency' => 'nullable|string|max:10',
+            // Biaya lain (ongkos kirim, admin, dsb.): ikut total & PPN, tidak ke Goods Receipt.
+            'charges' => 'nullable|array',
+            'charges.*.description' => 'required|string|max:255',
+            'charges.*.amount' => 'required|numeric|min:0',
         ], [
+            'charges.*.description.required' => 'Setiap biaya lain wajib diberi keterangan.',
+            'charges.*.amount.required' => 'Setiap biaya lain wajib diisi nominalnya.',
             'project_id.required_if' => 'Pilih project untuk pembelian bertujuan project.',
             'items.*.master_product_id.required' => 'Setiap item wajib terhubung master produk. Pilih produk dari katalog.',
         ]);
@@ -616,11 +627,12 @@ class DirectPurchaseController extends Controller
      * Permintaan Barang. Harga: bila ada master_product_id dan harga belum
      * dikirim, diisi dari harga beli master. Satu dokumen satu mata uang.
      */
-    private function syncItems(DirectPurchase $directPurchase, array $items): void
+    private function syncItems(DirectPurchase $directPurchase, array $items, array $charges = []): void
     {
         $items = array_values($items);
+        $charges = array_values($charges);
 
-        if (empty($items)) {
+        if (empty($items) && empty($charges)) {
             $directPurchase->items()->delete();
 
             return;
@@ -656,6 +668,7 @@ class DirectPurchaseController extends Controller
 
             $payload[] = [
                 'direct_purchase_id' => $directPurchase->id,
+                'line_type' => DirectPurchaseItem::TYPE_ITEM,
                 'master_product_id' => $item['master_product_id'] ?? null,
                 'part_number' => $item['part_number'] ?? null,
                 'description' => Quotation::sanitizeDescription($item['description'] ?? ''),
@@ -665,6 +678,25 @@ class DirectPurchaseController extends Controller
                 'currency' => $currency,
                 'price' => $price,
                 'sort_order' => $i + 1,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        // Biaya lain: satu baris = keterangan + nominal (qty 1), mata uang mengikuti barang.
+        $docCurrency = collect($payload)->pluck('currency')->filter()->first() ?? $baseCurrency;
+        foreach ($charges as $j => $charge) {
+            $payload[] = [
+                'direct_purchase_id' => $directPurchase->id,
+                'line_type' => DirectPurchaseItem::TYPE_CHARGE,
+                'master_product_id' => null,
+                'part_number' => null,
+                'description' => trim(strip_tags((string) ($charge['description'] ?? ''))),
+                'qty' => 1,
+                'unit' => null,
+                'currency' => $docCurrency,
+                'price' => round((float) ($charge['amount'] ?? 0), 2),
+                'sort_order' => count($items) + $j + 1,
                 'created_at' => $now,
                 'updated_at' => $now,
             ];

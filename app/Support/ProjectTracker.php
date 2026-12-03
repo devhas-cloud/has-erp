@@ -259,7 +259,7 @@ class ProjectTracker
         // 4 · Goods Receipt (dihitung dulu: dipakai tahap 3 & 5)
         $approvedDps = $dps->where('status', DirectPurchase::STATUS_APPROVED);
         $ordered = (float) $poItems->sum(fn (PurchaseOrderItem $item) => $item->committedQty())
-            + (float) $approvedDps->flatMap->items->sum('qty');
+            + (float) $approvedDps->flatMap->items->reject(fn (DirectPurchaseItem $item) => $item->isCharge())->sum('qty');
         $received = (float) $poItems->sum(fn (PurchaseOrderItem $item) => $item->receivedQty())
             + (float) $approvedDps->flatMap->items->sum(fn (DirectPurchaseItem $item) => $item->receivedQty());
         $lateReceipt = $poItems->contains(fn (PurchaseOrderItem $item) => $item->purchaseOrder->status !== PurchaseOrder::STATUS_CANCELLED

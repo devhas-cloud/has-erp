@@ -660,7 +660,8 @@ class GoodsReceiptController extends Controller
             $fail('The direct purchase must be Approved to receive goods.');
         }
 
-        $lines = $dp->items->map(fn (DirectPurchaseItem $item) => $this->line(
+        // Baris biaya lain (ongkos kirim, dsb.) tidak diterima gudang.
+        $lines = $dp->goodsItems()->map(fn (DirectPurchaseItem $item) => $this->line(
             $item->id, $item, $item->remainingReceiptQty(), $dp->allocationProjectId(),
             $dp->defaultReceiptDestination(), $dp->allocationProjectId() ? $dp->project : null
         ));

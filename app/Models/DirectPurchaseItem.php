@@ -8,8 +8,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DirectPurchaseItem extends Model
 {
+    /** Barang: ikut Goods Receipt & stok. */
+    public const TYPE_ITEM = 'item';
+
+    /** Biaya lain (ongkos kirim, admin, dsb.): ikut total & PPN, tidak diterima gudang. */
+    public const TYPE_CHARGE = 'charge';
+
     protected $fillable = [
         'direct_purchase_id',
+        'line_type',
         'master_product_id',
         'part_number',
         'description',
@@ -43,6 +50,11 @@ class DirectPurchaseItem extends Model
         return $this->hasMany(GoodsReceiptItem::class);
     }
 
+    public function isCharge(): bool
+    {
+        return $this->line_type === self::TYPE_CHARGE;
+    }
+
     public function amount(): float
     {
         return (float) ($this->qty ?? 0) * (float) ($this->price ?? 0);
@@ -65,6 +77,11 @@ class DirectPurchaseItem extends Model
      */
     public function remainingReceiptQty(): int
     {
+        // Baris biaya tidak pernah diterima gudang.
+        if ($this->isCharge()) {
+            return 0;
+        }
+
         return max(0, (int) ($this->qty ?? 0) - $this->receivedQty());
     }
 }

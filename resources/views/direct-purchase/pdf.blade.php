@@ -209,8 +209,8 @@
                     }
                 @endphp
                 <tr>
-                    <td class="c">{{ $item->qty }}</td>
-                    <td class="c">{{ $item->unit }}</td>
+                    <td class="c">{{ $item->isCharge() ? '' : $item->qty }}</td>
+                    <td class="c">{{ $item->isCharge() ? '' : $item->unit }}</td>
                     <td class="desc">{!! nl2br(e($description)) !!}</td>
                     <td class="amt">@if($unitPrice !== null)<span class="rp">{{ $currencySymbol }}</span><div class="val">{{ $money($unitPrice) }}</div>@endif</td>
                     <td class="amt">@if($amount !== null)<span class="rp">{{ $currencySymbol }}</span><div class="val">{{ $money($amount) }}</div>@endif</td>

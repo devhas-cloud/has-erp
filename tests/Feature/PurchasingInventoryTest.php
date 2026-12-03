@@ -393,6 +393,64 @@ class PurchasingInventoryTest extends TestCase
         $this->assertFalse($dp->fresh('items.goodsReceiptItems.goodsReceipt')->isReceivable());
     }
 
+    public function test_direct_purchase_other_costs_are_billed_but_not_received(): void
+    {
+        $product = $this->product('DP-CHG');
+        $supplier = \App\Models\Supplier::create(['name' => 'Toko Online']);
+        $payload = [
+            'supplier_name' => 'Toko Online', 'supplier_id' => $supplier->id, 'purpose' => 'stock', 'ppn_percent' => 11,
+            'items' => [['master_product_id' => $product->id, 'description' => 'Antena', 'qty' => 2, 'unit' => 'Unit', 'price' => 100000]],
+            'charges' => [['description' => 'Pengiriman Sameday', 'amount' => 31500]],
+        ];
+
+        // Biaya wajib keterangan & nominal.
+        $this->actingAs($this->admin)->postJson(route('direct-purchase.store'), array_merge($payload, ['charges' => [['description' => '', 'amount' => 1000]]]))->assertStatus(422);
+
+        $id = $this->actingAs($this->admin)->postJson(route('direct-purchase.store'), $payload)->assertOk()->json('id');
+        $dp = DirectPurchase::with('items')->findOrFail($id);
+        $this->assertCount(1, $dp->goodsItems());
+        $this->assertCount(1, $dp->chargeItems());
+        $charge = $dp->chargeItems()->first();
+        $this->assertNull($charge->master_product_id);
+        $this->assertEquals(31500, $charge->price);
+        // Total = (barang 200,000 + biaya 31,500) + PPN 11%.
+        $this->assertEquals(['subtotal' => 231500.0, 'ppn' => 25465.0, 'total' => 256965.0], $dp->totalsFrom($dp->grandTotal()));
+
+        // Edit: biaya tampil di bagian Other Costs (bukan baris barang); simpan ulang tetap 1 biaya.
+        $this->actingAs($this->admin)->get(route('direct-purchase.edit', $id))->assertOk()->assertSee('Pengiriman Sameday')->assertSee('Other Costs');
+        $this->actingAs($this->admin)->putJson(route('direct-purchase.update', $id), $payload)->assertOk();
+        $this->assertSame(1, $dp->fresh()->items()->where('line_type', 'charge')->count());
+        // Baris dibuat ulang saat edit -> muat ulang id baris.
+        $dp = DirectPurchase::with('items')->findOrFail($id);
+        $charge = $dp->chargeItems()->first();
+
+        $dp->update(['status' => DirectPurchase::STATUS_WAITING_APPROVAL]);
+        $this->actingAs($this->admin)->postJson(route('direct-purchase.approve', $id))->assertOk();
+
+        // Tagihan otomatis: biaya jadi baris biaya tambahan, total sama dengan DP.
+        $bill = \App\Models\SupplierBill::where('direct_purchase_id', $id)->firstOrFail();
+        $this->assertEquals(31500, $bill->other_charges);
+        $this->assertEquals(256965, $bill->total);
+
+        // Penerimaan: hanya barang; setelah barang diterima DP tidak lagi "bisa diterima".
+        $lines = $this->actingAs($this->warehouseUser)
+            ->getJson(route('goods-receipt.fetch-source-items', ['source_type' => 'dp', 'source_id' => $id]))->assertOk()->json('items');
+        $this->assertCount(1, $lines);
+        $this->assertSame($dp->goodsItems()->first()->id, $lines[0]['source_line_id']);
+        $this->actingAs($this->warehouseUser)->postJson(route('goods-receipt.store'), [
+            'source_type' => 'dp', 'source_id' => $id, 'warehouse_id' => $this->stockWarehouse->id, 'received_date' => '2026-11-02',
+            'items' => [['source_line_id' => $lines[0]['source_line_id'], 'qty' => 2, 'destination' => 'warehouse']],
+        ])->assertOk();
+        $this->assertFalse(DirectPurchase::with('items.goodsReceiptItems.goodsReceipt')->findOrFail($id)->isReceivable());
+        // Baris biaya tidak bisa dikirim lewat penerimaan.
+        $this->actingAs($this->warehouseUser)->postJson(route('goods-receipt.store'), [
+            'source_type' => 'dp', 'source_id' => $id, 'warehouse_id' => $this->stockWarehouse->id, 'received_date' => '2026-11-02',
+            'items' => [['source_line_id' => $charge->id, 'qty' => 1, 'destination' => 'direct']],
+        ])->assertStatus(422);
+
+        $this->actingAs($this->admin)->get(route('direct-purchase.show', $id))->assertOk()->assertSee('Other cost')->assertSee('Pengiriman Sameday');
+    }
+
     public function test_direct_purchase_sets_exchange_rate_used_by_bill_and_receipt(): void
     {
         Currency::create(['name' => 'IDR', 'symbol' => 'Rp', 'rate' => 1, 'is_base' => true, 'status' => 'Active']);
