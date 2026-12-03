@@ -35,13 +35,7 @@ class TaskWhatsAppNotifier
             'whatsappGroup',
         ]);
 
-        $whatsapp = app(WhatsAppService::class);
-
-        if (! $whatsapp->isConfigured()) {
-            return;
-        }
-
-        $this->deliver($whatsapp, $task, $assignees, $this->buildNewTaskMessage($task));
+        $this->deliver($task, $assignees, $this->buildNewTaskMessage($task), 'new_task');
     }
 
     /**
@@ -58,13 +52,7 @@ class TaskWhatsAppNotifier
 
         $task->loadMissing(['creator', 'category']);
 
-        $whatsapp = app(WhatsAppService::class);
-
-        if (! $whatsapp->isConfigured()) {
-            return;
-        }
-
-        $this->sendToUsers($whatsapp, $task, $assignees);
+        $this->sendToUsers($task, $assignees, null, 'assignees_added');
     }
 
     /**
@@ -73,12 +61,6 @@ class TaskWhatsAppNotifier
     public function notifyApprovalRequired(Task $task): void
     {
         $task->loadMissing(['creator', 'category']);
-
-        $whatsapp = app(WhatsAppService::class);
-
-        if (! $whatsapp->isConfigured()) {
-            return;
-        }
 
         $phoneNumber = $task->creator?->phone_number;
 
@@ -91,7 +73,7 @@ class TaskWhatsAppNotifier
             return;
         }
 
-        $whatsapp->sendText($phoneNumber, $this->buildApprovalMessage($task));
+        $this->outbox()->toUser($task->creator, $this->buildApprovalMessage($task), 'task', 'approval_required', $task);
     }
 
     /**
@@ -100,7 +82,7 @@ class TaskWhatsAppNotifier
      */
     public function notifyDone(Task $task, ?User $actor, bool $approved): void
     {
-        $this->send($task, $this->participants($task, $actor), fn () => $this->eventMessage(
+        $this->send($task, $this->participants($task, $actor), $approved ? 'approved' : 'done', fn () => $this->eventMessage(
             $task,
             $approved ? 'TUGAS DISETUJUI' : 'TUGAS SELESAI',
             $approved
@@ -117,7 +99,7 @@ class TaskWhatsAppNotifier
     {
         $recipients = $this->participants($task, $actor)->reject(fn (User $u) => $u->id === $task->creator_id);
 
-        $this->send($task, $recipients, fn () => $this->eventMessage(
+        $this->send($task, $recipients, 'rejected', fn () => $this->eventMessage(
             $task,
             'TUGAS DITOLAK',
             'Hasil pekerjaan ditolak oleh '.$this->name($actor).'. Status kembali ke In Progress, mohon ditindaklanjuti kembali.',
@@ -130,7 +112,7 @@ class TaskWhatsAppNotifier
     {
         $reason = preg_replace('/\s+/', ' ', trim((string) $task->cancel_reason)) ?: '-';
 
-        $this->send($task, $this->participants($task, $actor), fn () => $this->eventMessage(
+        $this->send($task, $this->participants($task, $actor), 'cancelled', fn () => $this->eventMessage(
             $task,
             'TUGAS DIBATALKAN',
             'Tugas dibatalkan oleh '.$this->name($actor).'. Tidak perlu ditindaklanjuti lagi.',
@@ -146,7 +128,7 @@ class TaskWhatsAppNotifier
      */
     public function notifyDueChanged(Task $task, ?User $actor, ?string $oldDue, ?string $oldTime, array $recipients): void
     {
-        $this->send($task, collect($recipients), fn () => $this->eventMessage(
+        $this->send($task, collect($recipients), 'due_changed', fn () => $this->eventMessage(
             $task,
             'PERUBAHAN TENGGAT TUGAS',
             'Tenggat tugas diubah oleh '.$this->name($actor).'.',
@@ -173,7 +155,7 @@ class TaskWhatsAppNotifier
         $snippet = Str::limit(preg_replace('/\s+/', ' ', trim((string) $activity->content)), 200);
         $link = $task->whatsappUrl().'?activity='.$activity->id.'#activity-'.$activity->id;
 
-        $this->send($task, $mentioned, fn (bool $toGroup) => implode("\n", [
+        $this->send($task, $mentioned, 'mentioned', fn (bool $toGroup) => implode("\n", [
             'ANDA DISEBUT DALAM DISKUSI TUGAS',
             '',
             $this->name($actor).' menyebut '.($toGroup ? $mentioned->map(fn (User $u) => $u->display_name)->join(', ') : 'Anda').' pada diskusi tugas berikut.',
@@ -194,12 +176,11 @@ class TaskWhatsAppNotifier
      *
      * @param  Collection<int, User>  $recipients
      */
-    private function send(Task $task, Collection $recipients, \Closure $build): void
+    private function send(Task $task, Collection $recipients, string $event, \Closure $build): void
     {
         $task->loadMissing(['creator', 'category', 'handlingGroup', 'whatsappGroup']);
 
-        $whatsapp = app(WhatsAppService::class);
-        if (! $whatsapp->isConfigured()) {
+        if (! $this->outbox()->isConfigured()) {
             return;
         }
 
@@ -208,7 +189,7 @@ class TaskWhatsAppNotifier
             return;
         }
 
-        $this->deliver($whatsapp, $task, $recipients->values()->all(), $build($toGroup));
+        $this->deliver($task, $recipients->values()->all(), $build($toGroup), $event);
     }
 
     /**
@@ -217,11 +198,15 @@ class TaskWhatsAppNotifier
      *
      * @param  User[]  $recipients
      */
-    private function deliver(WhatsAppService $whatsapp, Task $task, array $recipients, string $message): void
+    private function deliver(Task $task, array $recipients, string $message, string $event): void
     {
+        if (! $this->outbox()->isConfigured()) {
+            return;
+        }
+
         $groupJid = $this->groupJid($task);
         if ($groupJid !== null) {
-            $whatsapp->sendToGroup($groupJid, $message);
+            $this->outbox()->toGroup($groupJid, $message, 'task', $event, $task, $task->handlingGroup?->name ?? $task->whatsappGroup?->group_name);
 
             return;
         }
@@ -234,7 +219,12 @@ class TaskWhatsAppNotifier
             ]);
         }
 
-        $this->sendToUsers($whatsapp, $task, $recipients, $message);
+        $this->sendToUsers($task, $recipients, $message, $event);
+    }
+
+    private function outbox(): WhatsAppOutbox
+    {
+        return app(WhatsAppOutbox::class);
     }
 
     /** JID grup tujuan task, null bila tidak ada / belum diisi. */
@@ -297,11 +287,15 @@ class TaskWhatsAppNotifier
      * Mengirim notifikasi personal kepada assignee yang memiliki nomor HP.
      */
     private function sendToUsers(
-        WhatsAppService $whatsapp,
         Task $task,
         array $assignees,
-        ?string $message = null
+        ?string $message = null,
+        string $event = 'new_task'
     ): void {
+        if (! $this->outbox()->isConfigured()) {
+            return;
+        }
+
         $message ??= $this->buildNewTaskMessage($task);
 
         $sent = false;
@@ -313,12 +307,7 @@ class TaskWhatsAppNotifier
                 continue;
             }
 
-            // Beri jeda antar-pengiriman jika sudah ada pesan yang dikirim.
-            if ($sent) {
-                sleep(1);
-            }
-
-            $whatsapp->sendText($phoneNumber, $message);
+            $this->outbox()->toUser($assignee, $message, 'task', $event, $task);
 
             $sent = true;
         }

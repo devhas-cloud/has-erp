@@ -62,6 +62,7 @@ use App\Http\Controllers\SupplierRefundController;
 use App\Http\Controllers\SupplierReturnController;
 use App\Http\Controllers\TaskPlannerController;
 use App\Http\Controllers\UserManagementController;
+use App\Http\Controllers\WhatsAppOutboxController;
 use App\Http\Controllers\WaterConfigurationController;
 use App\Models\Module;
 use Illuminate\Support\Facades\Route;
@@ -378,6 +379,17 @@ Route::middleware(['auth', 'access.control'])->group(function () {
     Route::get('finance-notification', [FinanceNotificationController::class, 'index'])->name('finance-notification.index');
     Route::patch('finance-notification/{type}', [FinanceNotificationController::class, 'update'])->whereIn('type', ['payable', 'receivable'])->name('finance-notification.update');
     Route::post('finance-notification/{type}/send', [FinanceNotificationController::class, 'send'])->whereIn('type', ['payable', 'receivable'])->name('finance-notification.send');
+
+    // WhatsApp Outbox (riwayat & kendali antrian WA)
+    Route::get('whatsapp-outbox', [WhatsAppOutboxController::class, 'index'])->name('whatsapp-outbox.index');
+    Route::get('whatsapp-outbox/data', [WhatsAppOutboxController::class, 'data'])->name('whatsapp-outbox.data');
+    Route::get('whatsapp-outbox/status', [WhatsAppOutboxController::class, 'status'])->name('whatsapp-outbox.status');
+    Route::post('whatsapp-outbox/pause', [WhatsAppOutboxController::class, 'pause'])->name('whatsapp-outbox.pause');
+    Route::post('whatsapp-outbox/resume', [WhatsAppOutboxController::class, 'resume'])->name('whatsapp-outbox.resume');
+    Route::post('whatsapp-outbox/test', [WhatsAppOutboxController::class, 'test'])->name('whatsapp-outbox.test');
+    Route::get('whatsapp-outbox/{message}', [WhatsAppOutboxController::class, 'show'])->whereNumber('message')->name('whatsapp-outbox.show');
+    Route::post('whatsapp-outbox/{message}/resend', [WhatsAppOutboxController::class, 'resend'])->whereNumber('message')->name('whatsapp-outbox.resend');
+    Route::post('whatsapp-outbox/{message}/cancel', [WhatsAppOutboxController::class, 'cancel'])->whereNumber('message')->name('whatsapp-outbox.cancel');
 
     Route::get('po-supplier-approval/data', [PoSupplierApprovalController::class, 'data'])->name('po-supplier-approval.data');
     Route::post('po-supplier-approval/{id}/approve', [PoSupplierApprovalController::class, 'approve'])->name('po-supplier-approval.approve');

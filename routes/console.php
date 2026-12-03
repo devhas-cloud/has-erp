@@ -34,3 +34,9 @@ Schedule::call(function () {
 Schedule::call(function () {
     app(ItemLoanDueNotifier::class)->send();
 })->everyFiveMinutes()->name('send-item-loan-reminders')->withoutOverlapping();
+
+// Outbox WhatsApp (docs/whatsapp-queue.md): pemantauan worker & sesi gateway,
+// lalu pembersihan riwayat > 90 hari dan job gagal > 30 hari.
+Schedule::command('whatsapp:monitor')->everyFiveMinutes()->name('whatsapp-outbox-monitor')->withoutOverlapping();
+Schedule::command('model:prune', ['--model' => [\App\Models\WhatsAppMessage::class]])->dailyAt('02:30')->name('whatsapp-outbox-prune');
+Schedule::command('queue:prune-failed', ['--hours' => 720])->dailyAt('02:40')->name('queue-prune-failed');

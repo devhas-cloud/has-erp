@@ -16,11 +16,11 @@ use App\Models\Warehouse;
 use App\Services\ItemLoanDueNotifier;
 use App\Services\StockException;
 use App\Services\StockService;
-use App\Services\WhatsAppService;
 use App\Support\StockPicker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\InteractsWithStock;
 use Tests\TestCase;
@@ -207,16 +207,17 @@ class ItemLoanTest extends TestCase
         $this->actingAs($this->staff)->getJson(route('item-loan.data', ['draw' => 1, 'status' => 'overdue']))
             ->assertOk()->assertJsonPath('overdue_total', 1)->assertJsonPath('recordsFiltered', 1);
 
-        $wa = $this->createMock(WhatsAppService::class);
-        $wa->method('isConfigured')->willReturn(true);
-        $wa->expects($this->once())->method('sendText')->with('081234567890', $this->stringContains('lewat 2 hari'))->willReturn(true);
-        $this->app->instance(WhatsAppService::class, $wa);
+        config(['services.wabaileys.url' => 'https://wa.test', 'services.wabaileys.api_key' => 'key', 'services.wabaileys.sender_phone' => '628111']);
+        Http::fake(['wa.test/*' => Http::response(['id' => 'MSG1'], 200)]);
 
         AppSetting::put(ItemLoanDueNotifier::SETTING_KEY, array_merge(ItemLoanDueNotifier::DEFAULTS, ['enabled' => true, 'send_time' => '08:00']));
         $result = app(ItemLoanDueNotifier::class)->send();
         $this->assertSame('sent', $result['status']);
         $this->assertStringContainsString('Lewat jatuh tempo', $result['message']);
         $this->assertSame('2026-11-27', ItemLoan::findOrFail($id)->last_reminded_on->toDateString());
+        // Hanya peminjam internal yang punya nomor; peminjam luar tanpa nomor dilewati.
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($r) => $r['to'] === '6281234567890' && str_contains($r['message'], 'lewat 2 hari'));
 
         // Hari yang sama tidak dikirim ulang.
         $this->assertSame('already_sent', app(ItemLoanDueNotifier::class)->send()['status']);

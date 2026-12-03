@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Task;
+use App\Models\WhatsAppMessage;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -32,7 +33,8 @@ class TaskAlertService
         $sent = 0;
         $failed = 0;
         $skipped = 0;
-        $whatsapp = app(WhatsAppService::class);
+        $outbox = app(WhatsAppOutbox::class);
+        $expires = now()->endOfDay();
 
         foreach ($tasks as $task) {
             $message = $this->buildMessage($task);
@@ -47,25 +49,16 @@ class TaskAlertService
 
             $allSent = true;
 
-            foreach ($targets['personal'] as $i => $number) {
-                if ($i > 0) {
-                    sleep(5);
-                }
+            // Masuk antrian prioritas rendah; worker yang memberi jeda antar-pesan.
+            $queued = [
+                ...array_map(fn ($number) => $outbox->toNumber($number, $message, 'task', 'due_alert', $task,
+                    priority: WhatsAppMessage::PRIORITY_LOW, expiresAt: $expires), $targets['personal']),
+                ...array_map(fn ($jid) => $outbox->toGroup($jid, $message, 'task', 'due_alert', $task,
+                    priority: WhatsAppMessage::PRIORITY_LOW, expiresAt: $expires), $targets['groups']),
+            ];
 
-                if ($whatsapp->sendText($number, $message)) {
-                    $sent++;
-                } else {
-                    $failed++;
-                    $allSent = false;
-                }
-            }
-
-            foreach ($targets['groups'] as $i => $groupJid) {
-                if ($i > 0) {
-                    sleep(5);
-                }
-
-                if ($whatsapp->sendToGroup($groupJid, $message)) {
+            foreach ($queued as $row) {
+                if (WhatsAppOutbox::accepted($row)) {
                     $sent++;
                 } else {
                     $failed++;

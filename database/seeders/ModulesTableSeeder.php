@@ -217,6 +217,14 @@ class ModulesTableSeeder extends Seeder
                 'group' => 'Master Data',
             ],
             [
+                'module_code' => 'MOD_WHATSAPP_OUTBOX',
+                'module_name' => 'WhatsApp Outbox',
+                'description' => 'WhatsApp message queue: history, gateway status, retry / cancel, pause & resume sending',
+                'route_name' => 'whatsapp-outbox',
+                'icon' => 'fa fa-paper-plane',
+                'group' => 'Master Data',
+            ],
+            [
                 'module_code' => 'MOD_Water_CONFIGURATION',
                 'module_name' => 'Water Configuration',
                 'description' => 'Water quotation configuration (pH, Ammonia, COD, TSS and Flow parameters)',

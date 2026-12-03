@@ -39,6 +39,13 @@ return [
         'url' => env('WABAILEYS_URL'),
         'api_key' => env('WABAILEYS_API_KEY'),
         'sender_phone' => env('WABAILEYS_SENDER_PHONE'),
+        // Antrian outbox (lihat docs/whatsapp-queue.md): wa-high = notifikasi
+        // langsung, wa-low = ringkasan & pengingat terjadwal.
+        'queue_high' => env('WABAILEYS_QUEUE_HIGH', 'wa-high'),
+        'queue_low' => env('WABAILEYS_QUEUE_LOW', 'wa-low'),
+        // Jeda antar-pesan = gap + acak 0..jitter detik (batas gateway 30/menit).
+        'gap_seconds' => (int) env('WABAILEYS_GAP_SECONDS', 3),
+        'gap_jitter_seconds' => (int) env('WABAILEYS_GAP_JITTER_SECONDS', 2),
     ],
 
 ];

@@ -160,6 +160,8 @@ class QuoteWorkflowNotifierTest extends TestCase
         $this->assertStringStartsWith('QUOTE CONFIGURATION DISETUJUI', $this->sent()[0]['message']);
 
         // Semua Approved -> Riki (pembuat) + Maya & Nisa (can_create MOD_QUOTATION); bukan Zuri pembuat task.
+        // Maju 2 menit: pesan identik ke Riki dalam 60 dtk dianggap dobel oleh outbox.
+        $this->travel(2)->minutes();
         Http::fake();
         $other->update(['status' => QuoteConfiguration::STATUS_APPROVED]);
         app(QuoteWorkflowNotifier::class)->configApproved($config, 'water-configuration');
@@ -171,6 +173,7 @@ class QuoteWorkflowNotifierTest extends TestCase
         $this->assertNull($sent->firstWhere('to', '6281100000001'));
 
         // Pembuat task tidak dihitung walau punya can_create MOD_QUOTATION.
+        $this->travel(2)->minutes();
         Http::fake();
         $this->access($this->sales, Module::where('module_code', 'MOD_QUOTATION')->first(), ['can_create' => true]);
         app(QuoteWorkflowNotifier::class)->configApproved($config->fresh(), 'water-configuration');

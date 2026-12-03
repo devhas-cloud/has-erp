@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Notifikasi Purchase Request (GoodsRequest, MOD_GOODS_REQUEST — bukan Material
- * Request produksi): notif aplikasi + WhatsApp personal. WA dikirim setelah
- * respons (afterResponse) agar tombol tidak menunggu banyak pengiriman.
+ * Request produksi): notif aplikasi + WhatsApp personal. WA masuk antrian
+ * outbox (WhatsAppOutbox) agar tombol tidak menunggu pengiriman.
  *
  * - Submit  -> pemegang can_approve PR satu divisi dengan PR, tanpa pembuat.
  * - Approve -> pembuat PR + pemegang can_create Purchase Order (pesan digabung
@@ -88,7 +88,7 @@ class PurchaseRequestNotifier
     }
 
     /**
-     * Notif aplikasi langsung; WA personal setelah respons.
+     * Notif aplikasi langsung; WA personal lewat antrian outbox.
      *
      * @param  Collection<int, User>  $recipients
      */
@@ -106,23 +106,10 @@ class PurchaseRequestNotifier
             ]);
         }
 
-        $phones = $recipients->pluck('phone_number')->filter()->values()->all();
-        if (! $phones) {
-            return;
+        $outbox = app(WhatsAppOutbox::class);
+        foreach ($recipients as $user) {
+            $outbox->toUser($user, $waMessage, 'purchase_request', $type, $request);
         }
-
-        dispatch(function () use ($phones, $waMessage) {
-            $whatsapp = app(WhatsAppService::class);
-            if (! $whatsapp->isConfigured()) {
-                return;
-            }
-            foreach ($phones as $i => $phone) {
-                if ($i > 0) {
-                    sleep(1);
-                }
-                $whatsapp->sendText($phone, $waMessage);
-            }
-        })->afterResponse();
     }
 
     /** @param  Collection<int, User>  $users */

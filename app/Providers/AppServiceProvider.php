@@ -10,7 +10,10 @@ use App\Models\UserAccessControl;
 use App\Observers\ActivityObserver;
 use App\Observers\TaskActivityObserver;
 use App\Observers\TaskObserver;
+use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -35,6 +38,17 @@ class AppServiceProvider extends ServiceProvider
         Task::observe(TaskObserver::class);
         TaskActivity::observe(TaskActivityObserver::class);
         Activity::observe(ActivityObserver::class);
+
+        // Detak worker antrian WhatsApp (halaman WhatsApp Outbox & pemantauan):
+        // dicatat paling sering sekali per menit per proses worker.
+        Event::listen(function (Looping $event) {
+            static $last = 0;
+            if (time() - $last < 60 || ! str_contains($event->queue, (string) config('services.wabaileys.queue_high', 'wa-high'))) {
+                return;
+            }
+            $last = time();
+            Cache::put('whatsapp:worker-heartbeat', $last, now()->addDay());
+        });
 
         View::composer('*', function ($view) {
             if (! Auth::check()) {

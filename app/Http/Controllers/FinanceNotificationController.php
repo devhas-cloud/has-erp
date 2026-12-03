@@ -116,8 +116,8 @@ class FinanceNotificationController extends Controller
         $result = app($config['notifier'])->send(true);
 
         $message = match ($result['status']) {
-            'sent' => 'Reminder sent to '.$result['sent'].' recipient(s).',
-            'partial' => 'Sent '.$result['sent'].', failed '.$result['failed'].'. Check the WhatsApp log.',
+            'sent' => 'Reminder queued for '.$result['sent'].' recipient(s). Delivery progress is shown in WhatsApp Outbox.',
+            'partial' => 'Queued '.$result['sent'].', failed '.$result['failed'].'. See WhatsApp Outbox for details.',
             'nothing_due' => 'Nothing to remind at the moment — nothing was sent.',
             'not_configured' => 'The WhatsApp gateway is not configured on the server.',
             'no_recipient' => 'No recipients: select a WhatsApp group or make sure the '.$config['recipient_label'].' have WhatsApp numbers.',

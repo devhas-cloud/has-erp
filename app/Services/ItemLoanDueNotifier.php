@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AppSetting;
 use App\Models\ItemLoan;
 use App\Models\WhatsAppGroup;
+use App\Models\WhatsAppMessage;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
@@ -134,12 +135,21 @@ class ItemLoanDueNotifier
             return ['status' => 'not_configured', 'sent' => 0, 'failed' => 0, 'message' => $digest];
         }
 
+        // Masuk antrian outbox prioritas rendah, berlaku sampai akhir hari.
+        $outbox = app(WhatsAppOutbox::class);
+        $expires = now()->endOfDay();
         $sent = $failed = 0;
-        $pause = fn () => sleep(app()->runningUnitTests() ? 0 : 3);
+        $count = function (?WhatsAppMessage $row) use (&$sent, &$failed): bool {
+            $ok = (bool) WhatsAppOutbox::accepted($row);
+            $ok ? $sent++ : $failed++;
 
-        $groupJid = $settings['whatsapp_group_id'] ? WhatsAppGroup::whereKey($settings['whatsapp_group_id'])->value('group_id') : null;
-        if ($groupJid) {
-            $this->whatsapp->sendToGroup(trim($groupJid), $digest) ? $sent++ : $failed++;
+            return $ok;
+        };
+
+        $group = $settings['whatsapp_group_id'] ? WhatsAppGroup::find($settings['whatsapp_group_id']) : null;
+        if ($group && filled($group->group_id)) {
+            $count($outbox->toGroup($group->group_id, $digest, 'item_loan', 'due_digest', null, $group->group_name,
+                WhatsAppMessage::PRIORITY_LOW, $expires));
         }
 
         if ($settings['notify_borrowers']) {
@@ -149,14 +159,10 @@ class ItemLoanDueNotifier
                 if (! $phone || $loan->last_reminded_on?->toDateString() === $today) {
                     continue;
                 }
-                if ($sent + $failed > 0) {
-                    $pause();
-                }
-                if ($this->whatsapp->sendText($phone, $this->borrowerMessage($loan))) {
-                    $sent++;
+                $row = $outbox->toNumber($phone, $this->borrowerMessage($loan), 'item_loan', 'borrower_reminder', $loan,
+                    $loan->borrowerUser, $loan->borrowerLabel(), WhatsAppMessage::PRIORITY_LOW, $expires);
+                if ($count($row)) {
                     $loan->update(['last_reminded_on' => $today]);
-                } else {
-                    $failed++;
                 }
             }
         }

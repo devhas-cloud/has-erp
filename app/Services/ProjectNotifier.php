@@ -54,8 +54,8 @@ class ProjectNotifier
             ]);
         }
 
-        $whatsapp = app(WhatsAppService::class);
-        if ($whatsapp->isConfigured()) {
+        $outbox = app(WhatsAppOutbox::class);
+        if ($outbox->isConfigured()) {
             $message = implode("\n", [
                 'TERMIN SIAP DITAGIH',
                 '',
@@ -71,16 +71,8 @@ class ProjectNotifier
                 $createUrl,
             ]);
 
-            $sent = false;
             foreach ($recipients as $user) {
-                if (! $user->phone_number) {
-                    continue;
-                }
-                if ($sent) {
-                    sleep(1);
-                }
-                $whatsapp->sendText($user->phone_number, $message);
-                $sent = true;
+                $outbox->toUser($user, $message, 'project', 'billing_term_unlocked', $term);
             }
         }
 

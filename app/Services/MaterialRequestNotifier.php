@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Notifikasi Material Request (produksi): notif aplikasi + WhatsApp personal
- * (WA setelah respons). Pelaku tidak diberi tahu; satu orang = satu pesan gabungan.
+ * (WA lewat antrian outbox). Pelaku tidak diberi tahu; satu orang = satu pesan gabungan.
  *
  * 1  Diajukan / diajukan ulang -> pemegang can_approve MR di branch MR (user tanpa
  *    branch = semua branch), tanpa pembuat.
@@ -170,7 +170,7 @@ class MaterialRequestNotifier
         })->filter(fn ($row) => $row['short'] > 0.00001)->values();
     }
 
-    /** Notif aplikasi langsung; WA personal setelah respons. */
+    /** Notif aplikasi langsung; WA personal lewat antrian outbox. */
     private function deliver(MaterialRequest $mr, User $user, string $type, string $title, string $body, string $waMessage, string $url): void
     {
         Notification::create([
@@ -183,17 +183,7 @@ class MaterialRequestNotifier
             'data' => ['material_request_id' => $mr->id, 'url' => $url, 'group_title' => $mr->request_number],
         ]);
 
-        $phone = $user->phone_number;
-        if (! $phone) {
-            return;
-        }
-
-        dispatch(function () use ($phone, $waMessage) {
-            $whatsapp = app(WhatsAppService::class);
-            if ($whatsapp->isConfigured()) {
-                $whatsapp->sendText($phone, $waMessage);
-            }
-        })->afterResponse();
+        app(WhatsAppOutbox::class)->toUser($user, $waMessage, 'material_request', $type, $mr);
     }
 
     /** User tanpa branch = semua branch; selain itu hanya branch MR. */

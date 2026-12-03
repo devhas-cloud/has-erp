@@ -214,22 +214,15 @@ class QuoteWorkflowNotifier
             $document->notify($user, $type, $title, $body, $data);
         }
 
-        $whatsapp = app(WhatsAppService::class);
-        if (! $whatsapp->isConfigured()) {
-            return;
-        }
-
-        $sent = false;
+        $outbox = app(WhatsAppOutbox::class);
         foreach ($recipients as $user) {
-            if (! $user->phone_number) {
-                continue;
-            }
-            if ($sent) {
-                sleep(1);
-            }
-            $whatsapp->sendText($user->phone_number, $waMessage);
-            $sent = true;
+            $outbox->toUser($user, $waMessage, $this->waModule($document), $type, $document);
         }
+    }
+
+    private function waModule(Model $document): string
+    {
+        return $document instanceof Quotation ? 'quotation' : 'quote_configuration';
     }
 
     /** Tidak ada approver di assignment: beri tahu pembuat & catat di log. */
@@ -242,10 +235,8 @@ class QuoteWorkflowNotifier
         $text = "{$label} sudah di-submit, tetapi tidak ada approver pada task ini. Hubungi atasan agar dokumen di-approve.";
         $document->notify($creator, 'quotation_no_approver', 'Tidak Ada Approver', $text, $data + ['url' => $url]);
 
-        $whatsapp = app(WhatsAppService::class);
-        if ($whatsapp->isConfigured() && $creator->phone_number) {
-            $whatsapp->sendText($creator->phone_number, $this->message('TIDAK ADA APPROVER', $text, [], 'Detail pada link berikut:', $url));
-        }
+        app(WhatsAppOutbox::class)->toUser($creator, $this->message('TIDAK ADA APPROVER', $text, [], 'Detail pada link berikut:', $url),
+            $this->waModule($document), 'quotation_no_approver', $document);
     }
 
     /** Creator + assignee task (unik). */
