@@ -9,14 +9,16 @@
         <h1 class="page-header-title">User Management</h1>
         <p class="page-header-sub">Manage users who have access to the system</p>
     </div>
-    @if($canCreate)
-    <div class="page-header-actions">
+    <div class="page-header-actions d-flex gap-2">
+        <a href="{{ route('user-management.export') }}" class="btn-ghost text-decoration-none">Export CSV</a>
+        @if($canCreate)
+        <button type="button" class="btn-ghost" id="btn-open-user-import">Import CSV</button>
         <a href="{{ route('user-management.create') }}" class="btn-accent">
             <i class="fa-solid fa-plus"></i>
             <span>Add User</span>
         </a>
+        @endif
     </div>
-    @endif
 </div>
 
 <div class="card-custom fade-in">
@@ -49,6 +51,49 @@
 <form id="delete-form" method="POST" style="display:none">
     @csrf @method('DELETE')
 </form>
+
+@if($canCreate)
+{{-- Import user + hak akses (CSV: satu baris per user, satu kolom per modul) --}}
+<div class="modal fade" id="userImportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title">Import Users &amp; Access</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="font-size:13px">
+                <p class="mb-2">One row per user. Columns <code>username</code>, <code>full_name</code>, <code>email</code>, <code>password</code>, <code>division</code>, <code>role</code>, <code>branch</code>, then one column per module (module name or code).</p>
+                <p class="mb-2">Fill each module cell with the access letters, e.g. <code>CRU</code>; leave it empty for no access.</p>
+                <table class="table table-sm table-bordered mb-2" style="max-width:420px">
+                    <tbody>
+                        <tr><td class="fw-bold text-center" style="width:40px">C</td><td>Create</td><td class="fw-bold text-center" style="width:40px">D</td><td>Delete</td></tr>
+                        <tr><td class="fw-bold text-center">R</td><td>Read</td><td class="fw-bold text-center">A</td><td>Approve</td></tr>
+                        <tr><td class="fw-bold text-center">U</td><td>Update</td><td></td><td></td></tr>
+                    </tbody>
+                </table>
+                <ul class="mb-2 ps-3" style="color:var(--text-secondary)">
+                    <li>Users are matched by username. A new user needs full_name, email and password (min. 6 characters).</li>
+                    <li>For an existing user, an empty password, email or full_name keeps the current value; an empty division or branch clears it.</li>
+                    <li>Access is replaced only for the module columns in the file; modules without a column stay as they are.</li>
+                    <li>The whole file is checked first: if any row has an error, nothing is saved.</li>
+                </ul>
+                <div class="mb-3">
+                    <a href="{{ route('user-management.import-template') }}">Download empty template</a>
+                    <span style="color:var(--text-muted)">or use <a href="{{ route('user-management.export') }}">Export CSV</a> as a starting point.</span>
+                </div>
+                <label class="form-label" for="user-import-file" style="font-size:12px;font-weight:600">CSV file</label>
+                <input type="file" id="user-import-file" class="form-control" accept=".csv,.txt">
+                <small style="color:var(--text-muted)">Max 5 MB. Comma or semicolon separated (Excel "CSV UTF-8").</small>
+                <div id="user-import-result" class="mt-3" style="display:none"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-user-import">Upload &amp; Import</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
 @endpush
 
 @section('scripts')
@@ -186,6 +231,50 @@ $(document).on('click', '.btn-delete-user', function() {
                 }
             });
         }
+    });
+});
+
+// ── Import CSV user + hak akses ──
+$('#btn-open-user-import').on('click', function() {
+    $('#user-import-file').val('');
+    $('#user-import-result').hide().empty();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('userImportModal')).show();
+});
+
+$('#btn-user-import').on('click', function() {
+    var file = document.getElementById('user-import-file').files[0];
+    if (!file) {
+        toastr.error('Select a CSV file first.');
+        return;
+    }
+    var $btn = $(this).prop('disabled', true).text('Importing...');
+    var formData = new FormData();
+    formData.append('file', file);
+    formData.append('_token', '{{ csrf_token() }}');
+    var esc = function(v) { return $('<div>').text(v).html(); };
+
+    $.ajax({
+        url: '{{ route("user-management.import") }}',
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        headers: { Accept: 'application/json' }
+    }).done(function(res) {
+        $('#user-import-result').html('<div class="alert alert-success py-2 mb-0">' + esc(res.message) + '</div>').show();
+        if (usersTable) usersTable.ajax.reload(null, false);
+    }).fail(function(xhr) {
+        var res = xhr.responseJSON || {};
+        var errors = res.errors || [];
+        // Error validasi Laravel (file) berbentuk objek {field: [pesan]}.
+        if (!Array.isArray(errors)) errors = Object.values(errors).flat();
+        var html = '<div class="alert alert-danger py-2 mb-0"><div class="fw-bold mb-1">' + esc(res.message || 'Failed to import the file.') + '</div>';
+        if (errors.length) {
+            html += '<ul class="mb-0 ps-3" style="max-height:220px;overflow:auto">' + errors.map(function(e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>';
+        }
+        $('#user-import-result').html(html + '</div>').show();
+    }).always(function() {
+        $btn.prop('disabled', false).text('Upload & Import');
     });
 });
 

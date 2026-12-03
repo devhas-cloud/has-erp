@@ -7,10 +7,12 @@ use App\Models\Division;
 use App\Models\TaskRole;
 use App\Models\User;
 use App\Models\UserAccessControl;
+use App\Services\UserAccessCsvService;
 use App\Support\SidebarMenu;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class UserManagementController extends Controller
 {
@@ -213,6 +215,59 @@ class UserManagementController extends Controller
 
         return redirect()->route('user-management.index')
             ->with('success', 'User updated.');
+    }
+
+    /** Export user + hak akses (satu kolom per modul, huruf C/R/U/D/A); password dikosongkan. */
+    public function export(): StreamedResponse
+    {
+        $service = new UserAccessCsvService(Auth::user());
+
+        return $this->csvDownload('users-access-'.now()->format('Ymd').'.csv', $service->headers(), $service->exportRows());
+    }
+
+    /** Template import: header saja (kolom modul sesuai akses pengunduh). */
+    public function importTemplate(): StreamedResponse
+    {
+        $service = new UserAccessCsvService(Auth::user());
+
+        return $this->csvDownload('users-access-template.csv', $service->headers(), []);
+    }
+
+    public function import(Request $request): JsonResponse
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt|max:5120',
+        ]);
+
+        $result = (new UserAccessCsvService(Auth::user()))->import($request->file('file')->getRealPath());
+
+        if ($result['errors']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Nothing was imported. Fix the errors below and upload the file again.',
+                'errors' => $result['errors'],
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Import finished: {$result['created']} new user(s), {$result['updated']} updated.",
+            'result' => $result,
+        ]);
+    }
+
+    private function csvDownload(string $filename, array $headers, iterable $rows): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($headers, $rows) {
+            $out = fopen('php://output', 'w');
+            // BOM agar Excel membaca UTF-8 dengan benar.
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, $headers, ',', '"', '');
+            foreach ($rows as $row) {
+                fputcsv($out, $row, ',', '"', '');
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function destroy($id)

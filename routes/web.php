@@ -92,6 +92,9 @@ Route::middleware(['auth', 'access.control'])->group(function () {
     Route::delete('profile/photo', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
 
     Route::get('user-management/data', [UserManagementController::class, 'data'])->name('user-management.data');
+    Route::get('user-management/export', [UserManagementController::class, 'export'])->name('user-management.export');
+    Route::get('user-management/import-template', [UserManagementController::class, 'importTemplate'])->name('user-management.import-template');
+    Route::post('user-management/import', [UserManagementController::class, 'import'])->name('user-management.import');
     Route::resource('user-management', UserManagementController::class);
 
     Route::get('/configuration', [ConfigurationController::class, 'index'])->name('configuration.index');
