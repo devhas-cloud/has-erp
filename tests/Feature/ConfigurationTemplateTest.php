@@ -77,7 +77,7 @@ class ConfigurationTemplateTest extends TestCase
             'brand' => 'brand',
             'category' => 'pH',
             'division_id' => $division->id,
-            'selling_price' => 12500000,
+            'selling_price' => 12500000, 'purchase_price' => 6250000,
             'status' => 'Active',
         ]);
 

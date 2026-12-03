@@ -607,7 +607,7 @@ class WaterConfigurationApprovalTest extends TestCase
             'category' => 'pH',
             'description' => 'parameter spectro sensor pH',
             'division_id' => $this->water->id,
-            'selling_price' => 12500000,
+            'selling_price' => 12500000, 'purchase_price' => 6250000,
             'status' => 'Active',
         ]);
         // Produk nama mirip tapi divisi IMS (non-Water) => tidak boleh tampil
@@ -617,7 +617,7 @@ class WaterConfigurationApprovalTest extends TestCase
             'brand' => 's::can',
             'category' => 'pH',
             'division_id' => $this->ims->id,
-            'selling_price' => 1000,
+            'selling_price' => 1000, 'purchase_price' => 500,
             'status' => 'Active',
         ]);
         // Produk nonaktif walau divisi Water => tidak boleh tampil
@@ -626,7 +626,7 @@ class WaterConfigurationApprovalTest extends TestCase
             'code' => 'X-001',
             'brand' => 'x',
             'division_id' => $this->water->id,
-            'selling_price' => 1000,
+            'selling_price' => 1000, 'purchase_price' => 500,
             'status' => 'Inactive',
         ]);
 
@@ -657,7 +657,7 @@ class WaterConfigurationApprovalTest extends TestCase
             'brand' => 's::can',
             'category' => 'Ammonia',
             'division_id' => $this->water->id,
-            'selling_price' => 15000000,
+            'selling_price' => 15000000, 'purchase_price' => 7500000,
             'status' => 'Active',
         ]);
 
@@ -698,7 +698,7 @@ class WaterConfigurationApprovalTest extends TestCase
             'category' => 'pH',
             'division_id' => $this->water->id,
             'description' => 'pH sensor',
-            'selling_price' => 5000000,
+            'selling_price' => 5000000, 'purchase_price' => 2500000,
             'status' => 'Active',
         ]);
 
@@ -742,7 +742,7 @@ class WaterConfigurationApprovalTest extends TestCase
             'category' => 'pH',
             'division_id' => $this->water->id,
             'description' => 'harga dalam base',
-            'selling_price' => 5000000,
+            'selling_price' => 5000000, 'purchase_price' => 2500000,
             'currency_id' => $base->id,
             'status' => 'Active',
         ]);
@@ -754,7 +754,7 @@ class WaterConfigurationApprovalTest extends TestCase
             'category' => 'pH',
             'division_id' => $this->water->id,
             'description' => 'harga dalam USD',
-            'selling_price' => 100,
+            'selling_price' => 100, 'purchase_price' => 43,
             'currency_id' => $usd->id,
             'status' => 'Active',
         ]);
@@ -778,7 +778,7 @@ class WaterConfigurationApprovalTest extends TestCase
         $this->assertEquals(5000000, $rows[0]->selling_price);
         $this->assertEquals(5000000, $rows[0]->selling_price_currency);
         $this->assertSame('IDR', $rows[0]->currency);
-        // Produk USD → selling_price_currency 100 (USD), price = 100 × 20.000 = 2.000.000.
+        // Produk USD (harga beli 43) → harga jual valas 43 / 0.43 = 100 USD, Rupiah = 100 × 20.000 = 2.000.000.
         $this->assertEquals(2000000, $rows[1]->selling_price);
         $this->assertEquals(100, $rows[1]->selling_price_currency);
         $this->assertSame('USD', $rows[1]->currency);
@@ -792,6 +792,37 @@ class WaterConfigurationApprovalTest extends TestCase
      * Jumlah query simpan item harus tetap berapa pun jumlah item (tidak N+1),
      * termasuk pemasangan parent_id anak.
      */
+    public function test_foreign_currency_price_is_not_converted_twice(): void
+    {
+        // Regresi: master selling_price sudah Rupiah; dulu dikali kurs lagi -> triliunan
+        // dan produk bernilai besar gagal disimpan (Numeric value out of range).
+        Currency::create(['name' => 'IDR', 'symbol' => 'Rp', 'rate' => 1, 'is_base' => true, 'status' => 'Active']);
+        $eur = Currency::create(['name' => 'EUR', 'symbol' => '€', 'rate' => 22000, 'is_base' => false, 'status' => 'Active']);
+        $sensor = MasterProduct::create(['name' => 'pH Sensor', 'code' => 'E-514-4-075', 'division_id' => $this->water->id, 'currency_id' => $eur->id,
+            'purchase_price' => 1013.25, 'selling_price' => 52000000, 'status' => 'Active']);
+        $analyzer = MasterProduct::create(['name' => 'Big Analyzer', 'code' => 'BIG-1', 'division_id' => $this->water->id, 'currency_id' => $eur->id,
+            'purchase_price' => 35550, 'selling_price' => 1819000000, 'status' => 'Active']);
+
+        $task = $this->createQuoteTask();
+        $this->actingAs($this->creator)->postJson(route('water-configuration.store'), [
+            'task_id' => $task->id,
+            'parameter_note' => 'pH',
+            'items' => [
+                ['_key' => 'new-1', 'product_id' => $sensor->id, 'description' => 'sensor', 'qty' => 1],
+                ['_key' => 'new-2', 'product_id' => $analyzer->id, 'description' => 'analyzer', 'qty' => 1],
+            ],
+        ])->assertOk();
+
+        $rows = QuoteConfiguration::latest('id')->firstOrFail()->items()->orderBy('sort_order')->get();
+        // 1013.25 / 0.43 = 2,356.40 EUR × 22,000 = 51.8 jt -> dibulatkan 52,000,000.
+        $this->assertEquals(52000000, $rows[0]->selling_price);
+        $this->assertEquals(2356.40, (float) $rows[0]->selling_price_currency);
+        $this->assertSame('EUR', $rows[0]->currency);
+        $this->assertEquals(1013.25, (float) $rows[0]->purchase_price_currency);
+        // 35,550 / 0.43 × 22,000 ≈ 1.82 M -> tersimpan (dulu × kurs lagi = di luar kolom).
+        $this->assertEquals(1819000000, $rows[1]->selling_price);
+    }
+
     public function test_store_items_query_count_does_not_grow_with_item_count(): void
     {
         $product = MasterProduct::create([
@@ -800,7 +831,7 @@ class WaterConfigurationApprovalTest extends TestCase
             'brand' => 's::can',
             'category' => 'pH',
             'division_id' => $this->water->id,
-            'selling_price' => 1000,
+            'selling_price' => 1000, 'purchase_price' => 500,
             'status' => 'Active',
         ]);
 

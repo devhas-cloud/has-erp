@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\QuoteWorkflowNotifier;
 use App\Support\ConfigurationTemplateHandling;
 use App\Support\ModuleAccess;
+use App\Support\ProductPricing;
 use App\Support\TaskWorkflowLogger;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -1111,13 +1112,17 @@ class ImsConfigurationController extends Controller
 
         $currency = $product->currency;
         $isForeign = $currency && ! $currency->is_base;
-        $rate = $isForeign ? (float) $currency->rate : 1.0;
-        $priceCurrency = $qty > 0 ? round((float) $product->selling_price, 2) : 0.00;
+        // Rumus sama dengan master produk & Quotation (ProductPricing): harga jual
+        // valas = harga beli / 0.43, lalu x kurs (dibulatkan) = Rupiah. Jangan
+        // mengalikan master_products.selling_price dengan kurs: nilainya sudah Rupiah.
+        $pricing = $qty > 0
+            ? ProductPricing::price($currency, $product->purchase_price)
+            : ['price_currency' => 0.0, 'price_idr' => 0.0];
 
         return [
             'currency' => $isForeign ? strtoupper($currency->name) : $baseCurrency,
-            'selling_price_currency' => $priceCurrency,
-            'selling_price' => round($priceCurrency * $rate, 2),
+            'selling_price_currency' => round((float) $pricing['price_currency'], 2),
+            'selling_price' => round((float) $pricing['price_idr'], 2),
             'purchase_price_currency' => round((float) $product->purchase_price, 2),
         ];
     }
