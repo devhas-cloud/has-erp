@@ -605,30 +605,44 @@ $(document).ready(function() {
         allowClear: true
     });
 
-    // Muat parent dari template configuration yang dipilih.
+    // Tambahkan item dari template yang dipilih ke daftar (tidak mengganti baris yang
+    // sudah ada). Setiap pemuatan diberi awalan kunci sendiri supaya template yang sama
+    // bisa ditambahkan lagi tanpa bentrok kunci parent-child.
+    var wcTemplateSeq = 0;
     $('#wc-template').on('change', function() {
-        var configId = $(this).val();
-        if (!configId) {
+        var $select = $(this);
+        var templateId = $select.val();
+        if (!templateId) {
             return;
         }
 
-        $('#wc-items-body').empty();
+        var seq = ++wcTemplateSeq;
+        var $placeholder = $select.find('option[value=""]');
+        var placeholderText = $placeholder.text();
+        $select.prop('disabled', true);
+        $placeholder.text('Loading template…');
+        $select.val('');
 
-        $.get(wcFetchTemplateUrl.replace('__ID__', configId), function(res) {
+        $.get(wcFetchTemplateUrl.replace('__ID__', templateId), function(res) {
             var items = res.items || [];
             if (items.length === 0) {
                 toastr.info('The template has no items.');
+                return;
             }
+            var prefix = 'tpl' + seq + '-';
+            var remap = function(key) { return key ? prefix + String(key).replace(/^tpl-/, '') : null; };
             // Load DFS: item parent_key null = root, children menyusul dengan relasi.
             items.forEach(function(p) {
-                addItemRow(p, p.parent_key || null);
+                addItemRow($.extend({}, p, { _key: remap(p._key) }), remap(p.parent_key));
             });
-            toastr.success(items.length + ' item(s) (parents & children) loaded from the template.');
-            $('#wc-template').val('');
+            refreshItems();
+            toastr.success(items.length + ' item(s) (parents & children) added from the template.');
         }).fail(function(xhr) {
             var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to load the template.';
             toastr.error(msg);
-            refreshItems();
+        }).always(function() {
+            $placeholder.text(placeholderText);
+            $select.prop('disabled', false).val('');
         });
     });
 
